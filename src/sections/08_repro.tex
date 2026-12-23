@@ -1,0 +1,225 @@
+\section{Exact arithmetic, independent recounting, and reproducibility}\label{sec:repro}
+
+Every finite numerical and polynomial inequality invoked in Sections~\ref{sec:profiles}--\ref{sec:barrier} is certified by deterministic exact integer and rational arithmetic. All witness files store integers only, and every bound is checked by two separate standard-library Python implementations that share no computational code. Candidate witness tables were discovered using floating-point optimization, but neither verifier uses any acceptance decision from that search: each implementation reconstructs and proves every required inequality from the integer data alone. This section proves the directed enclosures used by both arithmetic engines, documents the complete verification architecture and file inventory, summarizes an additional clean-room verification, and states the scope of the computations and the provenance of the work.
+
+\subsection{Directed rational arithmetic and elementary enclosures}\label{subsec:repro:elem}
+
+The primary verification suite uses rational numbers (\texttt{fractions.Fraction}) and exact integer floor arithmetic to enclose exponentials and logarithms in directed form, together with separate directed routines for the retained piecewise-affine profiles and the polynomial price verifiers. We establish the soundness of all such enclosures in Proposition~\ref{prop:arith-elem}.
+
+\begin{proposition}\label{prop:arith-elem}
+Let $U > 0$ be a positive integer scale. The following directed rational enclosures hold unconditionally on their stated rational domains.
+\begin{enumerate}
+\item[(a)] \textup{(Exact ceiling.)} For every $x \in \Q$, the integer-floor formula
+\begin{equation}\label{eq:repro:up}
+\mathrm{up}_U(x) = \frac{-\floor{-Ux}}{U}
+\end{equation}
+equals $\ceil{Ux}/U$ and satisfies $x \le \mathrm{up}_U(x) < x + 1/U$ for all signs of $x$.
+\item[(b)] \textup{(Exponential enclosure in \texttt{elementary.py}.)} Put $U = 10^{24}$ and let $x \in \Q$ satisfy $\abs{x} \le 16$. Set $y = \abs{x}/32 \in [0,1/2]$, define integers $t_0 = U$ and $t_k = \floor{t_{k-1} y / k}$ for $1 \le k \le 25$, and set $\ell_0 = \sum_{k=0}^{25} t_k$ and $u_0 = \ell_0 + 60$. Iterating
+\begin{equation}\label{eq:repro:sq}
+\ell_{m+1} = \floor{\ell_m^2 / U}, \qquad u_{m+1} = \floor{(u_m^2 + U - 1)/U}
+\end{equation}
+for $m = 0,1,2,3,4$ yields integers $\ell_5, u_5$ with $U \le \ell_5 \le U e^{\abs{x}} \le u_5$. When $x < 0$, the simultaneous inversion $\ell' = \floor{U^2 / u_5}$ and $u' = \floor{(U^2 + \ell_5 - 1)/\ell_5}$ satisfies $\ell'/U \le e^x \le u'/U$.
+\item[(c)] \textup{(Logarithm enclosure in \texttt{elementary.py}.)} With $U = 10^{24}$, let $x \in \Q$ satisfy $2^{-10} \le x \le 2^{10}$, and write $x = 2^k v$ with $k \in \Z$, $\abs{k} \le 10$, and $v \in [1,2]$. For any $w \in [1,2]$ with $z = (w-1)/(w+1) \in [0,1/3]$, define $p_0 = \floor{Uz}$, $p_j = \floor{p_{j-1} z^2}$ for $1 \le j \le 29$, and $c(w) = 2\sum_{j=0}^{29} \floor{p_j / (2j+1)}$. Then
+\begin{equation}\label{eq:repro:ln}
+\frac{c(v) + k\,c(2) - 3000}{U} < \log x < \frac{c(v) + k\,c(2) + 3000}{U}.
+\end{equation}
+\item[(d)] \textup{(Profile enclosures in \texttt{retained.py} and \texttt{retained\_recount.py}.)}
+At scale $U = 10^{36}$ and $x \in \Q \cap [0,12]$, the $101$-term floored Taylor sum $S = \sum_{i=0}^{100} t_i$ with $t_0 = U$ and $t_i = \floor{t_{i-1} x/i}$ satisfies $U/(S + 10^8) \le e^{-x} \le U/S$, and the $40$-term odd series for $\log v$ on $[1,2]$ combined with binary range reduction on $[10^{-6}, 10^6]$ ($\abs{\text{shift}} \le 20$) and padding $\pm 10000/U$ strictly encloses $\log x$. Independently, at scale $U = 10^{34}$, for $x \in \Q \cap [0,12]$ and $y = x/32$, the $32$-degree floored alternating sum $\mathrm{acc} = \sum_{i=0}^{32} (-1)^i t_i$ with padding $+2000$ followed by five ceiling squarings $a \mapsto \floor{(a^2+U-1)/U}$ gives a strict upper bound on $e^{-x}$; for $t \in \Q$ with $b = \max(t, 1/t) \le 10^6$, six floored integer square roots $v_0 = \floor{Ub}$, $v_{m+1} = \floor{\sqrt{U v_m}}$, followed by $q = U - \floor{(U^2+v_6-1)/v_6}$ (with $0 \le 4q \le U$), the $56$-term floored backward Horner sum $w$ for $U\sum_{i=1}^{56} (q/U)^i/i$, and upward padding $+10^6/U$ yields $(\pm 64 w + 10^6)/U > \log t$ (with sign $+$ for $t \ge 1$ and $-$ for $0 < t < 1$).
+\item[(e)] \textup{(Polynomial verifier exponential and logarithm enclosures.)}
+For any rational $u = a/d$ with $d > 0$ (of either sign), positive integer scale $D$, and positive integer $k$, if $x_0 = D + \floor{aD/(d 2^k)} \ge 0$, then $k$ floored squarings $x_{m+1} = \floor{x_m^2/D}$ satisfy $0 \le x_k / D \le e^u$. Likewise, for any integer $a$, positive integer $d$, and scale $B = 10^{36}$, setting $u = a/(4096 d)$ and clamping $z_0 = \max\bigl(0, \floor{B \sum_{j=0}^{9} u^j/j!}\bigr)$ followed by $12$ floored squarings $z_{m+1} = \floor{z_m^2/B}$ yields $0 \le z_{12}/B \le e^{a/d}$ unconditionally for both positive and negative $a$. Finally, for any $x \in \Q$ with $x > 0$ and $v = (x-1)/(x+1) \in (-1,1)$, the exact rational sum
+\begin{equation}\label{eq:repro:ratln}
+\mathrm{ln}_{\mathrm{rat}}(x) = 2\sum_{j=0}^{31} \frac{v^{2j+1}}{2j+1} + \frac{2\abs{v}^{65}}{65(1-v^2)}
+\end{equation}
+satisfies $\mathrm{ln}_{\mathrm{rat}}(x) \ge \log x$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), every real number $r$ satisfies $\floor{-r} = -\ceil{r}$. Applying this to $r = Ux$ yields $-\floor{-Ux} = \ceil{Ux}$, so \eqref{eq:repro:up} holds for positive, zero, and negative $x$.
+
+For (b), let $e_k = U y^k/k! - t_k$ for $0 \le k \le 25$. Then $e_0 = 0$ and $e_k \ge 0$ by induction because $t_k \le t_{k-1} y/k \le U y^k/k!$. Since the floor drops strictly less than $1$ and $y/k \le 1/2$ for $k \ge 1$, the term error obeys the recurrence
+\[
+e_k < \frac{y}{k} e_{k-1} + 1 \le \frac{1}{2} e_{k-1} + 1.
+\]
+By induction $e_k < 2$ for every $1 \le k \le 25$, whence $\sum_{k=0}^{25} e_k < 50$. For the omitted Taylor tail, $y \le 1/2$ gives $y/(26+j) \le 1/54$ for every $j \ge 1$, and $26! > 4 \cdot 10^{26} > U$, so the omitted tail satisfies
+\[
+\sum_{k=26}^{\infty} \frac{U y^k}{k!} \le \frac{U \cdot 2^{-26}}{26!\,(1 - 1/54)} < 1.
+\]
+Thus $0 \le U e^y - \ell_0 < 51 < 60$, so $U \le \ell_0 \le U e^y \le u_0$. Since $t \mapsto t^2$ is increasing on $[0,\infty)$ and $\floor{(M+U-1)/U} = \ceil{M/U}$ for every positive integer $M$, each step of \eqref{eq:repro:sq} preserves $U \le \ell_m \le U e^{2^m y} \le u_m$, because $\ell_m \ge U$ implies $\ell_m^2 / U \ge U$. After five steps, $1 \le \ell_5/U \le e^{\abs{x}} \le u_5/U$. When $x < 0$, we have $\ell_5 \ge U > 0$, so the simultaneous inversion encloses $e^x$ by
+\[
+\frac{\ell'}{U} \le \frac{U}{u_5} \le e^{-\abs{x}} \le \frac{U}{\ell_5} \le \frac{u'}{U}.
+\]
+
+For (c), writing $x = 2^k v$ with $v \in [1,2]$ gives $\abs{k} \le 10$ on $[2^{-10}, 2^{10}]$. For any $w \in [1,2]$, the parameter $z = (w-1)/(w+1)$ lies in $[0,1/3]$. Integrating $2/(1-s^2) = 2\sum_{j=0}^{29} s^{2j} + 2 s^{60}/(1-s^2)$ from $0$ to $z$ and using $3^{61} > 10^{29}$ gives the truncated series identity and remainder bound
+\[
+\log w = 2\sum_{j=0}^{29} \frac{z^{2j+1}}{2j+1} + R(z), \qquad 0 \le R(z) \le \frac{2 z^{61}}{61(1-z^2)} \le \frac{2(1/3)^{61}}{61(1-1/9)} < \frac{1}{U}.
+\]
+Setting $\delta_j = U z^{2j+1} - p_j \ge 0$, we have $\delta_0 < 1$ and $\delta_j < z^2 \delta_{j-1} + 1 \le \delta_{j-1}/9 + 1$, so $\delta_j < 9/8$ for all $j \ge 0$ by induction. Dividing $p_j$ by $2j+1$ with integer floor loses $0$ at $j=0$ and strictly less than $1$ for each $1 \le j \le 29$. Multiplying by $2$ and adding $U R(z) < 1$ yields the integer error bound
+\[
+0 \le U\log w - c(w) < 2\bigl(1 + 29(1 + 9/8)\bigr) + 1 = 126.25 < 130.
+\]
+Applying this to $w = v$ and $w = 2$ with $\abs{k} \le 10$ implies that $(U\log v - c(v)) + k(U\log 2 - c(2))$ lies in $(-1300, 1430) \subset (-3000, 3000)$ for both signs of $k$, proving \eqref{eq:repro:ln}.
+
+For (d), consider first \texttt{retained.py} at $U = 10^{36}$. For $x \in [0,12]$, each unit floor error introduced at index $i \in \{1,\dots,100\}$ propagates into subsequent terms $i+j$ by the factor $x^j i!/(i+j)! \le 12^j/j!$, whose sum over $j \ge 0$ is at most $e^{12} < 3^{12} = 531441$. Summing over $100$ steps gives a rounding loss below $100 \cdot 3^{12} < 6 \cdot 10^7$. The omitted Taylor tail is at most $U \cdot 12^{101}/(101!(1 - 12/102)) < 1$, so $S \le U e^x \le S + 10^8$, and taking reciprocals gives $U/(S+10^8) \le e^{-x} \le U/S$. For the $40$-term odd series on $[1,2]$, the tail is at most $2(1/3)^{81}/(81(1-1/9)) < 1/U$ and each sum loses below $2(1 + 39(1 + 9/8)) + 1 < 170$ units; since $2^{20} > 10^6$, at most $20$ binary shifts occur on $[10^{-6}, 10^6]$, so the total error is below $21 \cdot 170 < 10000$ units.
+
+Consider next \texttt{retained\_recount.py} at $U = 10^{34}$. For $x \in [0,12]$ and $y = x/32 \in [0,3/8]$, the unsigned floor deficit $e_i = U y^i/i! - t_i \ge 0$ satisfies $e_i < \frac{3}{8} e_{i-1} + 1$, hence $e_i < 8/5$ for all $i \ge 1$. Because $y < 1$ and the first omitted term $-U y^{33}/33!$ is nonpositive, the alternating series satisfies $U e^{-y} \le \sum_{i=0}^{32} (-1)^i U y^i/i!$. Since $\sum_{i=1}^{32} e_i < 52$, we obtain $0 < U e^{-y} < \mathrm{acc} + 52 < \mathrm{acc} + 2000$. Five ceiling squarings preserve this positive upper bound on $e^{-x}$. For the logarithm upper bound at $b = \max(t, 1/t) \le 10^6$, we have $v_0 = \floor{Ub} \ge U$ and hence $v_{m-1} \ge U$ inductively for all $m \ge 1$. Set $\delta_m = U b^{2^{-m}} - v_m \ge 0$; then $\delta_0 < 1$, and rationalizing the square-root difference using $U b^{2^{-(m-1)}}, v_{m-1} \ge U$ gives the contraction bound
+\[
+\sqrt{U(U b^{2^{-(m-1)}} - \delta_{m-1})} \ge U b^{2^{-m}} - \frac{\delta_{m-1}}{2},
+\]
+so $\delta_m < \delta_{m-1}/2 + 1$ and inductively $\delta_6 < 2$. Consequently $U^2/v_6 - U b^{-1/64} = U(U b^{1/64} - v_6)/(v_6 b^{1/64}) < 2$, and the ceiling inside $q = U - \ceil{U^2/v_6}$ adds strictly less than $1$, yielding $0 \le U(1 - b^{-1/64}) - q < 3$. Because $(4/3)^{64} > 10^6 \ge b$, we have $1 - b^{-1/64} < 1/4$, and the guard $0 \le 4q \le U$ checks $q/U \le 1/4$. On $[0,1/4]$, the derivative $(1-s)^{-1}$ of $-\log(1-s)$ is at most $4/3$, so replacing $1 - b^{-1/64}$ by $q/U$ reduces $U\log(b^{1/64})$ by at most $4$ units. In the $56$-step backward Horner loop $w \mapsto \floor{(w + \floor{U/i})q/U}$, each step introduces a rounding loss below $1 + (q/U) \le 5/4$, so the accumulated Horner deficit is below $(5/4)/(1 - 1/4) = 5/3 < 2$, while the omitted tail is at most $U(1/4)^{57}/(57 \cdot 3/4) < 1$. Therefore $0 \le (U/64)\log b - w < 7$. Multiplying by $64$ yields $U\log t < 64 w + 448 < 64 w + 10^6$ when $t \ge 1$, and $U\log t = -U\log b \le -64 w < -64 w + 10^6$ when $0 < t < 1$.
+
+For (e), the inequality $1 + s \le e^s$ holds for every $s \in \R$. Applying it to $s = u/2^k$ and noting that integer floor division rounds toward $-\infty$ for both signs of $a$ gives $x_0 = D + \floor{aD/(d 2^k)} \le D(1 + u/2^k) \le D e^{u/2^k}$. Once $x_0 \ge 0$, $k$ floored squarings preserve $0 \le x_k/D \le e^u$ by monotonicity of $t \mapsto t^2$ on $[0,\infty)$. For the degree-$9$ Taylor enclosure, Lagrange's remainder theorem gives, for every $u \in \R$, a point $\xi$ between $0$ and $u$ satisfying the nonnegativity identity
+\[
+e^u - \sum_{j=0}^{9} \frac{u^j}{j!} = \frac{e^{\xi}}{10!} u^{10} \ge 0,
+\]
+because the remainder exponent $10$ is even. Clamping at $0$ therefore produces $0 \le z_0/B \le e^u$ unconditionally for all $a \in \Z$, and $12$ floored squarings yield $0 \le z_{12}/B \le e^{a/d}$. Finally, for $x > 0$ and $v = (x-1)/(x+1) \in (-1,1)$, the exact expansion $\log x = 2\sum_{j=0}^{\infty} v^{2j+1}/(2j+1)$ has tail bounded above by $2\sum_{j=32}^{\infty} \abs{v}^{2j+1}/65 = 2\abs{v}^{65}/(65(1-v^2))$, establishing $\mathrm{ln}_{\mathrm{rat}}(x) \ge \log x$ for both $x \ge 1$ and $0 < x < 1$.
+\end{proof}
+
+Across the polynomial verifiers, Proposition~\ref{prop:arith-elem}(e) is instantiated with $(D,k) = (2^{100}, 36)$ in \texttt{schur3.py} and \texttt{triple.py}, $(D,k) = (2^{150}, 45)$ in \texttt{schur\_family.py} and \texttt{low\_primary.py}, and $(D,k) = (10^{33}, 40)$ in \texttt{schur2\_recount.py} and \texttt{pair\_recount.py}, while \texttt{schur3\_recount.py}, \texttt{triple\_recount.py}, \texttt{schur\_rebuild.py}, and \texttt{low\_rebuild.py} use the degree-$9$ Taylor lower bound at $B = 10^{36}$ and the rational upper logarithm \eqref{eq:repro:ratln} (multiplied only by nonnegative weights in $D(p,t)$).
+
+In \texttt{elementary.py}, the derived helpers \texttt{K(p,t)}, \texttt{B(p,y,z,J)}, and \texttt{weight(p,a,w,t)} propagate these directed bounds monotonically: in \texttt{K(p,t)} ($0 < p,t < 1$), both positive prefactors $p+(1-p)t$ and $(1-p)(1-t)$ multiply upper logarithms before applying \eqref{eq:repro:up}; in \texttt{B(p,y,z,J)} ($0 < y < 1$, $J > 0$), a lower logarithm bounds $\log y$ and an upper bound on $D(p,z)$ multiplies $J$; and in \texttt{weight(p,a,w,t)} ($0 < w,t < 1$ and $a + \underline{\log}(p) > 0$), an upper bound on the positive numerator $-\log(1-w) + w(1-t)/t$ is divided by the positive lower bound $a + \underline{\log}(p)$ and rounded up. Every upper bound on a weight $J$ or price is used directly as the chosen parameter in all subsequent charges, so monotonicity of competing terms in $J$ is never assumed.
+
+In the baseline three-color surface check of Remark~\ref{rem:three-color-alt}, the primary module \texttt{surface.py} certifies a slightly rounded variant of Level~$1$: it sets $A^+ = -\underline{\log}(v) \ge -\log v$, $p^- = 1 - \overline{\exp}(-a) - \overline{\exp}(-M) \le 1 - R_0$, and $J = H/(A^+ - H)$, preserving $JA^+ = (1+J)H$ and the elementary page estimate with the larger slope $A^+$, while the smaller density threshold $p^-$ strengthens the alternative-price comparison by monotonicity of $D(p,z)$ and $\log(1-p)$. By contrast, \texttt{surface\_recount.py} verifies the literal cleared-denominator inequalities using the interval arithmetic of Proposition~\ref{prop:arith-root}.
+
+All JSON witness files are parsed through strict hooks in \texttt{negative\_controls.py}: \texttt{parse\_float} rejects every floating-point literal, \texttt{parse\_constant} rejects \texttt{NaN}, \texttt{Infinity}, and \texttt{-Infinity}, and \texttt{object\_pairs\_hook} rejects duplicate keys. Because Python's \texttt{bool} is a subclass of \texttt{int}, every integer validator across all $30$ verifiers ($15$ primary and $15$ recount) checks exact type identity (\texttt{type(x) is int} or \texttt{type(x) == int}) rather than \texttt{isinstance(x, int)}, rejecting injected boolean values with \texttt{ValueError}.
+
+\subsection{Root-interval enclosures and final-rate certification}\label{subsec:repro:root}
+
+The independent recount modules for the affine profiles, baseline three-color proof, and $95$-stage hierarchy use \texttt{root\_bounds.py}, which evaluates logarithms and exponentials without power series. We prove the soundness of its interval arithmetic and the resulting final-rate inequalities in Proposition~\ref{prop:arith-root}.
+
+\begin{proposition}\label{prop:arith-root}
+Let $N = 2^{80}$ and $S = 10^{60}$. Define a rational interval \texttt{Band} as an ordered pair $[x_-, x_+]$ with $x_-, x_+ \in \Q$ and $x_- \le x_+$, equipped with endpoint negation, endpoint addition, four-corner multiplication, reciprocal division for strictly positive denominators ($y_- > 0$), and strict comparisons $[x_-, x_+] < [y_-, y_+]$ whenever $x_+ < y_-$.
+\begin{enumerate}
+\item[(a)] \textup{(Root-based logarithm.)} For any interval $[x_-, x_+]$ with $x_- > 0$, put $a_0 = \floor{S x_-}$ and $b_0 = \ceil{S x_+} \ge 1$, and iterate
+\begin{equation}\label{eq:repro:isqrt}
+a_{m+1} = \floor{\sqrt{a_m S}}, \qquad b_{m+1} = 1 + \floor{\sqrt{b_m S - 1}}
+\end{equation}
+for $m = 0, \dots, 79$. If $a_{80} > 0$, then the endpoints satisfy $N(a_{80} - S)/a_{80} \le N(b_{80} - S)/S$, and every real $x \in [x_-, x_+]$ obeys
+\begin{equation}\label{eq:repro:rootlog}
+\frac{N(a_{80} - S)}{a_{80}} \le \log x \le \frac{N(b_{80} - S)}{S}.
+\end{equation}
+\item[(b)] \textup{(Power-squaring exponential.)} For any interval $[x_-, x_+]$ with $-100 < x_- \le x_+ < 100$, put $a_0 = \floor{S(1 + x_-/N)}$ and $b_0 = \floor{S(1 - x_+/N)}$, and iterate $a_{m+1} = \floor{a_m^2 / S}$ and $b_{m+1} = \floor{b_m^2 / S}$ for $m = 0, \dots, 79$. If $b_{80} > 0$, then every real $x \in [x_-, x_+]$ obeys
+\begin{equation}\label{eq:repro:rootexp}
+\frac{a_{80}}{S} \le e^x \le \frac{S}{b_{80}}.
+\end{equation}
+\item[(c)] \textup{(Final-rate certification.)} Applying Proposition~\ref{prop:arith-elem} in \texttt{stack.py} and parts (a)--(b) in \texttt{stack\_recount.py} certifies the strict rational chains $H_r < \gamma_r < \log b_r$ for $r \in \{3,4,5\}$ in Theorem~\ref{thm:main-fixed}, namely
+\begin{equation}\label{eq:repro:rates}
+\begin{aligned}
+\frac{29539}{10000} &< \frac{295391}{100000} < \log\left(\frac{1919}{100}\right), \\
+\frac{5219339}{1000000} &< \frac{521934}{100000} < \log\left(\frac{9241}{50}\right), \\
+\frac{7852}{1000} = \frac{1963}{250} &< \frac{785201}{100000} < \log(2571),
+\end{aligned}
+\end{equation}
+as well as the baseline chains $298054/100000 < 29806/10000 < \log(197/10)$ in \texttt{diagonal.py} and \texttt{diagonal\_recount.py}, and
+\[
+\begin{aligned}
+F_3(1) &= \frac{985502622919100188}{180 \cdot 10^{15}} < \frac{54751}{10000} < \log\left(\frac{2387}{10}\right), \\
+F_4(1) &= \frac{1446030039856607826}{180 \cdot 10^{15}} < \frac{80336}{10000} < \log(3083)
+\end{aligned}
+\]
+in \texttt{retained.py} and \texttt{retained\_recount.py}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The interval arithmetic operations enclose the corresponding real operations by linearity of addition and coordinatewise monotonicity of multiplication and inversion on strictly positive denominators; strict comparison checks the closest endpoints and therefore implies strict inequality for all real numbers in the intervals.
+
+For (a), observe first that for every positive integer $M \ge 1$, the integer $q = \ceil{\sqrt{M}} \ge 1$ satisfies $(q-1)^2 < M \le q^2$, which for integers is equivalent to $(q-1)^2 \le M - 1 < q^2$, hence $\floor{\sqrt{M-1}} = q - 1$ and $1 + \floor{\sqrt{M-1}} = \ceil{\sqrt{M}}$. Because $b_0 \ge 1$ implies $b_m S \ge 1$ inductively, every step of \eqref{eq:repro:isqrt} satisfies $a_{m+1}/S = \floor{\sqrt{a_m S}}/S \le \sqrt{a_m/S}$ and $b_{m+1}/S = \ceil{\sqrt{b_m S}}/S \ge \sqrt{b_m/S}$. By induction over $80$ steps, every $x \in [x_-, x_+]$ satisfies $a_{80}/S \le x^{1/N} \le b_{80}/S$.
+
+For every real $t > 0$, the function $u \mapsto 1/u$ is decreasing on $(0,\infty)$. Integrating $1/u$ between $1$ and $t$ therefore gives
+\[
+1 - \frac{1}{t} \le \log t \le t - 1 \qquad (t > 0).
+\]
+Since $a_{80} > 0$, applying the lower bound at $t = a_{80}/S$ and the upper bound at $t = b_{80}/S$, and multiplying by $N$, yields \eqref{eq:repro:rootlog}. Moreover, $0 < a_{80} \le b_{80}$ implies
+\[
+\frac{a_{80}-S}{a_{80}} \le \frac{b_{80}-S}{b_{80}} \le \frac{b_{80}-S}{S},
+\]
+because the rightmost difference equals $(b_{80}-S)^2/(b_{80} S) \ge 0$; hence the returned \texttt{Band} is valid.
+
+For (b), applying $1 + u \le e^u$ at $u = x/N$ and $u = -x/N$ gives $1 + x/N \le e^{x/N}$ and $1 - x/N \le e^{-x/N}$. For $\abs{x} < 100 < N$, both bases are strictly positive, so raising to the $N$-th power yields
+\[
+\left(1 + \frac{x}{N}\right)^N \le e^x \le \left(1 - \frac{x}{N}\right)^{-N}.
+\]
+Because $1 + x/N$ increases in $x$ and $1 - x/N$ decreases in $x$, we have $0 < a_0/S \le 1 + x_-/N \le 1 + x/N$ and $0 < b_0/S \le 1 - x_+/N \le 1 - x/N$. Monotonicity of squaring on $[0,\infty)$ preserves $0 \le a_{80}/S \le (1 + x/N)^N \le e^x$ and $0 \le b_{80}/S \le (1 - x/N)^N \le e^{-x}$ across all $80$ floored squarings. Once $b_{80} > 0$, taking the reciprocal of $b_{80}/S$ proves \eqref{eq:repro:rootexp}.
+
+For (c), \texttt{stack.py} verifies $H_r < \gamma_r$ in exact rational arithmetic and $\overline{\exp}(\gamma_r) < b_r$ via Proposition~\ref{prop:arith-elem}(b), while \texttt{stack\_recount.py} verifies $H_r < \gamma_r$ and $\underline{\log}(b_r) > \gamma_r$ via part~(a). The resulting strict inequalities \eqref{eq:repro:rates} (and the corresponding baseline chains in \texttt{diagonal.py}, \texttt{diagonal\_recount.py}, \texttt{retained.py}, and \texttt{retained\_recount.py}) hold with certified positive margins; for $r = 3, 4, 5$, the margins $\underline{\log}(b_r) - \gamma_r$ exceed $4.79 \cdot 10^{-4}$, $4.23 \cdot 10^{-5}$, and $4.02 \cdot 10^{-5}$, respectively, and the upper exponentials satisfy $\overline{\exp}(\gamma_3) < 19.1809 < 19.19$, $\overline{\exp}(\gamma_4) < 184.8122 < 184.82$, and $\overline{\exp}(\gamma_5) < 2570.8967 < 2571$.
+\end{proof}
+
+Three implementation details in the recount modules are conservatively stronger than the analytic formulations in Sections~\ref{sec:profiles}--\ref{sec:schur} and therefore preserve soundness. First, \texttt{stack\_recount.py} caches upper logarithms rounded up to multiples of $10^{-22}$ (using \eqref{eq:repro:up} on \texttt{log(z).hi} for both signs of the logarithm), while \texttt{surface\_recount.py} and \texttt{diagonal\_recount.py} check cleared-denominator reformulations of the price inequalities using \texttt{Band}. Second, in the bivariate polynomial recounts (\texttt{schur3\_recount.py}, \texttt{triple\_recount.py}, \texttt{schur\_rebuild.py}, and \texttt{low\_rebuild.py}), the box evaluator falls back from the affine exponential minorant to the constant corner minorant whenever $\mathrm{rad} \ge 100 d$ (enforcing strict $\abs{L - L_0} < 1$ rather than $\le 1$ for the affine minorant); similarly, \texttt{schur\_rebuild.py} and \texttt{low\_rebuild.py} enforce the stricter fee bounds $J_* b < 1$ (degree~$7$) or $J_* b < 6/5$ (degree~$9$) and $J_*(b + (m-1)\tilde{D}(p_*, q)) < L$ via $D(p_*, -b) \le b$, while \texttt{schur3.py} uses a tail factor $10^7$ in place of $5 \cdot 10^6$, and in \texttt{pair.py} and \texttt{pair\_recount.py} negative-tilt admissibility $4/25 < 7/43$ holds directly by exact integer comparison ($172 < 175$). Third, the polynomial verifiers enforce conservative caps on witness shape and magnitude (individual weights $v \le 2S$, total weight sum $\le 3S$, and term counts at most $30$ for degree-$7$ three-column witnesses, $50$ for degree-$7$ four- and five-column witnesses, and $120$ for degree-$9$ witnesses), which only narrow the class of accepted certificates.
+
+\subsection{Verification architecture, inventory, and reproduction}\label{subsec:repro:arch}
+
+The public verification bundle resides in the \texttt{code/} directory of the release repository and contains $55$ files indexed in \texttt{SHA256SUMS.txt}: $43$ pure-standard-library Python modules and $12$ integer-only JSON witness files (\texttt{boot.json}, \texttt{diagonal.json}, \texttt{pair.json}, \texttt{retained.json}, \texttt{schur2.json}, \texttt{schur3.json}, \texttt{schur4.json}, \texttt{schur5.json}, \texttt{schur\_low.json}, \texttt{stack.json}, \texttt{surface.json}, and \texttt{triple.json}), plus \texttt{SHA256SUMS.txt} itself. Table~\ref{tab:repro-pairs} lists all $15$ primary and independent recount pairs, their witness inputs, and their distinct algorithms and arithmetic.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{The $15$ primary and independent recount verifier pairs in \texttt{code/}. Each primary entry module \emph{name}\texttt{.py} and its counterpart \emph{name}\texttt{\_recount.py} belong to disjoint module import graphs.}
+\label{tab:repro-pairs}
+\begin{tabular}{@{}l p{2.8cm} p{4.8cm} p{4.8cm}@{}}
+\toprule
+Pair name & Witness input & Primary algorithm / arithmetic & Independent recount / arithmetic \\
+\midrule
+\texttt{general} & Embedded ints & \texttt{Fraction} checks (Thm.~\ref{thm:general-all-r}) & Pure-int cleared denominators \\
+\texttt{construction} & Embedded ints & \texttt{Fraction} checks (Thm.~\ref{thm:construction}, Prop.~\ref{prop:const-local}) & Pure-int cleared denominators \\
+\texttt{barrier} & Embedded ints & \texttt{Fraction} checks (Thms.~\ref{thm:barrier-global}, \ref{thm:barrier-local}) & Pure-int cross-multiplied checks \\
+\texttt{retained} & \texttt{retained.json} & $101$-term $e^x$, $40$-term \texttt{atanh} ($10^{36}$, Thm.~\ref{thm:retained}) & $32$-deg alt.\ $e^{-x/32}$, $6$-sqrt $\log$ ($10^{34}$), slope-directed cutoff \\
+\texttt{boot} & \texttt{boot.json} & \texttt{elementary.py} rational profile (Thm.~\ref{thm:boot}) & \texttt{root\_bounds.py}, integer $(Mt, M^2 F(t))$ grid \\
+\texttt{schur2} & \texttt{schur2.json} & 1D tangent/curvature + \texttt{ex} (Prop.~\ref{prop:schur-two}) & Deg-$18$ Bernstein + $(1+u/2^{40})^{2^{40}}$ \\
+\texttt{pair} & \texttt{pair.json} & 1D tangent/curvature + \texttt{ex} (Prop.~\ref{prop:schur-two}) & Deg-$18$ Bernstein + $(1+u/2^{40})^{2^{40}}$ \\
+\texttt{schur3} & \texttt{schur3.json} & Symbolic $q$-Bernstein, shift-transform, \texttt{floor\_exp} ($2^{36}$, Prop.~\ref{prop:schur-three}) & Cardinal interp., tensor Bernstein, deg-$9$ Taylor, \texttt{ln} \\
+\texttt{triple} & \texttt{triple.json} & Symbolic $q$-Bernstein, shift-transform, \texttt{floor\_exp} ($2^{36}$, Prop.~\ref{prop:schur-three}) & Cardinal interp., tensor Bernstein, deg-$9$ Taylor, \texttt{ln} \\
+\texttt{schur4} & \texttt{schur4.json} & \texttt{schur\_family.py} + \texttt{floor\_exp} ($2^{45}$, Prop.~\ref{prop:schur-high}) & \texttt{schur\_interpolate.py} + \texttt{schur\_rebuild.py}, deg-$9$ \texttt{lower} \\
+\texttt{schur5} & \texttt{schur5.json} & \texttt{schur\_family.py} ($m=5$, unused in \texttt{stack.json}, Prop.~\ref{prop:schur-high}) & \texttt{schur\_interpolate.py} + \texttt{schur\_rebuild.py}, deg-$9$ \texttt{lower} \\
+\texttt{schur\_low} & \texttt{schur\_low.json} & \texttt{low\_primary.py} + \texttt{low\_translate.py} ($2^{45}$, Prop.~\ref{prop:schur-low}) & \texttt{low\_interpolate.py} + \texttt{low\_rebuild.py}, deg-$9$ \texttt{lower} \\
+\texttt{surface} & \texttt{surface.json} & \texttt{elementary.py} $(p^-, A^+)$ variant (Rem.~\ref{rem:three-color-alt}) & \texttt{root\_bounds.py} cleared-denom.\ \texttt{Band} \\
+\texttt{diagonal} & \texttt{diagonal.json}, \texttt{surface.json} & \texttt{elementary.py} recursive midpoint cover (Rem.~\ref{rem:three-color-alt}) & \texttt{root\_bounds.py} \texttt{Band} + iterative barycentric traversal \\
+\texttt{stack} & \texttt{stack.json}, \texttt{retained.json}, \texttt{boot.json} & \texttt{elementary.py} + \texttt{catalog.py} lower convex hull (Thm.~\ref{thm:stack}) & \texttt{root\_bounds.py} + \texttt{stack\_pages.py} query-time secants \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The $43$ Python modules partition into three disjoint sets: $20$ primary modules (\texttt{elementary.py}, \texttt{catalog.py}, \texttt{schur\_family.py}, \texttt{low\_primary.py}, \texttt{low\_translate.py}, and the $15$ primary entry modules), $21$ recount modules (\texttt{root\_bounds.py}, \texttt{stack\_pages.py}, \texttt{schur\_interpolate.py}, \texttt{schur\_rebuild.py}, \texttt{low\_interpolate.py}, \texttt{low\_rebuild.py}, and the $15$ recount entry modules), and $2$ harness modules (\texttt{verify\_all.py} and \texttt{negative\_controls.py}). Static import-graph analysis confirms that the primary and recount module graphs have empty intersection. In particular, no recount module imports \texttt{elementary.py} or any primary helper; furthermore, the one-axis degree-$9$ shift helper \texttt{low\_translate.py} is validated against binomial shift formulas at runtime inside \texttt{low\_primary.py}.
+
+Every Python module is capped at $120$ physical lines; the longest module is \texttt{low\_primary.py} at $114$ lines. Static abstract-syntax-tree inspection of all $43$ modules establishes the following exact-arithmetic invariants:
+\begin{enumerate}
+\item[(1)] zero \texttt{float} or \texttt{complex} literals occur anywhere, and zero \texttt{float}, \texttt{complex}, \texttt{eval}, or \texttt{exec} calls occur in computational code (the sole name reference to \texttt{float} and \texttt{complex} is the static literal ban inside \texttt{verify\_all.py});
+\item[(2)] zero \texttt{assert} statements occur, so verification is unaffected by \texttt{python -O};
+\item[(3)] all imports from \texttt{math} are exact integer operations (\texttt{comb}, \texttt{factorial}, \texttt{isqrt}, \texttt{lcm}, and \texttt{prod}), with zero floating-point \texttt{math} functions;
+\item[(4)] all $173$ true-division (\texttt{/}) AST nodes across the $43$ modules consist of $159$ exact \texttt{Fraction} divisions, $12$ exact \texttt{Band} divisions, and $2$ \texttt{pathlib.Path} joins, with zero \texttt{int / int} floating-point divisions; and the sole negative exponent (\texttt{F(2)**(-k)} in \texttt{elementary.py}) acts on an exact \texttt{Fraction} base.
+\end{enumerate}
+
+To reproduce the entire verification suite with standard Python $3.10$ or later, zero third-party packages, and zero network access, change into \texttt{code/} and run
+\begin{verbatim}
+python -B -S verify_all.py
+\end{verbatim}
+The entry point \texttt{verify\_all.py} performs four gates in sequence:
+\begin{enumerate}
+\item[(i)] \emph{Inventory and digest check:} hashes every regular file in \texttt{code/} other than \texttt{SHA256SUMS.txt}, rejects symlinks or unexpected directories (other than Python's \texttt{\_\_pycache\_\_}), and requires byte-for-byte agreement with the $55$-entry \texttt{SHA256SUMS.txt}.
+\item[(ii)] \emph{Static syntax check:} enforces the $120$-line cap and bans floating-point/complex literals, \texttt{float}/\texttt{complex}/\texttt{eval}/\texttt{exec} calls, and \texttt{assert} statements across all $43$ modules.
+\item[(iii)] \emph{Dual verification:} executes all $15$ primary and $15$ independent recount verifiers across up to four worker processes, requiring every check to return \texttt{True}.
+\item[(iv)] \emph{Negative-control suite:} runs \texttt{negative\_controls.py}, which applies $47$ distinct in-memory witness mutations covering all $15$ verification kinds ($2$ each for \texttt{general}, \texttt{barrier}, \texttt{pair}, \texttt{triple}, \texttt{schur2}, \texttt{schur3}, \texttt{schur4}, \texttt{schur5}; $3$ for \texttt{construction}; $4$ each for \texttt{boot}, \texttt{schur\_low}, \texttt{surface}, \texttt{diagonal}; and $6$ each for \texttt{retained} and \texttt{stack}), bypassing the SHA-256 gate and requiring both the primary and recount implementations to raise \texttt{ValueError} on fresh deep copies of every mutated witness. Among these $47$ tests, $40$ perturb mathematical or structural inequalities directly, while the $7$ tests on the embedded scalar modules (\texttt{general}, \texttt{construction}, \texttt{barrier}) exercise their parameter-identity guards.
+\end{enumerate}
+
+A full run typically completes in roughly two minutes on a standard desktop workstation (for example, $117.3$ seconds under Python $3.14$ in isolated \texttt{-B -S} mode).
+
+Three operational and scope caveats must be kept clear. First, individual verifier modules are library modules exposing \texttt{check(*args)} without standalone command-line entry points; standalone calls to \texttt{diagonal.py} presuppose prior validation of \texttt{surface.json}, and standalone calls to \texttt{stack.py} or \texttt{stack\_recount.py} presuppose prior validation of \texttt{retained.json}. Running \texttt{verify\_all.py} enforces these prerequisites automatically. Second, an unsigned \texttt{SHA256SUMS.txt} manifest inside a distribution detects accidental corruption or file-inventory drift, but does not establish cryptographic provenance against simultaneous replacement of both files and digests; running \texttt{python -B -S verify\_all.py} on a clean extraction avoids creating or reading stale \texttt{\_\_pycache\_\_} bytecode. Third, the verification programs certify finite exact inequalities only. They do not formalize the analytic proofs in Sections~\ref{sec:walks}--\ref{sec:barrier}, do not enumerate graph colorings, do not produce an effective threshold $k_0$, and do not depend on the floating-point discovery search or on external references.
+
+\subsection{Independent clean-room verification}\label{subsec:repro:cleanroom}
+
+As an additional check independent of all $43$ modules in \texttt{code/}, three standalone pure-standard-library verification scripts were written from scratch directly from the mathematical definitions in Sections~\ref{sec:profiles}--\ref{sec:schur}, sharing zero code and zero imports with \texttt{code/}. To avoid methodological correlation with both \texttt{elementary.py} and \texttt{root\_bounds.py}, these clean-room checkers used a third exact transcendental engine based on $160$-bit dyadic Taylor series for $\exp$ and binary-normalized odd-series $\log$ with proven geometric remainders (interval widths below $10^{-40}$), paired with a certified $96$-bit $20$-term dyadic lower exponential for inner bivariate loops.
+
+All three clean-room checkers passed with zero discrepancies:
+\begin{enumerate}
+\item \emph{Bootstrapped profile (\texttt{boot.json}):} confirmed all $163$ rows and $165$ nodes from $0$ and $1/50$ to $10$, including exact heights $F(0) = 0.0198026373$, $F(4) = 2.503637927164$, and $F(10) = 3.427905901404$, contraction factor $c = 0.965 < 1$, the split into $85$ elementary-entropy rows and $78$ self-bounding rows, and strictly positive margins on every inequality (minimum margin exceeding $5.0 \cdot 10^{-9}$).
+\item \emph{Retained and stacked hierarchies (\texttt{retained.json} and \texttt{stack.json}):} confirmed all $1{,}764$ unit-width cells across levels $h = 1,2,3,4$ (including exact $F_3(1)$ and $F_4(1)$), all $95$ stages ($59$ level-$2$, $25$ level-$3$, and $8$ level-$4$ supports plus the $3$ diagonal stages at indices $84$, $93$, and $94$ with $117$, $78$, and $34$ leaves, respectively), and all $2{,}576$ leaves ($8{,}675$ unique projected leaf vertices). In every tree, leaf simplices had strictly positive affine determinants summing to the root determinant, confirming exact ordered-simplex coverage. The stage graph was confirmed strictly acyclic ($84$ earlier same-level joins, $976$ earlier level-$(h-1)$ references, zero forward or self-references, exact zero slack on $3$ level-$2$ convex-combination joins, and profile index~$9$ unused on $0$ leaves), with strictly positive margins on all density, weight-split, price, and final-rate inequalities.
+\item \emph{All seven polynomial certificates (\texttt{schur2.json}, \texttt{pair.json}, \texttt{schur3.json}, \texttt{triple.json}, \texttt{schur4.json}, \texttt{schur5.json}, \texttt{schur\_low.json}):} re-expanded every polynomial directly from raw monomials and permutations, confirming exact zero rational difference against raw permutation sums and buffer fees strictly below budget. Exhaustive subdivision certified $495$ one-dimensional Bernstein strips ($288$ across the two rows of \texttt{schur2.json} and $207$ across the two rows of \texttt{pair.json}) and $923{,}783$ two-dimensional squares ($13{,}001$ for \texttt{schur3.json}, $31{,}307 + 30{,}285$ for \texttt{triple.json}, $111{,}510$ for \texttt{schur4.json}, $161{,}699$ for \texttt{schur5.json}, $203{,}716$ for \texttt{schur\_low.json} at $m=4$, and $372{,}265$ at $m=5$), with maximum observed subdivision depth $18$ against the depth caps $24$ and $25$.
+\end{enumerate}
+
+In addition, adversarial tamper tests mutating \texttt{boot.json}, \texttt{stack.json}, and \texttt{pair.json} on disposable copies were rejected with stale digests by \texttt{verify\_all.py} and, after recomputing digests, separately by the primary verifiers, the independent recount verifiers, and the clean-room checkers.
+
+\subsection{Acknowledgments, AI-assistance statement, and availability}\label{subsec:repro:ack}
+
+Candidate witness constructions, proof drafts, and independent verification and audit checks for this work were prepared with AI assistance (\texttt{GPT-6.3 Astra Pro}, \texttt{Gemini}, and \texttt{Claude}). All finite numerical and polynomial inequalities in \texttt{code/} are verified independently from scratch by deterministic, pure-standard-library exact integer and rational arithmetic without relying on floating-point search outputs, and all analytic proofs are written out in full in Sections~\ref{sec:walks}--\ref{sec:barrier} for independent mathematical review. We make no claim of publication priority, peer review, or optimality.
+
+The manuscript source, verification code, and witness data are publicly archived at \url{https://github.com/tee-20190/multicolor-diagonal-ramsey-bounds} (author ORCID: \url{https://orcid.org/0009-0002-8914-5603}). The verification code and scripts are released under the MIT License, the certificates, witness data, tables, and documentation are released under CC BY 4.0, and all rights are reserved for the manuscript.

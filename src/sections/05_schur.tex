@@ -1,0 +1,422 @@
+\section{Pointwise Schur-positive polynomial certificates}\label{sec:schur}
+
+In this section we establish all eleven multi-column pricing profiles used in the stacked hierarchy of Section~\ref{sec:stack} (Table~\ref{tab:stack-menu}) and in the standalone three-color construction of Remark~\ref{rem:three-color-alt}. The use of symmetric polynomials with nonnegative monomial coefficients to certify simultaneous-neighborhood walk bounds builds on \cite{Tanaka2026}, while the pooled price accounting follows Theorem~\ref{thm:multi-walk} (motivated by \cite{Grenfell2026}). Throughout this section, every terminating decimal denotes an exact rational number, and all logarithms are natural.
+
+Each certificate verifies the simultaneous-column pricing hypothesis \eqref{eq:walks:price} of Theorem~\ref{thm:multi-walk} for a nonempty active color set $I \subseteq [r]$ of size $m = \abs{I} \in \{2,3,4,5\}$, threshold parameters $p_i \in (0,1)$, positive column weights $J_i > 0$ ($i \in I$), and real prices $u_a$ ($a \in [r]$). Recall from Section~\ref{sec:walks} that for $p \in (0,1)$ and an admissible tilt $s \in [-p/(1-p), 1]$,
+\begin{equation}\label{eq:schur:div}
+  D(p,s) = p\Bigl(1 - s + \frac{s}{p}\Bigr)\log\Bigl(1 - s + \frac{s}{p}\Bigr)
+           + (1-p)(1-s)\log(1-s),
+\end{equation}
+with $0\log 0 = 0$ and $D(1,s) = 0$ by continuity, and $K(t) = \sum_{i \in I} J_i D(p_i, t_i)$ for an admissible tilt vector $t \in \prod_{i \in I}[-p_i/(1-p_i), 1]$. To invoke Theorem~\ref{thm:multi-walk}, we construct nonnegative finite exponential sums $F_a(z) = \sum_t w_{a,t} e^{t \cdot z}$ ($a \in [r]$, requiring $t_a = 1$ in every term of $F_a$ for $a \in I$), a single unrestricted common buffer $B(z) = \sum_t b_t e^{t \cdot z}$ with $b_t \ge 0$, a constant $C > 0$, and a polynomial $P$ on $\R^I$ with zero constant term and nonnegative monomial coefficients satisfying
+\begin{equation}\label{eq:schur:req}
+  F_a(z) + B(z) \ge C + P(z) \quad (z \in \R^I,\; a \in [r]),
+  \qquad
+  C > \sum_{a \in [r]} \sum_t w_{a,t} e^{K(t) - u_a} + \sum_t b_t e^{K(t)}.
+\end{equation}
+We organize the proofs into four parts: unified fee accounting and exponential lower bounds, the two-column degree-$18$ profiles (Proposition~\ref{prop:schur-two}), the general symmetric-polynomial reduction to finite two-dimensional boxes (Lemma~\ref{lem:schur-reduction}), and the three-, four-, and five-column profiles of degrees $7$ and $9$ (Propositions~\ref{prop:schur-three}, \ref{prop:schur-high}, and~\ref{prop:schur-low}).
+
+\subsection{Unified fee accounting and exact exponential minorants}
+
+We first record the shared fee estimates, negative-tilt admissibility checks, and exact rational exponential lower bounds used across all eleven profiles.
+
+\begin{lemma}\label{lem:schur:fee}
+Let $I \subseteq [r]$ be a nonempty active color set of size $m = \abs{I}$, let $p_* \in (0,1)$ and $J_* > 0$, and suppose that $p_* \le p_i < 1$ and $0 < J_i \le J_*$ for every $i \in I$.
+\begin{enumerate}
+  \item Every tilt $s \in [-b, 1]$ with $0 < b \le p_*/(1-p_*)$ is admissible for all $i \in I$; if $b < p_*/(1-p_*)$, then $-b$ lies strictly inside $(-p_i/(1-p_i), 0)$ for all $i \in I$. In particular, the following strict rational inequalities hold:
+  \begin{equation}\label{eq:schur:neg-admiss}
+    \frac{4}{25} < \frac{7}{43}, \qquad
+    \frac{31}{100} < \frac{6}{19}, \qquad
+    \frac{19}{100} < \frac{4}{21}, \qquad
+    \frac{17}{100} < \frac{37}{213}.
+  \end{equation}
+  For $p_* = 1/4$ and $b = 1/3$, the tilt $-1/3$ lies at the endpoint $-p_*/(1-p_*)$ and strictly inside $(-p_i/(1-p_i), 0)$ whenever $p_i > 1/4$.
+  \item For every $s \in [-p_*/(1-p_*), 1]$ and every $i \in I$, we have
+  \begin{equation}\label{eq:schur:monotone}
+    0 \le D(p_i, s) \le D(p_*, s), \qquad
+    J_i D(p_i, s) \le J_* D(p_*, s), \qquad
+    D(p_i, 0) = 0, \qquad
+    D(p_i, 1) = -\log p_i.
+  \end{equation}
+  Moreover, for every negative tilt $s = -b$ with $0 < b \le p_*/(1-p_*)$,
+  \begin{equation}\label{eq:schur:neg-bound}
+    D(p_*, -b) \le \log(1+b) \le b.
+  \end{equation}
+  \item Suppose each active color $a \in I$ uses a response $F_a(z) = \exp(z_a + \theta \sum_{i \in I \setminus \{a\}} z_i)$ with $\theta \in (0,1)$, each inactive color $a \in [r] \setminus I$ uses the same response $F_a(z) = h \exp(\tau \sum_{i \in I} z_i)$ with $h > 0$ and $\tau \in (0,1)$, and $B(z) = \sum_t b_t e^{t \cdot z}$ is a single unrestricted common buffer with $b_t \ge 0$. Then the pointwise inequalities $F_a(z) + B(z) \ge C + P(z)$ for all $a \in [r] \setminus I$ reduce to the single inequality $h \exp(\tau \sum_{i \in I} z_i) + B(z) \ge C + P(z)$, the buffer fee $\sum_t b_t e^{K(t)}$ is counted once regardless of $\abs{[r] \setminus I}$, and the strict price inequality in \eqref{eq:schur:req} follows from
+  \begin{equation}\label{eq:schur:price-net}
+    \sum_{a \in I} \exp\!\Bigl(-u_a - J_a \log p_a + \sum_{i \in I \setminus \{a\}} J_i D(p_i, \theta)\Bigr)
+    + h \exp\!\Bigl(\sum_{i \in I} J_i D(p_i, \tau)\Bigr) \sum_{a \in [r] \setminus I} e^{-u_a}
+    \le C_{\mathrm{net}}
+  \end{equation}
+  whenever $\sum_t b_t e^{K(t)} < C - C_{\mathrm{net}}$. If $[r] \setminus I = \emptyset$, the inactive sum in \eqref{eq:schur:price-net} is empty and no inactive pointwise test is required; conversely, any certificate that also validates an inactive response remains valid when $[r] \setminus I = \emptyset$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part (1), the map $p \mapsto p/(1-p)$ is strictly increasing on $(0,1)$, so $p_i \ge p_*$ implies $-p_i/(1-p_i) \le -p_*/(1-p_*) \le -b$, with strict inequality whenever $b < p_*/(1-p_*)$ or $p_i > p_*$. The four strict inequalities in \eqref{eq:schur:neg-admiss} reduce by cross-multiplication to $172 < 175$, $589 < 600$, $399 < 400$, and $3621 < 3700$.
+
+For part (2), nonnegativity $D(p_i, s) \ge 0$, monotonicity $D(p_i, s) \le D(p_*, s)$ in $p$, and the boundary values $D(p_i, 0) = 0$ and $D(p_i, 1) = -\log p_i$ follow from Lemma~\ref{lem:walks:div}. Directly, setting $m_0 = 1 - s + s/p$ and $n_0 = 1 - s$, we have $p m_0 + (1-p) n_0 = 1$ with $m_0 \ge 0$ and $n_0 > 0$ for $s < 1$; convexity of $v \mapsto v \log v$ gives $D(p,s) \ge 0$, and on $m_0 > 0$ differentiation yields $\partial_p D(p,s) = n_0(\log(m_0/n_0) - m_0/n_0 + 1) \le 0$, which extends by continuity to $m_0 = 0$ and $s = 1$. Multiplying $0 \le D(p_i, s) \le D(p_*, s)$ by $0 < J_i \le J_*$ yields \eqref{eq:schur:monotone}. When $s = -b$ with $0 < b \le p_*/(1-p_*)$, the two logarithm arguments at $p = p_*$ satisfy $0 \le m_0 = 1 + b - b/p_* < 1 < 1 + b = n_0$, while the tilted weights $p_* m_0 \ge 0$ and $(1-p_*) n_0 > 0$ multiplying $\log m_0$ and $\log n_0$ in \eqref{eq:schur:div} sum to $p_* m_0 + (1-p_*) n_0 = 1$. Bounding both logarithms by $\log(1+b)$ yields
+\begin{equation}\label{eq:schur:tilt-wt}
+  D(p_*, -b) = p_* m_0 \log m_0 + (1-p_*) n_0 \log n_0
+  \le \bigl(p_* m_0 + (1-p_*) n_0\bigr)\log(1+b) = \log(1+b) \le b,
+\end{equation}
+which establishes \eqref{eq:schur:neg-bound}.
+
+For part (3), in \eqref{eq:walks:price} the unrestricted buffer $B(z)$ enters the cost sum as a single term $\sum_t b_t e^{K(t)}$ independent of $\abs{[r] \setminus I}$. Assigning the same response $F_a(z) = h \exp(\tau \sum_{i \in I} z_i)$ to every inactive color $a \in [r] \setminus I$ makes the pointwise condition $F_a + B \ge C + P$ identical for all $a \in [r] \setminus I$, while the inactive response costs sum linearly over $a \in [r] \setminus I$ to the second term of \eqref{eq:schur:price-net}. Since $D(p_a, 1) = -\log p_a$ for each $a \in I$, adding $\sum_t b_t e^{K(t)} < C - C_{\mathrm{net}}$ to \eqref{eq:schur:price-net} yields the strict price inequality in \eqref{eq:schur:req}. When $[r] \setminus I = \emptyset$, the inactive sum vanishes and the active responses alone cover $[r]$.
+\end{proof}
+
+We also record the two exact rational lower bounds on $e^u$ and the logarithm upper bound used in our primary and independent recount verifications, which are implemented in exact integer and rational arithmetic in Section~\ref{sec:repro}.
+
+\begin{lemma}\label{lem:schur:exp}
+The following exact rational enclosures hold for all real arguments.
+\begin{enumerate}
+  \item Let $k \in \Z_{\ge 1}$, let $D_0 \in \Z_{\ge 1}$, and let $u \in \Q$. Set $q_0 = \floor{D_0(1 + u/2^k)} / D_0$. If $q_0 \ge 0$, define $q_{j+1} = \floor{D_0 q_j^2} / D_0$ for $0 \le j < k$. Then $0 \le q_k \le e^u$.
+  \item Let $B_0 \in \Z_{\ge 1}$ and let $u \in \Q$. Set $s = u/4096$, define the degree-$9$ Taylor polynomial $T_9(s) = \sum_{j=0}^9 s^j/j!$, and set $z_0 = \max(0,\, \floor{B_0 T_9(s)} / B_0)$. Define $z_{j+1} = \floor{B_0 z_j^2} / B_0$ for $0 \le j < 12$. Then $0 \le z_{12} \le e^u$, unconditionally for positive, zero, and negative $u$.
+  \item For every rational $x > 0$, set $v = (x-1)/(x+1) \in (-1,1)$. Then the truncated odd-power series bounds $\log x$ from above by
+  \begin{equation}\label{eq:schur:ln-ub}
+    \log x \le 2 \sum_{k=0}^{31} \frac{v^{2k+1}}{2k+1} + \frac{2 \abs{v}^{65}}{65(1 - v^2)}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part (1), $1 + w \le e^w$ holds for all $w \in \R$ (positive, zero, or negative), and floor division rounds toward $-\infty$, so $0 \le q_0 \le 1 + u/2^k \le e^{u/2^k}$. Because squaring is nondecreasing on $[0,\infty)$, induction on $j$ gives $0 \le q_j \le e^{2^j u / 2^k}$ for every $0 \le j \le k$, yielding $0 \le q_k \le e^u$.
+
+For part (2), Taylor's theorem with Lagrange remainder gives
+\begin{equation}\label{eq:schur:taylor10}
+  e^s - T_9(s) = \frac{e^{\xi}}{10!} s^{10} \ge 0
+\end{equation}
+for some $\xi$ between $0$ and $s$, because the remainder order $10$ is even and $e^{\xi} > 0$. This holds for every $s \in \R$, including all negative $s$. Since $e^s > 0$, flooring $T_9(s)$ on the $1/B_0$ grid and clamping below at $0$ gives $0 \le z_0 \le e^s$. Twelve downward-rounded squarings preserve $0 \le z_j \le e^{2^j s}$ and produce $0 \le z_{12} \le e^{4096 s} = e^u$.
+
+For part (3), $x = (1+v)/(1-v)$ implies $\log x = \int_0^v 2(1-w^2)^{-1}\,dw = 2 \sum_{k=0}^{\infty} v^{2k+1}/(2k+1)$. The remainder after $k = 31$ has magnitude at most $\frac{2}{65}\sum_{k=32}^{\infty} \abs{v}^{2k+1} = 2\abs{v}^{65}/(65(1-v^2))$, establishing \eqref{eq:schur:ln-ub} for both $x > 1$ and $0 < x < 1$.
+\end{proof}
+
+These three enclosures are also recorded and instantiated in Proposition~\ref{prop:arith-elem}(e). In particular, to verify an upper bound $e^L < U$ using only a downward-rounded exponential lower bound $\underline{\exp}(-L) \le e^{-L}$, it suffices to check $\underline{\exp}(-L) U > 1$; to verify $\log x \le a/100$ for $x > 0$, it suffices to check $x \le \underline{\exp}(a/100)$. For $p_* \in (0,1)$ and $s \in (-p_*/(1-p_*), 1)$, we write $\tilde{D}(p_*, s)$ for the exact rational upper bound on $D(p_*, s)$ obtained by substituting the upper bound \eqref{eq:schur:ln-ub} for both logarithms in \eqref{eq:schur:div}, which is valid because the tilted weights $p_*(1 - s + s/p_*)$ and $(1-p_*)(1-s)$ are positive.
+
+\subsection{Two-column degree-18 profiles}
+
+We now prove the four two-column pricing profiles, corresponding to profile indices $1$--$4$ of Table~\ref{tab:stack-menu}. Rows $1$ and $2$ supply the two-column profiles used both in the baseline three-color construction of Remark~\ref{rem:three-color-alt} (where $r = 3$, with a single inactive color $a = 3$) and in the stacked hierarchy of Section~\ref{sec:stack} (with arbitrary inactive color sets). Rows $3$ and $4$ provide lower-threshold two-column profiles for arbitrary inactive color sets.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational parameters for the four two-column degree-$18$ profiles of Proposition~\ref{prop:schur-two}, matching profile indices $1$--$4$ of Table~\ref{tab:stack-menu}.}
+\label{tab:schur:two}
+\begin{tabular}{@{}rrrrrrrrrr@{}}
+\toprule
+Index & $p_*$ & $J_*$ & $\theta$ & $t$ & $h$ & $A$ & $B$ & $b$ & $C$ \\
+\midrule
+1 & $1/4$ & $17/5$ & $0.32135$ & $0.53349$ & $0.90873$ & $0.50708217$ & $0.56583513$ & $0.15940467$ & $0.85090$ \\
+2 & $1/4$ & $17/5$ & $0.19884$ & $0.386825$ & $0.760652$ & $0.32494393$ & $0.25337756$ & $0.09383386$ & $0.68812$ \\
+3 & $7/50$ & $9/2$ & $0.16$ & $0.32$ & $0.69$ & $0.24958497$ & $0.16285161$ & $0.07505635$ & $0.5925$ \\
+4 & $7/50$ & $9/2$ & $0.24$ & $0.44$ & $0.82$ & $0.39162400$ & $0.34919782$ & $0.11159830$ & $0.7570$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{prop:schur-two}
+Let $r \ge 2$ and let $I = \{1,2\} \subseteq [r]$ be a set of two active colors. Select one of the four rows of Table~\ref{tab:schur:two}. Assume that $0 < J_i \le J_*$ for $i \in I$, and that $p_i \in (1/4, 1)$ for indices $1$ and $2$, or $p_i \in [7/50, 1)$ for indices $3$ and $4$. Suppose that real prices $(u_a)_{a \in [r]}$ satisfy
+\begin{equation}\label{eq:schur:two-price}
+  \sum_{a \in I} \exp\!\Bigl(-u_a - J_a \log p_a + \sum_{i \in I \setminus \{a\}} J_i D(p_i, \theta)\Bigr)
+  + h \exp\!\Bigl(\sum_{i \in I} J_i D(p_i, t)\Bigr) \sum_{a \in [r] \setminus I} e^{-u_a}
+  \le C.
+\end{equation}
+Then \eqref{eq:walks:price} of Theorem~\ref{thm:multi-walk} holds with active responses $F_1(x,y) = e^{x + \theta y}$ and $F_2(x,y) = e^{y + \theta x}$, common inactive response $F_a(x,y) = h e^{t(x+y)}$ ($a \in [r] \setminus I$), constant $c = C + 10^{-5}$, polynomial $P(x,y) = A(x+y) + B(1 + b(x+y)/16)^{16} xy$, and unrestricted buffer $B_{\mathrm{buf}}(x,y) = \beta_0 e^{-\alpha_0(x+y)}$, where $(\beta_0, \alpha_0) = (10^{-8}, 1/3)$ for indices $1$--$2$ and $(\beta_0, \alpha_0) = (10^{-6}, 4/25)$ for indices $3$--$4$. In particular, for $r = 3$ and indices $1$--$2$, the inactive sum in \eqref{eq:schur:two-price} reduces to the single term $e^{-u_3}$ used in Remark~\ref{rem:three-color-alt}.
+\end{proposition}
+
+\begin{proof}
+We first verify admissibility and buffer fees using Lemma~\ref{lem:schur:fee}. Every response tilt lies in $(0,1]$, and the negative buffer tilt $-\alpha_0$ is strictly admissible for all $i \in I$ by Lemma~\ref{lem:schur:fee}(1): for indices $1$--$2$ we require $p_i > 1/4$ (strictly inside $(-p_i/(1-p_i), 0)$, leaving room for the positive density margin in Theorem~\ref{thm:multi-walk}), and for indices $3$--$4$ we have $4/25 < 7/43 = p_*/(1-p_*)$ by \eqref{eq:schur:neg-admiss}. (Note that the rational inequality $4/25 < 7/43$ is verified directly above and is not asserted separately inside the finite strip verifications for indices $3$--$4$.)
+
+For indices $1$--$2$, Lemma~\ref{lem:schur:fee}(2) gives $D(p_i, -1/3) \le D(1/4, -1/3) \le \log(4/3)$. Since $J_1 + J_2 \le 34/5 < 7$, the single buffer term has fee at most
+\begin{equation}\label{eq:schur:two-fee12}
+  10^{-8} \exp\!\bigl((J_1 + J_2)\log(4/3)\bigr)
+  < 10^{-8} \Bigl(\frac{4}{3}\Bigr)^7
+  = 10^{-8} \cdot \frac{16384}{2187}
+  < 10^{-8} \cdot 1000 = 10^{-5}.
+\end{equation}
+For indices $3$--$4$, Lemma~\ref{lem:schur:fee}(2) gives $D(p_i, -4/25) \le \log(29/25)$, and $J_1 + J_2 \le 9$, so the buffer fee is at most
+\begin{equation}\label{eq:schur:two-fee34}
+  10^{-6} \Bigl(\frac{29}{25}\Bigr)^9 < 10^{-5},
+\end{equation}
+because $29^9 < 10 \cdot 25^9$. In all four rows, the buffer fee is strictly below $c - C = 10^{-5}$, so \eqref{eq:schur:two-price} and Lemma~\ref{lem:schur:fee}(3) imply the strict price inequality of \eqref{eq:schur:req}.
+
+Next we pass to sum and difference coordinates. Write $S = x + y$, $Z = (x - y)/2$, $q = (1 + \theta)/2$, $d = 1 - \theta$, $L(S) = B(1 + bS/16)^{16}$, and $F(S) = c + AS + L(S) S^2/4$. Because $xy = S^2/4 - Z^2$, we have $c + P(x,y) = F(S) - L(S) Z^2$. Since $A, B, b > 0$, the polynomial $P$ has zero constant term and nonnegative monomial coefficients. Moreover, $x + \theta y = qS + dZ$ and $y + \theta x = qS - dZ$, while $F(S) - L(S) Z^2$, $h e^{tS}$, and $\beta_0 e^{-\alpha_0 S}$ are invariant under swapping $(x,y)$, which sends $Z \mapsto -Z$. Therefore, to establish $F_a(x,y) + B_{\mathrm{buf}}(x,y) \ge c + P(x,y)$ for all $a \in [r]$ and all $x,y \in \R$, it suffices to prove for all $S, Z \in \R$ that
+\begin{equation}\label{eq:schur:two-pt}
+  F(S) - L(S) Z^2 \le \min\{e^{qS + dZ},\, h e^{tS}\} + \beta_0 e^{-\alpha_0 S}.
+\end{equation}
+The same $(x,y)$-symmetry applies in the independent recount, which sets $Z' = (y - x)/2 = -Z$ (so $x + \theta y = qS - dZ'$) and proves \eqref{eq:schur:two-pt} for $e^{x + \theta y}$ and $h e^{tS}$, automatically covering $e^{y + \theta x}$.
+
+We prove \eqref{eq:schur:two-pt} outside a finite strip in $S$ by elementary tail bounds, and inside the strip by two independent finite exact computations (Section~\ref{sec:repro}).
+
+In the primary proof for indices $1$--$2$, the rational rows satisfy $0 < A, c < 1$, $1/4 < B < 3/5$, $9/100 < b < 16/100$, $\theta - b \ge 1/10$, $t \ge \theta$, and $7/10 < h < 1$.
+\begin{itemize}
+  \item For $S = -v \le -80$, the bounds $9/100 < b < 16/100$ give $1 - bv/16 < 1 - 9/20 < 4/5 \le v/100$ and $bv/16 - 1 < v/100$, so $\abs{1 - bv/16} \le v/100$. Since $L(-v) \ge 0$, the left-hand side of \eqref{eq:schur:two-pt} is at most $1 + \frac{3}{5}(v/100)^{16} v^2/4$. At $v = 80$, this bound is $1 + 960(4/5)^{16} < 1600$, while the primary check verifies $e^{80/3} > 10^8 \cdot 1600$ via $\underline{\exp}(40/3)^2 > 10^8 \cdot 1600$. Dividing by $v^{18}$, the polynomial bound decreases while $e^{v/3}/v^{18}$ increases for $v \ge 80$ since $1/3 - 18/80 = 13/120 > 0$.
+  \item For $S \ge 80$, if $\abs{Z} \ge \frac{51}{100} S$, then $S^2/4 - Z^2 \le -\frac{101}{10000} S^2$, and the rational check $\frac{1}{4}(1 + 5b)^{16} \ge 2$ implies $L(S) \ge 2$, giving $F(S) - L(S) Z^2 \le 1 + S - \frac{202}{10000} S^2 < 0$ for all $S \ge 80$. If $\abs{Z} < \frac{51}{100} S$, then $qS + dZ > (\theta - \frac{1}{100}) S$, and $h e^{tS} > \frac{7}{10} e^{4/5} e^{(\theta - 1/100) S} > e^{(\theta - 1/100) S}$ since $\frac{7}{10} e^{4/5} > \frac{7}{10}(1 + \frac{4}{5}) = \frac{63}{50} > 1$. Meanwhile $L(S) \le \frac{3}{5} e^{bS}$ and $e^{bS} \ge 1$ give $F(S) - L(S) Z^2 \le (1 + S + \frac{3}{20} S^2) e^{bS}$. Since $\theta - b - \frac{1}{100} \ge \frac{9}{100}$, the verified inequality $e^{36/5} > 1 + 80 + \frac{3}{5} \cdot 1600$ certifies $S = 80$, and comparing logarithmic derivatives shows $(1 + \frac{3}{10} S)/(1 + S + \frac{3}{20} S^2) < 2/S \le 1/40 < 9/100$, establishing \eqref{eq:schur:two-pt} for all $S \ge 80$.
+\end{itemize}
+
+In the primary proof for indices $3$--$4$, the rational rows satisfy $0 < A, c < 1$, $1/7 < B < 2/5$, $7/100 < b < 23/200$, $\theta - b \ge 2/25$, $t \ge \theta$, and $h > 2/3$ (with $C > 0$ directly on both rows).
+\begin{itemize}
+  \item For $S = -v \le -135$, we have $b/16 < 1/135$, so $\abs{1 - bv/16} \le v/135$ and $F(-v) \le 1 + \frac{2}{5}(v/135)^{16} v^2/4$. At $v = 135$, this is $1823.5 < 1900$, while the primary check verifies $e^{108/5} > 10^6 \cdot 1900$ via $\underline{\exp}(54/5)^2 > 10^6 \cdot 1900$. Persistence for $v \ge 135$ follows from $4/25 > 18/135 = 2/15$.
+  \item For $S \ge 128$, if $\abs{Z} \ge \frac{51}{100} S$, the rational check $\frac{1}{7}(1 + 8b)^{16} \ge 2$ gives $L(S) \ge 2$ and $1 + S - \frac{202}{10000} S^2 < 0$. If $\abs{Z} < \frac{51}{100} S$, then $qS + dZ > (\theta - \frac{1}{100}) S$, and $h e^{tS} > \frac{2}{3} e^{32/25} e^{(\theta - 1/100) S} > e^{(\theta - 1/100) S}$ by the elementary bound $\frac{2}{3} e^{32/25} > \frac{2}{3}(1 + \frac{32}{25}) = \frac{38}{25} > 1$. Meanwhile $F(S) \le (1 + S + \frac{1}{10} S^2) e^{bS}$ and $\theta - b - \frac{1}{100} \ge \frac{7}{100}$. The verified inequality $e^{224/25} > 1 + 128 + \frac{2}{5} \cdot 4096$ certifies $S = 128$, and $2/128 < 7/100$ extends it to all $S \ge 128$.
+\end{itemize}
+
+On the remaining finite strip $[-80, 80]$ (indices $1$--$2$) or $[-135, 128]$ (indices $3$--$4$), we have $1 + bS/16 > 0$, so $L, L', L'' > 0$. On a subinterval $[l, r]$ with midpoint $m = (l+r)/2$, choose any rational $u$ (selected by bisection; no accuracy property is required) and write $e = e^u$. By convexity of $\exp$ and completing the square in $Z$,
+\begin{equation}\label{eq:schur:two-tan}
+  e^{qS + dZ} + L(S) Z^2
+  \ge e(1 + qS + dZ - u) + L(S) Z^2
+  \ge e(1 + qS - u) - \frac{e^2 d^2}{4 L(S)}.
+\end{equation}
+Because $1/L(S) = B^{-1}(1 + bS/16)^{-16}$ is convex on $[l, r]$, the right-hand side of \eqref{eq:schur:two-tan} is concave in $S$; it is also concave in $e$. Similarly, $h e^{tS} + L(S) Z^2 \ge h e^{tm}(1 + t(S - m))$ is affine in $S$ and linear in $h e^{tm}$. Evaluating each minorant at the lesser value across the two endpoints of an exact rational enclosure of $e^u$ or $h e^{tm}$ (obtained as fourth powers of enclosures at $u/4$ and $tm/4$; Proposition~\ref{prop:arith-elem}) lower-bounds a single concave function of $S$ at both endpoints $l$ and $r$.
+
+To upper-bound $F(S) = c + AS + L(S) S^2/4$ by an adjusted chord on $[l, r]$, differentiate twice and use $L > 0$, $L'' > 0$, and monotonicity of $L'(S) = bB(1 + bS/16)^{15} > 0$:
+\begin{equation}\label{eq:schur:two-curv}
+  F''(S) = \frac{L(S)}{2} + S L'(S) + \frac{S^2 L''(S)}{4}
+  \ge S L'(S) \ge -\max(0, -l) L'(r) =: -M.
+\end{equation}
+Thus $S \mapsto F(S) + \frac{M}{2} S^2$ is convex on $[l, r]$. Writing $S = (1-\lambda)l + \lambda r$ with $\lambda \in [0,1]$, convexity gives the adjusted chord bound
+\begin{equation}\label{eq:schur:two-chord}
+  F(S) \le (1-\lambda) F(l) + \lambda F(r) + \frac{M}{2}\lambda(1-\lambda)(r-l)^2
+  \le (1-\lambda) F(l) + \lambda F(r) + \frac{M(r-l)^2}{8}.
+\end{equation}
+Hence, if both concave minorants dominate $F(s) + M(r-l)^2/8$ at $s = l$ and $s = r$, then \eqref{eq:schur:two-pt} holds throughout $[l, r]$ for all $Z \in \R$ without using the positive buffer.
+
+The independent recount proves \eqref{eq:schur:two-pt} with different tails and a degree-$18$ Bernstein test (note that for indices $1$--$2$, the recount certifies \eqref{eq:schur:two-pt} directly with $c = C + 10^{-5}$, while the fee bound \eqref{eq:schur:two-fee12} is verified in the primary check and directly above). Setting $Z' = (y-x)/2$:
+\begin{itemize}
+  \item For indices $1$--$2$ and $S \le -100$, we have $c + AS < 0$ and $\abs{1 + bS/16} \le \abs{S}/100$, giving $F(S) \le \abs{S}^{18}/(4 \cdot 100^{16}) < 10^{-8}(\abs{S}/3)^{18}/18! \le 10^{-8} e^{-S/3}$ via $3^{18} \cdot 18! < 4 \cdot 10^{24}$. For $S \ge 256$, if $Z' \ge \frac{11}{20} S$, then $L(S)((Z')^2 - S^2/4) \ge \frac{21}{1600} S^2 > 1 + S > c + AS$; otherwise $qS - dZ' > \frac{21\theta - 1}{20} S \ge \frac{3}{20} S$ (using $\theta \ge 99/500$) and both responses are at least $\frac{3}{4} e^{3S/20}$, verified against $F(256)$ at $S = 256$ and persisting since $F(S)/S^{18}$ decreases while $e^{3S/20}/S^{18}$ increases for $S > 120$.
+  \item For indices $3$--$4$ and $S = -v \le -160$, $c + AS < 0$ and $F(-v) \le v^{18}/(4 \cdot 135^{16}) < 10^{-6} e^{4v/25}$, checked at $v = 160$ and persisting since $4/25 > 18/160$. For $S \ge 256$, if $Z' \ge \frac{11}{20} S$, then $L(S)((Z')^2 - S^2/4) \ge \frac{21}{2800} S^2 > 1 + S$; otherwise $qS - dZ' \ge (\theta - \frac{1}{20}(1-\theta))S \ge \frac{118}{1000} S > \frac{117}{1000} S$, so both responses are at least $\frac{2}{3} e^{117 S / 1000}$, checked at $S = 256$ and persisting since $117/1000 > 18/256$.
+\end{itemize}
+On the finite region $[-100, -8] \cup [-8, 256]$ (indices $1$--$2$) or $[-160, -16] \cup [-16, 256]$ (indices $3$--$4$), the recount certifies $F < 0$ directly on the left interval and compares $F$ against concave chords on the right interval (where $L > 0$). For any $0 \le \eta \le e^u$ computed by Lemma~\ref{lem:schur:exp}(1) with $k = 40$ and $D_0 = 10^{33}$, we have $e^s \ge \eta(1 + s - u)$ for all $s \in \R$ (by convexity when $1 + s - u \ge 0$, and trivially otherwise). Completing the square gives the concave minorant $\eta(1 + qS - u) - \eta^2 d^2 / (4 L(S))$, which dominates its endpoint chord on $[l, r]$. Writing $v = (S - l)/(r - l) \in [0,1]$, the degree-$16$ Bernstein coefficients of $L$ are $k_i = B(1 + bl/16)^{16-i}(1 + br/16)^i$ for $0 \le i \le 16$ (and $0$ otherwise). Multiplying by $S^2 = ((1-v)l + vr)^2$ and dividing by $\binom{18}{i}$ yields the exact degree-$18$ Bernstein coefficients of $F$, with $j = 18 - i$:
+\begin{equation}\label{eq:schur:two-bern}
+  f_i = c + A\frac{jl + ir}{18}
+        + \frac{j(j-1) k_i l^2 + 2ij k_{i-1} lr + i(i-1) k_{i-2} r^2}{4 \cdot 18 \cdot 17}.
+\end{equation}
+An affine function with endpoint values $a_0, a_1$ has degree-$18$ Bernstein coefficients $(j a_0 + i a_1)/18$. Because the Bernstein basis is nonnegative and sums to $1$, strict coefficientwise domination $f_i < (j a_0 + i a_1)/18$ ($0 \le i \le 18$) certifies $[l, r]$ for all $Z \in \R$.
+
+By a finite exact computation described in Section~\ref{sec:repro}, both the primary bisection (depth cap $24$) and the independent Bernstein recount (rejecting upon reaching depth $22$) terminate and certify all four rows (independently verified in $288$ strips for indices $1$--$2$ and $207$ strips for indices $3$--$4$, for $495$ one-dimensional strips in total). This establishes \eqref{eq:schur:two-pt} and completes the proof.
+\end{proof}
+
+\subsection{Simplex Bernstein reduction and tail domination}
+
+For $m \in \{3, 4, 5\}$ active colors, the witness polynomial $P$ is a symmetric polynomial of degree $d \in \{7, 9\}$. Fix a scale $S \in \Z_{\ge 1}$ and a finite set of canonical nonincreasing exponent tuples $\lambda = (\lambda_1, \dots, \lambda_m) \in \Z_{\ge 0}^m$ satisfying $1 \le \abs{\lambda} \le d$ (where $\abs{\lambda} = \sum_{i=1}^m \lambda_i$). Canonical nonincreasing ordering prevents duplicate orbit entries. Given positive integer weights $w_\lambda$ with $\sum_\lambda w_\lambda \le 3S$, define
+\begin{equation}\label{eq:schur:poly-def}
+  P(z_1, \dots, z_m)
+  = \frac{1}{S m!} \sum_\lambda w_\lambda \sum_{\pi \in S_m} \prod_{i=1}^m z_i^{\lambda_{\pi(i)}},
+\end{equation}
+where the inner sum runs over all $m!$ permutations with multiplicity. Clearly $P$ is symmetric, has zero constant term, and has nonnegative monomial coefficients summing to $\frac{1}{S}\sum_\lambda w_\lambda \le 3$.
+
+We now establish the general reduction from $m$-variable pointwise bounds to finite two-dimensional box certifications.
+
+\begin{lemma}\label{lem:schur-reduction}
+Let $m \in \{3, 4, 5\}$, $M = m - 1$, $d \in \{7, 9\}$, and $N_0 \in \{256, 512, 1024\}$. Let $P$ be defined by \eqref{eq:schur:poly-def} with $1 \le \abs{\lambda} \le d$ and $\sum_\lambda w_\lambda \le 3S$, and let $C \in (0,1)$. Fix positive rationals $\theta \in (0,1)$, $b, q, \gamma_0, A_0, H$, and optionally an inactive pair $(h, \tau)$ with $h > 0$ and $\tau \in (0,1)$. Consider active responses $F_a(z) = \exp(z_a + \theta \sum_{i \ne a} z_i)$ ($a \in [m]$), optional inactive response $F_{\mathrm{in}}(z) = h \exp(\tau \sum_{i=1}^m z_i)$, and common buffer
+\begin{equation}\label{eq:schur:buf-gen}
+  B(z) = \gamma_0 \sum_{a=1}^m e^{-b z_a}\Bigl(A_0 + H \exp\Bigl(q \sum_{i \ne a} z_i\Bigr)\Bigr).
+\end{equation}
+Assume that $\gamma_0 \le 1$, $A_0 \ge 1$, $H \ge 1$, $M\theta > b$, $Mq > b$, $b > d / N_0$, and, when the inactive response is present, $M\tau > b$ and $h \ge \gamma_0$. Assume further that the tail endpoint inequality
+\begin{equation}\label{eq:schur:tail-req}
+  e^{b N_0} > 4 \gamma_0^{-1} \bigl((2m-3) N_0\bigr)^d
+\end{equation}
+holds. For $x \le t$ and $y_1 \ge \dots \ge y_M \ge x$ with $\frac{1}{M}\sum_{i=1}^M y_i = t$, define the reduced right-hand side
+\begin{equation}\label{eq:schur:rhs}
+  \Phi_R(x, t) = R(x, t) + \gamma_0 e^{-bx}\bigl(A_0 + H e^{M q t}\bigr),
+\end{equation}
+where $R(x, t) = e^{x + M\theta t}$, and also $R(x, t) = h e^{\tau(x + Mt)}$ when inactive colors are present.
+\begin{enumerate}
+  \item For every $z \in \R^m$, sorting its coordinates as $x = \min_i z_i$ and $y_1 \ge \dots \ge y_M \ge x$ with mean $t = \frac{1}{M}\sum_{i=1}^M y_i \ge x$, the inequality $F_a(z) + B(z) \ge C + P(z)$ holds for all active (and, when present, inactive) responses whenever $C + P(x, y_1, \dots, y_M) \le \Phi_R(x, t)$ holds for every required $R$.
+  \item Whenever $r = \max(\abs{x}, \abs{t}) \ge N_0$ and $x \le t$, we have $\max(\abs{x}, \abs{y_1}, \dots, \abs{y_M}) \le (2m-3)r$ (sharp at $x = y_2 = \dots = y_M = -r$, $t = r$), and $C + P(x, y_1, \dots, y_M) \le \Phi_R(x, t)$ holds automatically for every required $R$.
+  \item On the finite region $-N_0 \le x \le t \le N_0$, there is a finite family $\{Q_\omega(x,t)\}_{\omega \in \Omega}$ of bivariate polynomials of total degree at most $d$ such that $C + P(x, y_1, \dots, y_M)$ is a convex combination of $\{Q_\omega(x,t)\}_{\omega \in \Omega}$, where:
+  \begin{itemize}
+    \item for $m = 3$ and $d = 7$, $\abs{\Omega} = 8$ (four degree-$3$ Bernstein polynomials in the squared-difference variable $\rho \in [0,1]$ on each half $[0, 1/2]$ and $[1/2, 1]$);
+    \item for $m \in \{4, 5\}$ and $d \in \{7, 9\}$, $\Omega = \{\alpha \in \Z_{\ge 0}^M : \abs{\alpha} = d\}$ has size $\binom{d+M-1}{M-1}$ (namely $36$ and $120$ for $d = 7$; $55$ and $220$ for $d = 9$), corresponding to the homogeneous degree-$d$ simplex Bernstein basis $\binom{d}{\alpha} u^\alpha$.
+  \end{itemize}
+  \item Let $\mathcal{Q}$ be a finite partition of $[-N_0, N_0]^2$ into dyadic squares of center $(X/d_s, Y/d_s)$ and radius $N_0/d_s$ at dyadic scale $d_s = 2^{\mathrm{depth}}$. If $Q_\omega(x, t) \le \Phi_R(x, t)$ holds on every square of $\mathcal{Q}$ satisfying $X - Y < 2 N_0$, for every $\omega \in \Omega$ and every required $R$, then $C + P(z) \le F_a(z) + B(z)$ holds for all $z \in \R^m$ and all active (and, when present, inactive) responses.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part (1), $P$, $B$, and $F_{\mathrm{in}}$ are symmetric in $z_1, \dots, z_m$. Since $\theta < 1$, writing $F_a(z) = \exp((1-\theta) z_a + \theta \sum_{i=1}^m z_i)$ shows that $\min_{a \in [m]} F_a(z)$ is attained at any index $a_*$ with $z_{a_*} = x = \min_i z_i$, with value $e^{x + M\theta t}$ (ties for the minimum remain among $y_1, \dots, y_M$ with value $x$, preserving $x \le y_M \le \dots \le y_1$ and $t \ge x$). Discarding the $m-1$ strictly positive buffer summands with $a \ne a_*$ yields \eqref{eq:schur:rhs}, proving part (1).
+
+For part (2), let $r = \max(\abs{x}, \abs{t}) \ge N_0$ with $x \le t$. If $y_i < 0$, then $x \le y_i < 0$ gives $\abs{y_i} \le \abs{x} \le r \le (2m-3)r$. If $y_i \ge 0$, then using $y_j \ge x$ for $j \ne i$ yields
+\begin{equation}\label{eq:schur:sharp-tail}
+  0 \le y_i = Mt - \sum_{j \ne i} y_j \le Mt - (M-1)x \le (2M - 1)r = (2m - 3)r.
+\end{equation}
+Equality holds in \eqref{eq:schur:sharp-tail} when $x = y_2 = \dots = y_M = -r$ and $t = r$, giving $y_1 = (2m-3)r$. Since $\abs{x} \le r < (2m-3)r$ and $(2m-3)r > 1$, every monomial of degree $1 \le \abs{\lambda} \le d$ has absolute value at most $((2m-3)r)^d$. Using $C < 1$ and $\sum_\lambda w_\lambda \le 3S$, the triangle inequality gives
+\begin{equation}\label{eq:schur:poly-tail}
+  C + P(x, y_1, \dots, y_M) \le 1 + 3\bigl((2m-3)r\bigr)^d < 4\bigl((2m-3)r\bigr)^d.
+\end{equation}
+Now observe that $x \le t$ and $\max(\abs{x}, \abs{t}) = r > 0$ exclude $t = -r$ unless $x = -r$, and exclude $x = r$ unless $t = r$. Thus every admissible pair $(x,t)$ with $\max(\abs{x}, \abs{t}) = r$ (including ties $x = t$ and all boundary corners $(-r,-r)$, $(-r,r)$, $(r,r)$) falls into at least one of three exhaustive branches:
+\begin{itemize}
+  \item If $x = -r$, the first buffer term in \eqref{eq:schur:rhs} is $\gamma_0 A_0 e^{br} \ge \gamma_0 e^{br}$ since $A_0 \ge 1$.
+  \item If $t = r$ and $x \ge 0$, the active response is $e^{x + M\theta r} \ge e^{M\theta r} \ge \gamma_0 e^{br}$ (as $M\theta > b$ and $\gamma_0 \le 1$), and when present the inactive response is $h e^{\tau(x + Mr)} \ge h e^{M\tau r} \ge \gamma_0 e^{br}$ (as $M\tau > b$ and $h \ge \gamma_0$).
+  \item If $t = r$ and $x < 0$, the second buffer term in \eqref{eq:schur:rhs} is $\gamma_0 H e^{-bx + Mqr} > \gamma_0 e^{Mqr} \ge \gamma_0 e^{br}$ (as $-bx > 0$, $H \ge 1$, and $Mq > b$).
+\end{itemize}
+Hence $\Phi_R(x, t) \ge \gamma_0 e^{br}$ in all cases. By \eqref{eq:schur:tail-req} and \eqref{eq:schur:poly-tail}, the bound holds at $r = N_0$; since $\frac{d}{dr}(br - d \log r) = b - d/r > 0$ for all $r \ge N_0$, it holds for all $r \ge N_0$, proving part (2).
+
+For part (3), consider first $m = 3$ and $d = 7$. Write $y_1 = t + (t - x)\sqrt{\rho}$ and $y_2 = t - (t - x)\sqrt{\rho}$ with $\rho \in [0,1]$ (taking $\rho = 0$ if $x = t$). In the symmetrization \eqref{eq:schur:poly-def}, swapping $y_1$ and $y_2$ negates $\sqrt{\rho}$ while preserving $P$, so every odd power of $\sqrt{\rho}$ cancels identically. Expanding $y_1^j y_2^k$ gives even terms $\binom{j}{a}\binom{k}{b}(-1)^b x^i t^{j+k-a-b} (t - x)^{a+b} \rho^{(a+b)/2}$ with $a + b = 2\ell \le 6$. Thus $C + P(x, y_1, y_2)$ is a polynomial of degree at most $3$ in $\rho$ and total degree at most $7$ in $(x, t)$. On each half $\rho = (r_0 + v)/2$ ($r_0 \in \{0,1\}$, $v \in [0,1]$), expanding $\rho^\ell = 2^{-\ell} \sum_{e=0}^\ell \binom{\ell}{e} r_0^{\ell - e} v^e$ and writing $v^e = \sum_{l=e}^3 \frac{\binom{l}{e}}{\binom{3}{e}} \binom{3}{l} v^l (1-v)^{3-l}$ expresses $C + P$ as a convex combination of eight bivariate polynomials $Q_{r_0, l}(x,t)$ ($r_0 \in \{0,1\}$, $0 \le l \le 3$) of total degree at most $7$.
+
+Consider next $m \in \{4, 5\}$ and $d \in \{7, 9\}$. For $x < t$, set $s_i = (y_i - x)/(t - x)$ ($1 \le i \le M$) and $s_{M+1} = 0$, so $s_1 \ge \dots \ge s_M \ge 0$ and $\sum_{i=1}^M s_i = M$. Define $u_j = \frac{j}{M}(s_j - s_{j+1})$ for $1 \le j \le M$. Then $u_j \ge 0$, $\sum_{j=1}^M u_j = \frac{1}{M}\sum_{j=1}^M s_j = 1$ by telescoping, and
+\begin{equation}\label{eq:schur:simplex-param}
+  s_i = \sum_{j=1}^M u_j v_{ji}, \qquad
+  v_{ji} = \begin{cases} M/j & \text{if } i \le j,\\ 0 & \text{if } i > j. \end{cases}
+\end{equation}
+Thus $y_i = x + (t - x)\sum_{j=1}^M u_j v_{ji}$ for $1 \le i \le M$, which also covers ties among $y_i$ (on boundary faces $u_j = 0$) and full ties $x = y_1 = \dots = y_M = t$. Homogenizing each monomial of degree $\abs{\lambda} \le d$ by $(\sum_{j=1}^M u_j)^{d - \abs{\lambda}}$ expresses $C + P(x, y_1, \dots, y_M)$ as
+\begin{equation}\label{eq:schur:simplex-bern}
+  C + P(x, y_1, \dots, y_M) = \sum_{\abs{\alpha} = d} \binom{d}{\alpha} u^\alpha Q_\alpha(x, t),
+  \qquad \binom{d}{\alpha} = \frac{d!}{\prod_{j=1}^M \alpha_j!}.
+\end{equation}
+This representation is unique because a homogeneous polynomial in $u$ vanishing on the simplex $\{u \in \R_{\ge 0}^M : \sum_j u_j = 1\}$ vanishes on $\R_{>0}^M$ by scaling and hence identically. Since the basis functions $\binom{d}{\alpha} u^\alpha$ are nonnegative and sum to $(\sum_{j=1}^M u_j)^d = 1$, $C + P$ is a convex combination of the $\binom{d+M-1}{M-1}$ bivariate polynomials $Q_\alpha(x,t)$, proving part (3).
+
+For part (4), on a dyadic square of center $(X/d_s, Y/d_s)$ and radius $N_0/d_s$, every point $(x, t)$ satisfies $x - t \ge (X - Y - 2N_0)/d_s$. Hence any square with $X - Y \ge 2N_0$ satisfies $x \ge t$ throughout (meeting $\{x \le t\}$ at most at its upper-left corner when $X - Y = 2N_0$) and contains no point with $x < t$. The remaining squares of $\mathcal{Q}$ therefore cover $[-N_0, N_0]^2 \cap \{x < t\}$. By part (3), $C + P(x, y_1, \dots, y_M) \le \Phi_R(x, t)$ holds for all $(x, t) \in [-N_0, N_0]^2 \cap \{x < t\}$. Every point of the closed triangle $[-N_0, N_0]^2 \cap \{x \le t\}$, including the entire diagonal $x = t$ and both endpoints $(-N_0, -N_0)$ and $(N_0, N_0)$ (which are limits of $(-N_0, -N_0 + \eps)$ and $(N_0 - \eps, N_0)$ as $\eps \downarrow 0$), lies in the closure of $[-N_0, N_0]^2 \cap \{x < t\}$. Continuity of both sides extends the inequality to the closed triangle. Combining this with parts (1) and (2) completes the proof.
+\end{proof}
+
+We now record the two independent exact algebraic methods used to extract the coefficient polynomials $Q_\omega(x,t)$ of Lemma~\ref{lem:schur-reduction} and to certify them on each unskipped dyadic square of center $(X/d_s, Y/d_s)$ and radius $N_0/d_s$ at dyadic scale $d_s = 2^{\mathrm{depth}}$.
+
+\begin{remark}\label{rem:schur:two-methods}
+On a dyadic square parameterized by $x = (X + N_0 \xi)/d_s$ and $t = (Y + N_0 \zeta)/d_s$ with $\xi, \zeta \in [-1, 1]$, every exponential term $w e^{L(x,t)}$ in $\Phi_R(x,t)$ has $w > 0$ and an affine exponent $L(x,t) = (ax + bt)/100 = L_0 + \Delta L$, where $L_0 = (aX + bY)/(100 d_s)$ and $\Delta L = N_0(a\xi + b\zeta)/(100 d_s)$. Regardless of the signs of $a$ and $b$ (in particular when $a < 0$), we have $\max_{\xi,\zeta \in [-1,1]} \abs{\Delta L} = N_0(\abs{a} + \abs{b}) / (100 d_s)$. Whenever this maximum is at most $1$, we have $1 + \Delta L \ge 0$ throughout $[-1,1]^2$, so for any exact rational $0 \le e_0 \le e^{L_0}$ convexity gives the valid affine minorant $w e^{L(x,t)} \ge w e_0(1 + \Delta L)$ carrying the exact signed slopes $a, b$. Otherwise, we use the constant minorant $w e_1$ where $0 \le e_1 \le \exp(L_0 - \max \abs{\Delta L})$ at the square minimum of $L$. In our finite verifications (Section~\ref{sec:repro}), the primary method uses the affine minorant for $\max \abs{\Delta L} \le 1$, whereas the independent recount uses the conservatively stricter cutoff $\max \abs{\Delta L} < 1$ and falls back to the constant minorant at equality. Both methods accept a square only when every required response $R$ passes simultaneously.
+\begin{enumerate}
+  \item \emph{Primary centered-monomial expansion and subdivision.} For $m \in \{4, 5\}$, set $a = m - 2 \in \{2, 3\}$. Because $m \in \{4, 5\}$, the product $a(m-1) \in \{6, 12\}$ is divisible by every $j \in \{1, \dots, m-1\}$, so every entry $a v_{ji} = a(m-1)/j$ in \eqref{eq:schur:simplex-param} is an exact integer (specifically for $m \in \{4, 5\}$; larger $m$ would use $\operatorname{lcm}(1, \dots, m-1)/(m-1)$). Replacing each $y_i$ by $\frac{1}{a}\sum_j u_j((a - a v_{ji})x + a v_{ji} t)$, each $x$ by $\frac{1}{a}\sum_j u_j (ax)$, and padding each monomial of degree $\abs{\lambda} < d$ by $d - \abs{\lambda}$ factors of $\frac{1}{a}\sum_j u_j a$ (which raises the $u$-degree without changing the $(x,t)$-degree) yields exact integer coefficients for $Q_\alpha(x,t)$ with cleared denominator $S m! a^d \binom{d}{\alpha}$ (an exact integer since $\prod_j \alpha_j! \mid d!$, and divisible by $10^4$ since $10^4 \mid S$). Because every witness tuple has $\abs{\lambda} \ge 1$, the $(0,0)$ monomial coefficient of the unshifted homogeneous polynomial vanishes identically before inserting $C$. (For $m = 3$, direct binomial expansion and degree-$3$ Bernstein conversion clear the common denominator $18 \cdot 8 \cdot 10^{16}$.) Ordering bivariate monomials with $(0,0)$ first, $(0,1)$ ($\zeta$-term) second, and $(1,0)$ ($\xi$-term) third pairs the affine $\zeta$-slope with the $(0,1)$ entry and the affine $\xi$-slope with the $(1,0)$ entry; by the triangle inequality on $[-1,1]^2$, a square is certified whenever the constant term of the affine minorant minus $Q_\omega$ is at least the sum of absolute values of all nonconstant coefficients. Under subdivision into the four children $(r_1, r_2) \in \{-1, 1\}^2$, substituting $\xi = (r_1 + \xi')/2$, $\zeta = (r_2 + \zeta')/2$ and scaling numerators by $2^d$ maps $c_{a,b}$ to $\sum_{a \ge i,\; b \ge j} c_{a,b}\binom{a}{i}\binom{b}{j} 2^{d-a-b} r_1^{a-i} r_2^{b-j}$ and multiplies the common denominator by $2^d$. Exponential lower bounds use Lemma~\ref{lem:schur:exp}(1) (with $k = 36$, $D_0 = 2^{100}$ for $m = 3$, and $k = 45$, $D_0 = 2^{150}$ for $m \in \{4,5\}$).
+  \item \emph{Independent cardinal interpolation and tensor Bernstein bisection.} Evaluate $C + P$ directly on the product of $d + 1$ equally spaced nodes in each of $x, t$ together with $\rho \in \{0, 1, 4, 9\}$ ($m = 3$) or the simplex lattice $\{\alpha/d : \abs{\alpha} = d\}$ ($m \in \{4, 5\}$). Because the expanded polynomial identity holds globally on $\R^2$ (and for all $\rho$), exact rational interpolation on nodes outside $x \le t$ or outside $[0,1]$ recovers every $Q_\omega(x,t)$ with zero error. For $m \in \{4, 5\}$, clearing coordinates by $G = d \operatorname{lcm}(1, \dots, M)$ and multiplying each monomial by $G^{d - \abs{\lambda}}$ gives exact integer evaluations with common denominator $S m! G^d$. The homogeneous degree-$d$ simplex cardinal polynomials
+  \begin{equation}\label{eq:schur:cardinal}
+    L_\alpha(u) = \prod_{j=1}^M \frac{1}{\alpha_j!} \prod_{\ell=0}^{\alpha_j - 1} \Bigl(d u_j - \ell \sum_{h=1}^M u_h\Bigr)
+  \end{equation}
+  satisfy $L_\alpha(\beta/d) = \delta_{\alpha, \beta}$ for every $\abs{\beta} = d$ (if $\beta \ne \alpha$, then $\sum_j \beta_j = \sum_j \alpha_j$ forces some $\beta_j < \alpha_j$, annihilating the $\ell = \beta_j$ factor) and therefore span the homogeneous degree-$d$ space by dimension count; multiplying their Bernstein weights by $(d!)^2$ yields exact integers. In any univariate coordinate on a target interval $[l_0, h_0]$ with $n + 1$ interpolation nodes, substituting $w = l_0(1-v) + h_0 v$ and $Z = v/(1-v)$ converts the Lagrange cardinal polynomial at node $i$ to its degree-$n$ Bernstein coefficients $[Z^k] \prod_{j \ne i} \frac{(l_0 - j) + (h_0 - j) Z}{i - j} / \binom{n}{k}$ (applied on $[0, 1/2]$ and $[1/2, 1]$ for $\rho$ when $m = 3$, and on $[-N_0, N_0]$ for $x$ and $t$). Applying the $[-N_0, N_0]$ conversion along the $t$-axis and then along the $x$-axis produces exact integer tensor Bernstein nets $c_{i,j}$ (with $i$ indexing $x$ and $j$ indexing $t$). One-dimensional de Casteljau bisection (substituting $v = w/2$, which replaces $c_k$ by $2^{-k}\sum_{i=0}^k \binom{k}{i} c_i$, and reversing order for the upper half) multiplied by $2^d$ remains integer-valued; applying it along the $x$-axis transposes the $(x,t)$ array to $(t, x')$, and applying it a second time along the $t$-axis transposes back to $(x', t')$, preserving the $(x,t)$ axis orientation and multiplying the common denominator by $2^{2d}$ ($2^{14}$ for $d = 7$ and $2^{18}$ for $d = 9$). Because the tensor Bernstein basis is nonnegative on $[0,1]^2$ with $\sum_{i=0}^d \binom{d}{i}(1-v)^{d-i} v^i = 1$ and $\sum_{i=0}^d \frac{i}{d} \binom{d}{i}(1-v)^{d-i} v^i = v$, an affine lower bound has tensor Bernstein coefficients equal to its values at $(i/d, j/d)$, so coefficientwise domination across $0 \le i, j \le d$ certifies the square. Exponential lower bounds use Lemma~\ref{lem:schur:exp}(2) with $B_0 = 10^{36}$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Three-column degree-7 profiles}
+
+We now prove the three three-column profiles of degree $7$, corresponding to profile indices $5$, $6$, and $7$ of Table~\ref{tab:stack-menu}. Index $5$ requires all three colors to be active ($r = 3$) and is used in both Section~\ref{sec:stack} and Remark~\ref{rem:three-color-alt}; indices $6$ and $7$ permit any number of inactive colors ($r \ge 3$).
+
+\begin{proposition}\label{prop:schur-three}
+Let $I = \{1,2,3\} \subseteq [r]$ be a set of three active colors, and suppose $p_* \le p_i < 1$ and $0 < J_i \le J_*$ for all $i \in I$, where $(p_*, J_*)$ and the remaining exact rational parameters are given by one of the following three cases:
+\begin{enumerate}
+  \item \textup{(Index $5$, all-active $r = 3$.)} Take $r = 3$, $p_* = 6/25$, $J_* = 17/5$, $\theta = 31/100$, $C_{\mathrm{net}} = 73/100$, $C = 7306/10000$, no inactive colors, and common buffer
+  \begin{equation}\label{eq:schur:buf-3}
+    B(z) = \frac{1}{5000000} \sum_{a=1}^3 e^{-31 z_a / 100}\Bigl(180 + \exp\Bigl(\frac{3}{4}\sum_{i \ne a} z_i\Bigr)\Bigr).
+  \end{equation}
+  \item \textup{(Indices $6$ and $7$, arbitrary $r \ge 3$.)} Take $p_* = 7/50$, $J_* = 9/2$, either $(\theta, \tau, h, C_{\mathrm{net}}, C) = (0.20, 0.34, 0.604, 0.537, 0.5396)$ \textup{(index $6$)} or $(\theta, \tau, h, C_{\mathrm{net}}, C) = (0.24, 0.38, 0.710, 0.620, 0.6226)$ \textup{(index $7$)}, and common buffer
+  \begin{equation}\label{eq:schur:buf-triple}
+    B(z) = 10^{-7} \sum_{a=1}^3 e^{-4 z_a / 25}\Bigl(500 + \exp\Bigl(\frac{69}{100}\sum_{i \ne a} z_i\Bigr)\Bigr).
+  \end{equation}
+\end{enumerate}
+Suppose that real prices $(u_a)_{a \in [r]}$ satisfy \eqref{eq:schur:price-net} (with the second sum empty in case (1), and using the indicated $(h, \tau)$ in case (2)). Then \eqref{eq:walks:price} of Theorem~\ref{thm:multi-walk} holds with active responses $F_a(z) = \exp(z_a + \theta \sum_{i \in I \setminus \{a\}} z_i)$, common inactive response $F_a(z) = h \exp(\tau \sum_{i \in I} z_i)$ in case (2), buffer $B(z)$, constant $C$, and the corresponding symmetric degree-$7$ witness polynomial $P$ of scale $S = 10^{16}$ certified in Section~\ref{sec:repro}.
+\end{proposition}
+
+\begin{proof}
+We check admissibility and buffer fees via Lemma~\ref{lem:schur:fee}. In case (1), the negative tilt $-31/100$ is strictly admissible by \eqref{eq:schur:neg-admiss} ($31/100 < 6/19$). Setting $d_s = (17/5) D(6/25, s)$, Lemma~\ref{lem:schur:fee}(2) bounds each column's divergence contribution by $d_s$. Using Lemma~\ref{lem:schur:exp} (logarithm upper bounds $(-399/100, 28/100)$ and $(122/100, -138/100)$ via exponentiation in the primary check, and \eqref{eq:schur:ln-ub} in the recount), both exact verifications confirm
+\begin{equation}\label{eq:schur:fee-3}
+  d_{-31/100} \le 1, \qquad
+  d_{-31/100} + 2 d_{3/4} \le 6, \qquad
+  e < 3, \qquad
+  e^6 < 410.
+\end{equation}
+Thus the total fee of \eqref{eq:schur:buf-3} is strictly below $3(180 \cdot 3 + 410)/5000000 = 57/100000 < 6/10000 = C - C_{\mathrm{net}}$.
+
+In case (2), the negative tilt $-4/25$ is strictly admissible by \eqref{eq:schur:neg-admiss} ($4/25 < 7/43$). Setting $d_s = (9/2) D(7/50, s)$, both exact verifications (using logarithm upper bounds $(-4, 15/100)$ and $(166/100, -117/100)$ in the primary check, and \eqref{eq:schur:ln-ub} in the recount) confirm
+\begin{equation}\label{eq:schur:fee-triple}
+  d_{-4/25} \le \frac{7}{10}, \qquad
+  d_{-4/25} + 2 d_{69/100} \le \frac{89}{10}, \qquad
+  e^{7/10} < \frac{21}{10}, \qquad
+  e^{89/10} < 7400.
+\end{equation}
+Thus the total fee of \eqref{eq:schur:buf-triple} is strictly below $3(500 \cdot \frac{21}{10} + 7400) \cdot 10^{-7} = 0.002535 < 0.0026 = C - C_{\mathrm{net}}$. By Lemma~\ref{lem:schur:fee}(3), \eqref{eq:schur:price-net} implies the strict price inequality of \eqref{eq:schur:req} in all three profiles.
+
+We next verify the hypotheses of Lemma~\ref{lem:schur-reduction} for $m = 3$ ($M = 2$, $2m - 3 = 3$, $d = 7$). Each witness weight table uses canonical nonincreasing three-digit keys of degree $1 \le \abs{\lambda} \le 7$ and positive integer weights summing to at most $3 \cdot 10^{16}$ (also satisfying the harmless witness bounds $w_\lambda \le 2 \cdot 10^{16}$ and at most $30$ keys, matching the total number of valid partitions).
+\begin{itemize}
+  \item In case (1), take $N_0 = 256$, $\gamma_0 = 1/5000000$, $b = 31/100$, $A_0 = 180 \ge 1$, $H = 1$, and $q = 3/4$. We have $M\theta = 62/100 > 31/100$, $Mq = 3/2 > 31/100$, and $b - 7/256 > 0$. The tail endpoint inequality \eqref{eq:schur:tail-req}, namely $e^{31 \cdot 256 / 100} > 5000000 \cdot 4 \cdot 768^7$, is verified in the recount, while the primary check verifies the conservatively stronger bound with $10^7 \ge 5 \cdot 10^6$ in place of $5 \cdot 10^6$.
+  \item In case (2), take $N_0 = 512$, $\gamma_0 = 10^{-7}$, $b = 4/25$, $A_0 = 500 \ge 1$, $H = 1$, and $q = 69/100$. We have $M\theta \in \{0.40, 0.48\} > 0.16$, $M\tau \in \{0.68, 0.76\} > 0.16$, $h \in \{0.604, 0.710\} > 10^{-7}$, $Mq = 1.38 > 0.16$, and $b - 7/512 > 0$. Both verifications confirm \eqref{eq:schur:tail-req}, namely $e^{16 \cdot 512 / 100} > 10^7 \cdot 4 \cdot 1536^7$.
+\end{itemize}
+By Lemma~\ref{lem:schur-reduction}, it suffices to certify the eight bivariate polynomials $Q_{r_0, l}(x, t)$ against $\Phi_R(x, t)$ on all dyadic squares covering $[-N_0, N_0]^2$ with $X - Y < 2 N_0$ (that is, $X - Y < 512$ in case (1) and $X - Y < 1024$ in case (2)). By a finite exact computation described in Section~\ref{sec:repro}, both methods of Remark~\ref{rem:schur:two-methods} (the recount sampling at $x, t \in \{-224, -160, \dots, 224\}$ and $\rho \in \{0, 1, 4, 9\}$, scaling denominators by $2^{14}$ per bisection, and using the strict affine cutoff $\max \abs{\Delta L} < 1$) certify all three profiles within depth cap $25$; independently, the covers terminate in $13{,}001$ squares for index $5$ and $31{,}307 + 30{,}285 = 61{,}592$ squares for indices $6$--$7$. Lemma~\ref{lem:schur-reduction}(4) completes the proof.
+\end{proof}
+
+\subsection{Four- and five-column profiles of degrees 7 and 9}
+
+Finally we establish the four four- and five-column pricing profiles, comprising the two degree-$7$ profiles (Proposition~\ref{prop:schur-high}, indices $8$ and $9$ of Table~\ref{tab:stack-menu}) and the two lower-tilt degree-$9$ profiles (Proposition~\ref{prop:schur-low}, indices $11$ and $10$ of Table~\ref{tab:stack-menu}). Table~\ref{tab:schur:high-low} collects all exact rational parameters for both propositions.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational parameters for the four- and five-column profiles of Propositions~\ref{prop:schur-high} (degree $7$) and~\ref{prop:schur-low} (degree $9$). The buffer prefactor is $\gamma_0 = 10^{-9}$; dashes indicate the all-active five-column cases.}
+\label{tab:schur:high-low}
+\begin{tabular}{@{}rrrrrrrrrrrrr@{}}
+\toprule
+Index & $d$ & $m$ & $p_*$ & $J_*$ & $\theta$ & $h$ & $\tau$ & $b$ & $q$ & $A_0$ & $H$ & $(C, C_{\mathrm{net}})$ \\
+\midrule
+8 & $7$ & $4$ & $0.16$ & $5$ & $0.23$ & $0.54$ & $0.32$ & $0.19$ & $0.56$ & $10000$ & $20$ & $(0.4673, 0.466)$ \\
+9 & $7$ & $5$ & $0.148$ & $5.5$ & $0.22$ & -- & -- & $0.17$ & $0.48$ & $10000$ & $2$ & $(0.3188, 0.318)$ \\
+11 & $9$ & $4$ & $0.16$ & $6$ & $0.18$ & $0.39$ & $0.27$ & $0.19$ & $0.50$ & $10000$ & $20$ & $(0.347, 0.345)$ \\
+10 & $9$ & $5$ & $0.148$ & $6$ & $0.17$ & -- & -- & $0.17$ & $0.43$ & $45000$ & $8$ & $(0.214, 0.212)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\label{prop:schur-high}
+Let $m \in \{4, 5\}$ and take the corresponding degree-$7$ row of Table~\ref{tab:schur:high-low} (index $8$ for $m = 4$, or index $9$ for $m = 5$). Let $r \ge 4$ when $m = 4$, or $r = 5$ when $m = 5$, and let $I \subseteq [r]$ be an active color set of size $m$. Assume $p_* \le p_i < 1$ and $0 < J_i \le J_*$ for every $i \in I$, and suppose that real prices $(u_a)_{a \in [r]}$ satisfy
+\begin{equation}\label{eq:schur:high-price}
+  \sum_{a \in I} \exp\!\Bigl(-u_a - J_a \log p_a + \sum_{i \in I \setminus \{a\}} J_i D(p_i, \theta)\Bigr)
+  + \frac{27}{50} \sum_{a \in [r] \setminus I} \exp\!\Bigl(-u_a + \sum_{i \in I} J_i D(p_i, \tfrac{8}{25})\Bigr)
+  \le C_{\mathrm{net}}
+\end{equation}
+(the second sum being empty for $m = 5$, and also when $m = 4$ and $r = 4$). Then \eqref{eq:walks:price} of Theorem~\ref{thm:multi-walk} holds with active responses $F_a(z) = \exp(z_a + \theta \sum_{i \in I \setminus \{a\}} z_i)$ ($a \in I$), common inactive response $F_a(z) = \frac{27}{50}\exp(\frac{8}{25}\sum_{i \in I} z_i)$ ($a \in [r] \setminus I$ when $m = 4$), common buffer \eqref{eq:schur:buf-gen} with $\gamma_0 = 10^{-9}$ and $A_0 = 10000$, constant $C$, and the corresponding symmetric degree-$7$ witness polynomial $P$ of scale $S = 10^{19}$ certified in Section~\ref{sec:repro}.
+\end{proposition}
+
+\begin{proof}
+We verify admissibility and buffer fees via Lemma~\ref{lem:schur:fee}. By \eqref{eq:schur:neg-admiss}, the negative tilts are strictly admissible ($19/100 < 4/21$ for $m = 4$, leaving positive logarithm argument $1/400$; $17/100 < 37/213$ for $m = 5$, leaving positive argument $79/3700$). Set $d_s = J_* D(p_*, s)$, and put $(L, U) = (9.5, 14000)$ for $m = 4$ and $(L, U) = (11, 60000)$ for $m = 5$. Both exact verifications confirm
+\begin{equation}\label{eq:schur:fee-high}
+  d_{-b} \le 1, \qquad
+  d_{-b} + (m-1) d_q \le L, \qquad
+  e < 3, \qquad
+  e^L < U.
+\end{equation}
+Specifically, the primary check verifies rational upper bounds on the logarithms in $D(p_*, s)$ via Lemma~\ref{lem:schur:exp}(1) (using $(-599/100, 18/100)$ and $(138/100, -82/100)$ for $m = 4$, and $(-384/100, 16/100)$ and $(133/100, -65/100)$ for $m = 5$), while the independent recount certifies the conservatively stronger inequalities $J_* b < 1$ (namely $19/20 < 1$ for $m = 4$ and $187/200 < 1$ for $m = 5$) and $J_*(b + (m-1)\tilde{D}(p_*, q)) < L$ using \eqref{eq:schur:neg-bound} and \eqref{eq:schur:ln-ub}. Since $D(p_i, 0) = 0$, the $2m$ terms of the common buffer \eqref{eq:schur:buf-gen} have total fee strictly below $m(30000 + HU) \cdot 10^{-9}$, which equals
+\begin{equation}\label{eq:schur:buf-high-num}
+  4(30000 + 20 \cdot 14000) \cdot 10^{-9} = 0.00124 < 0.0013 = C - C_{\mathrm{net}} \qquad (m = 4),
+\end{equation}
+and
+\begin{equation}\label{eq:schur:buf-5-num}
+  5(30000 + 2 \cdot 60000) \cdot 10^{-9} = 0.00075 < 0.0008 = C - C_{\mathrm{net}} \qquad (m = 5).
+\end{equation}
+By Lemma~\ref{lem:schur:fee}(3), \eqref{eq:schur:high-price} implies the strict price inequality of \eqref{eq:schur:req}.
+
+We now check the hypotheses of Lemma~\ref{lem:schur-reduction} with $d = 7$ and $N_0 = 512$. Each witness weight table has canonical nonincreasing keys of length $m$ with $1 \le \abs{\lambda} \le 7$ and positive integer weights summing to at most $3 \cdot 10^{19}$ (also obeying the harmless extra witness guards $w_\lambda \le 2 \cdot 10^{19}$ and at most $50$ keys). We have $\gamma_0 = 10^{-9} < 1$, $A_0 = 10000 \ge 1$, $H \in \{20, 2\} \ge 1$, and $h = 0.54 > 10^{-9}$ ($m = 4$). For $m = 4$ ($M = 3$), $M\theta = 0.69 > 0.19$, $M\tau = 0.96 > 0.19$, and $Mq = 1.68 > 0.19$; for $m = 5$ ($M = 4$), $M\theta = 0.88 > 0.17$ and $Mq = 1.92 > 0.17$. Moreover $b - 7/512 \ge 0.17 - 7/512 > 0$, and both verifiers confirm \eqref{eq:schur:tail-req}: $e^{512 b} > 4 \cdot 10^9 ((2m-3) \cdot 512)^7$.
+
+By Lemma~\ref{lem:schur-reduction}, it remains to certify the $36$ ($m = 4$) and $120$ ($m = 5$) simplex Bernstein coefficient polynomials $Q_\alpha(x, t)$ on all dyadic squares of $[-512, 512]^2$ with $X - Y < 1024$. Note that the primary expansion indexes the simplex vertices in reverse order relative to the recount, reversing $\alpha$ and yielding the exact same set of bivariate polynomials. By a finite exact computation described in Section~\ref{sec:repro}, both methods of Remark~\ref{rem:schur:two-methods} (the recount sampling on the $8$-node grid $\{-448, -320, \dots, 448\}$ in each of $x, t$ and on $\alpha/7$, scaling denominators by $2^{14}$ per bisection, and using the strict affine cutoff $\max \abs{\Delta L} < 1$) certify both profiles within depth caps $24$ (primary) and $25$ (recount); independently, the covers terminate in $111{,}510$ squares for $m = 4$ and $161{,}699$ squares for $m = 5$. (We note that index $9$ is certified independently here and is not invoked in the $2{,}576$ leaves of Section~\ref{sec:stack}.) Lemma~\ref{lem:schur-reduction}(4) completes the proof.
+\end{proof}
+
+\begin{proposition}\label{prop:schur-low}
+Let $m \in \{4, 5\}$ and take the corresponding degree-$9$ row of Table~\ref{tab:schur:high-low} (index $11$ for $m = 4$, or index $10$ for $m = 5$). Let $r \ge 4$ when $m = 4$, or $r = 5$ when $m = 5$, and let $I \subseteq [r]$ be an active color set of size $m$. Assume $p_* \le p_i < 1$ and $0 < J_i \le 6$ for every $i \in I$, and suppose that real prices $(u_a)_{a \in [r]}$ satisfy
+\begin{equation}\label{eq:schur:low-price}
+  \sum_{a \in I} \exp\!\Bigl(-u_a - J_a \log p_a + \sum_{i \in I \setminus \{a\}} J_i D(p_i, \theta)\Bigr)
+  + \frac{39}{100} \sum_{a \in [r] \setminus I} \exp\!\Bigl(-u_a + \sum_{i \in I} J_i D(p_i, \tfrac{27}{100})\Bigr)
+  \le C_{\mathrm{net}}
+\end{equation}
+(the second sum being empty for $m = 5$, and also when $m = 4$ and $r = 4$). Then \eqref{eq:walks:price} of Theorem~\ref{thm:multi-walk} holds with active responses $F_a(z) = \exp(z_a + \theta \sum_{i \in I \setminus \{a\}} z_i)$ ($a \in I$), common inactive response $F_a(z) = \frac{39}{100}\exp(\frac{27}{100}\sum_{i \in I} z_i)$ ($a \in [r] \setminus I$ when $m = 4$), common buffer \eqref{eq:schur:buf-gen} with $\gamma_0 = 10^{-9}$ and $A_0 = 10000$ ($m = 4$) or $A_0 = 45000$ ($m = 5$), constant $C$, and the corresponding symmetric degree-$9$ witness polynomial $P$ of scale $S = 10^{26}$ certified in Section~\ref{sec:repro}.
+\end{proposition}
+
+\begin{proof}
+Negative-tilt admissibility holds strictly by \eqref{eq:schur:neg-admiss}, identically to Proposition~\ref{prop:schur-high} ($19/100 < 4/21$ for $m = 4$ and $17/100 < 37/213$ for $m = 5$). Set $d_s = 6 D(p_*, s)$, and put $(L, U) = (9.5, 14000)$ for $m = 4$ and $(L, U) = (10, 23000)$ for $m = 5$. Both exact verifications confirm
+\begin{equation}\label{eq:schur:fee-low}
+  d_{-b} \le \frac{6}{5}, \qquad
+  e^{6/5} < 4, \qquad
+  d_{-b} + (m-1) d_q \le L, \qquad
+  e^L < U,
+\end{equation}
+using logarithm upper bounds $(-599/100, 18/100)$ and $(129/100, -69/100)$ ($m = 4$) or $(-384/100, 16/100)$ and $(125/100, -56/100)$ ($m = 5$) in the primary check, and the conservatively stronger bounds $6b < 6/5$ (namely $1.14 < 1.2$ and $1.02 < 1.2$) and $6(b + (m-1)\tilde{D}(p_*, q)) < L$ via \eqref{eq:schur:neg-bound} and \eqref{eq:schur:ln-ub} in the recount. Consequently, the total buffer fee is strictly below $m(4 A_0 + HU) \cdot 10^{-9}$, which evaluates to
+\begin{equation}\label{eq:schur:buf-low4}
+  4(40000 + 20 \cdot 14000) \cdot 10^{-9} = 0.00128 < 0.002 = C - C_{\mathrm{net}} \qquad (m = 4),
+\end{equation}
+and, carrying the revised five-column multiplier $A_0 = 45000$,
+\begin{equation}\label{eq:schur:buf-low5}
+  5(180000 + 8 \cdot 23000) \cdot 10^{-9} = 0.00182 < 0.002 = C - C_{\mathrm{net}} \qquad (m = 5).
+\end{equation}
+By Lemma~\ref{lem:schur:fee}(3), \eqref{eq:schur:low-price} yields the strict price inequality of \eqref{eq:schur:req}.
+
+We next verify the hypotheses of Lemma~\ref{lem:schur-reduction} with $d = 9$ and $N_0 = 1024$. Each witness weight table has canonical nonincreasing keys of length $m$ with $1 \le \abs{\lambda} \le 9$ and positive integer weights summing to at most $3 \cdot 10^{26}$ (also obeying the harmless extra witness guards $w_\lambda \le 2 \cdot 10^{26}$ and at most $120$ keys). We have $\gamma_0 = 10^{-9} < 1$, $A_0 \in \{10000, 45000\} \ge 1$, $H \in \{20, 8\} \ge 1$, and $h = 0.39 > 10^{-9}$ ($m = 4$). For $m = 4$ ($M = 3$), $M\theta = 0.54 > 0.19$, $M\tau = 0.81 > 0.19$, and $Mq = 1.50 > 0.19$; for $m = 5$ ($M = 4$), $M\theta = 0.68 > 0.17$ and $Mq = 1.72 > 0.17$. Since $b - 9/1024 \ge 0.17 - 9/1024 > 0$ and both verifiers confirm \eqref{eq:schur:tail-req}, namely $e^{1024 b} > 4 \cdot 10^9 ((2m-3) \cdot 1024)^9$, Lemma~\ref{lem:schur-reduction}(2) covers all $r = \max(\abs{x}, \abs{t}) \ge 1024$.
+
+On the finite square $[-1024, 1024]^2$, Lemma~\ref{lem:schur-reduction} reduces the pointwise bound to certifying $55$ ($m = 4$) and $220$ ($m = 5$) degree-$9$ simplex Bernstein coefficient polynomials $Q_\alpha(x, t)$ on all dyadic squares with radius $1024/d_s$ at dyadic scale $d_s = 2^{\mathrm{depth}}$ satisfying $X - Y < 2048$. Two implementation refinements at degree $9$ deserve explicit record:
+\begin{itemize}
+  \item In the primary expansion of Remark~\ref{rem:schur:two-methods}(1), each permuted exponent tuple $\pi(\lambda)$ is encoded as a $9$-tuple listing $\lambda_{\pi(i)}$ copies of $i$ ($0 \le i \le m-1$) followed by $9 - \abs{\lambda}$ copies of a padding symbol $m$. Distinct canonical keys $\lambda$ have disjoint permutation sets, and the multiplicities of $0, \dots, m-1$ uniquely recover $\pi(\lambda)$; this encoding is therefore injective, so no prefix-group entries collide. Merging identical prefixes across nine passes by distributivity produces the exact cleared expansion with denominator $S m! (m-2)^9 \binom{9}{\alpha}$. For child subdivision on $[-1, 1]^2$, each $(i,j)$-coefficient is scaled by $2^{9-i-j}$ and translated along $\xi$ and then along $\zeta$ by applying the univariate binomial shift $p(z \pm 1) = u \pm v$, where $u_k = \sum_{n \ge k,\; n-k \text{ even}} \binom{n}{k} c_n$ and $v_k = \sum_{n \ge k,\; n-k \text{ odd}} \binom{n}{k} c_n$ (zero-padding shorter rows). All $55 \times 4 = 220$ basis-monomial child shifts are verified directly against $\binom{a}{i}\binom{b}{j} 2^{9-a-b} r_1^{a-i} r_2^{b-j}$ before box certification, guaranteeing exactness on arbitrary inputs by $\Z$-linearity.
+  \item Before entering the box subdivision, both verifications also enforce the preliminary signed-vector test $C + P(-1, 1, \dots, 1) \le 4/5$. This inequality is a necessary consequence of \eqref{eq:schur:rhs} at $z = (-1, 1, \dots, 1)$ (where $x = -1$ and $t = 1$): the active response is $e^{-1 + M\theta} \le e^{-0.32} \le (1 + 0.32)^{-1} = 25/33$, while the retained buffer is $10^{-9}(A_0 e^b + H e^{b + Mq}) \le 45020 \cdot 10^{-9} e^2 < 45020 \cdot 9 \cdot 10^{-9} < 0.001$ (using $b + Mq \in \{1.69, 1.89\} < 2$ and $e < 3$), and $25/33 + 0.001 < 4/5$. Since each digit $\lambda_i$ occupies the first coordinate in $(m-1)!$ of the $m!$ permutations, $P(-1, 1, \dots, 1) = \frac{1}{Sm}\sum_\lambda w_\lambda \sum_{i=1}^m (-1)^{\lambda_i}$ (computed directly by digit averaging in the primary check and by permutation summation in the recount). This test is redundant for proof soundness and passes with wide margin on both witnesses, where $C + P(-1, 1, \dots, 1)$ evaluates to approximately $0.514575$ ($m = 4$) and $0.410037$ ($m = 5$).
+\end{itemize}
+In the independent recount of Remark~\ref{rem:schur:two-methods}(2), the polynomial is evaluated on the $10$-node grid $\{-576, -448, \dots, 576\}$ (spacing $128$) in each of $x, t$ and on the degree-$9$ simplex lattice $\alpha/9$, with coordinate denominator $G = 9 \operatorname{lcm}(1, \dots, M)$, cardinal weights scaled by $(9!)^2$, Lagrange-to-Bernstein conversion on $[-1024, 1024]$, tensor Bernstein bisection multiplying the denominator by $2^{18}$ per square split, affine comparisons at $(i/9, j/9)$, and the strict affine cutoff $\max \abs{\Delta L} < 1$. The degree-$9$ Taylor lower bound of Lemma~\ref{lem:schur:exp}(2) is independent of the witness degree and remains valid unconditionally at all negative arguments.
+
+By a finite exact computation described in Section~\ref{sec:repro}, both independent verifiers certify both degree-$9$ profiles within depth caps $24$ (primary) and $25$ (recount); independently, the covers terminate in $203{,}716$ squares for $m = 4$ and $372{,}265$ squares for $m = 5$. Lemma~\ref{lem:schur-reduction}(4) completes the proof.
+\end{proof}
+
+Across all seven polynomial certificate sets established in Propositions~\ref{prop:schur-two}, \ref{prop:schur-three}, \ref{prop:schur-high}, and~\ref{prop:schur-low}, the independent finite exact verifications of Section~\ref{sec:repro} certify a combined total of $495$ one-dimensional strips and $923{,}783$ two-dimensional squares (reaching maximum subdivision depth $18$), completing the pointwise justification of every profile in Table~\ref{tab:stack-menu}.

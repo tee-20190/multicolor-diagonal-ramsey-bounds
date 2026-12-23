@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this verification code, witness data, or manuscript, please cite it as below."
+type: software
+title: "Multicolor Ramsey bounds by simultaneous common neighborhoods"
+authors:
+  - family-names: Shanahan
+    given-names: Thomas
+    affiliation: Independent
+    orcid: "https://orcid.org/0009-0002-8914-5603"
+date-released: "2026-12-23"
+repository-code: "https://github.com/tee-20190/multicolor-diagonal-ramsey-bounds"
+license: MIT
+keywords:
+  - Ramsey theory
+  - multicolor Ramsey numbers
+  - diagonal Ramsey numbers
+  - extremal combinatorics
+  - exact rational verification
+abstract: >-
+  Manuscript, integer-only witness certificates, and pure-Python exact rational
+  verification suite establishing asymptotic diagonal multicolor Ramsey upper
+  bounds R_3(k) < 19.19^k, R_4(k) < 184.82^k, and R_5(k) < 2571^k, general-palette
+  bounds for r >= 2^36 and all r >= 2, and conditional obstructions for scalar
+  recursive page estimates. Verification code is licensed under the MIT License
+  (LICENSE); certificates, witness data, tables and documentation are licensed
+  under CC BY 4.0 (LICENSE-DATA); the manuscript is Copyright (c) 2026 Thomas
+  Shanahan, All rights reserved (LICENSE-MANUSCRIPT).

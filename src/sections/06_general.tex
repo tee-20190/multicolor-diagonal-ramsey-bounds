@@ -1,0 +1,562 @@
+\section{General fixed-palette bounds}\label{sec:general}
+
+Throughout this section all logarithms are natural. We establish two analytic upper bounds on $R_r(k)$ for fixed palette sizes $r$, together with a balanced single-projection lower bound that complements the obstruction in Section~\ref{sec:barrier}. First, for every fixed integer $r \ge 2^{36}$, an explicit product polynomial with geometrically spaced roots combines with Theorem~\ref{thm:multi-walk} to give an eventual exponential saving of order $k/(\log r)^2$ (Theorem~\ref{thm:construction}). Second, evaluating the same polynomial at the exact balanced input $x = (1,\dots,1)$ and $p_i = 1/r$ gives an unconditional lower bound of $2^{-36}/(r^2(\log r)^4)$ on the single-projection ordinary-entropy saving, bracketing the supremum against Theorem~\ref{thm:barrier-local} over both certificate classes $\mathcal{C}_{\mathrm{multi}} \subsetneq \mathcal{C}_{B2}$ (Proposition~\ref{prop:const-local}). Third, for every fixed integer $r \ge 2$, a self-contained elementary argument using a partial change of page weights and a positive-coefficient polynomial test gives an eventual saving of $k/(40000000 r)$ over the multinomial benchmark (Theorem~\ref{thm:general-all-r}).
+
+Both general-palette bounds yield savings that decay as $r \to \infty$; neither establishes a uniform constant $c < 1$ in $R_r(k) \le (cr)^{rk}$, neither gives an effective starting threshold $k_0(r)$, and neither asserts optimality. In particular, both savings are asymptotically weaker in $r$ than the $ck\log r$ order reported in the December 2026 revision of \cite{YangMao2026}. We make no claim of priority or external review.
+
+We flag one notational shift between the two constructions. In Subsections~\ref{subsec:general:poly} and~\ref{subsec:general:local}, an $r$-edge-colored complete graph avoids a target vector $b = (b_1,\dots,b_r) \in \Z_{\ge 1}^r$ if it contains no monochromatic $K_{b_i}$ in color $i$ for any $i \in [r]$ (so a unit coordinate $b_i = 1$ forces the vertex set to be empty). In Subsection~\ref{subsec:general:allr}, following the factorial normalization of \cite{YangMao2026}, avoiding $b = (b_1,\dots,b_r) \in \Z_{\ge 0}^r$ means having no monochromatic $K_{b_i + 1}$ in color $i$ for any $i \in [r]$ (so a zero coordinate $b_i = 0$ forces the vertex set to be empty).
+
+\subsection{A product polynomial for large palettes}\label{subsec:general:poly}
+
+Fix an integer $r \ge 2^{36}$ and write $L = \log r$. Throughout Subsections~\ref{subsec:general:poly} and~\ref{subsec:general:local}, we define the parameters
+\begin{equation}\label{eq:general:params}
+ B = 2^{14} r L^3, \qquad
+ a = \frac{L}{64 B} = \frac{2^{-20}}{r L^2}, \qquad
+ \gamma = \frac{L}{4096 B} = \frac{2^{-26}}{r L^2}, \qquad
+ J_{\max} = \frac{B}{a} = 2^{34} r^2 L^5.
+\end{equation}
+We begin by recording elementary numerical ranges that hold for all $r \ge 2^{36}$. From the exponential series $e = 1 + 1 + \sum_{j=2}^{\infty} 1/j!$, we have $e > 2$ immediately, and bounding $1/j! \le 2^{1-j}$ for $j \ge 2$ (strictly for $j \ge 3$) gives $e < 2 + \sum_{j=2}^{\infty} 2^{1-j} = 3$. Since $e < 3 < 4 = 2^2$, taking logarithms gives $\log 2 > 1/2$. On the other hand, $e^{3/4} > 1 + 3/4 + (3/4)^2/2 = 65/32 > 2$, so $\log 2 < 3/4 < 1$. At the threshold $r_0 = 2^{36}$, the logarithm $L_0 = 36\log 2$ therefore satisfies $18 < L_0 < 27$, and hence $L \ge L_0 > 18$ for every $r \ge 2^{36}$.
+
+For any positive reals $c, u > 0$, the function $x \mapsto e^{cx}/x^u$ has logarithmic derivative $c - u/x > 0$ on $(u/c, \infty)$ and is therefore strictly increasing there. Applying this with $(c, u) = (3, 5)$ (where $u/c = 5/3 < 18 < L_0$) gives $r^3 / L^5 \ge e^{3 L_0}/L_0^5 > 2^{108}/27^5$; applying it with $(c, u) = (2, 2)$ (where $u/c = 1 < 18 < L_0$) gives $r^2 / L^2 \ge e^{2 L_0}/L_0^2 > 2^{72}/27^2$. Because $2^{34} \cdot 27^5 = 2^{34} \cdot 14348907 < 2^{108}$ and $2^{28} \cdot 27^2 = 2^{28} \cdot 729 < 2^{72}$, we obtain the two uniform bounds
+\begin{equation}\label{eq:general:ranges}
+ \frac{2^{34} L^5}{r^3} < 1, \qquad 2^{28} L^2 \le r^2 \qquad (r \ge 2^{36}).
+\end{equation}
+In particular, $L < r$ and $\gamma/(4r) = 2^{-28}/(r^2 L^2) \ge r^{-4}$. These finite rational comparisons, together with the remaining prefactor inequalities in this subsection and Subsection~\ref{subsec:general:local} (encoded by the exponent parameters $36$, $14$, and $26$, after conservatively dropping factors $r \ge 1$ and $L > 18$ where applicable), are also verified by a finite exact computation described in Section~\ref{sec:repro}.
+
+\begin{lemma}\label{lem:const-poly}
+Fix an integer $r \ge 2^{36}$ and define $L = \log r$, $B = 2^{14} r L^3$, and $J_{\max} = 2^{34} r^2 L^5$. Let $I \subseteq [r]$ be a nonempty subset of size $m = \abs{I}$, let $p_i \in [r^{-4}, 1)$ and $J_i \in (0, J_{\max}]$ for each $i \in I$, and define the pivot prices
+\begin{equation}\label{eq:general:prices}
+ u_i = B + J_i \log(1/p_i) \quad (i \in I), \qquad u_i = B \quad (i \notin I).
+\end{equation}
+Then there exist a constant $C \ge 1/2$, a polynomial $P$ in the active coordinates $(X_i)_{i \in I}$ with zero constant term and nonnegative monomial coefficients, and finite nonnegative exponential sums $F_a$ ($a \in [r]$) and $B_0$ satisfying all hypotheses of the simultaneous price condition~\eqref{eq:walks:price} in Theorem~\ref{thm:multi-walk}. Specifically, each $F_i$ ($i \in I$) has a single term with tilt $e_i$, each $F_i$ ($i \notin I$) has a single constant term with tilt $0$, and $B_0$ is a sum of $2^m$ exponentials with tilts in $\{-r^{-5}, r^{-5}\}^I$, each lying strictly in the interior of the admissible box $\prod_{j \in I} [-p_j/(1 - p_j), 1]$.
+\end{lemma}
+
+\begin{proof}
+Set $V = B/2 = 2^{13} r L^3$, $H = \ceil{12 L}$, $d = \ceil{L}$, $T = 2^H V$, and $t = r^{-5}$. For a real variable $x$ and a vector $X = (X_i)_{i \in I} \in \R^I$, we define the univariate product polynomial $f$ and the multivariate polynomial $Q$ by
+\begin{equation}\label{eq:general:fq}
+ f(x) = \prod_{h=0}^{H} \left(1 + \frac{x}{2^h V}\right)^{2d}, \qquad
+ Q(X) = \prod_{i \in I} f(X_i) - \frac{1}{2r} \sum_{i \in I} f(-X_i) \prod_{j \in I \setminus \{i\}} f(X_j),
+\end{equation}
+where the empty product equals $1$ when $m = 1$.
+
+Write $f(x) = \sum_{s=0}^{D} c_s x^s$ with $D = 2d(H+1)$. Because $2^h V > 0$ and $2d$ is a positive even integer, we have $c_0 = 1$ and $c_s > 0$ for all $0 \le s \le D$. For each multi-index $\alpha = (\alpha_k)_{k \in I} \in \{0, \dots, D\}^I$, replacing $X_i$ by $-X_i$ multiplies the coefficient $\prod_{k \in I} c_{\alpha_k}$ of $X^\alpha = \prod_{k \in I} X_k^{\alpha_k}$ in $\prod_{k \in I} f(X_k)$ by $(-1)^{\alpha_i}$. The coefficient of $X^\alpha$ in $Q(X)$ therefore satisfies
+\begin{equation}\label{eq:general:monomial}
+ \left(1 - \frac{1}{2r} \sum_{i \in I} (-1)^{\alpha_i}\right) \prod_{k \in I} c_{\alpha_k}
+ \ge \left(1 - \frac{m}{2r}\right) \prod_{k \in I} c_{\alpha_k} \ge 0,
+\end{equation}
+because $\abs{\sum_{i \in I}(-1)^{\alpha_i}} \le m \le r$. Taking $\alpha = 0$ gives the constant term $C = Q(0) = 1 - m/(2r) \ge 1/2$. Setting $P(X) = Q(X) - C$ sets the constant term to zero while preserving nonnegativity of every monomial coefficient.
+
+Since $2d$ is even, $f(x) \ge 0$ for every $x \in \R$, with zeros only at the roots $x = -2^h V$ ($0 \le h \le H$). Suppose now that $-T \le X_{i_0} \le -V$ for some $i_0 \in I$, so that $1 \le \abs{X_{i_0}}/V \le 2^H$. Choose $h \in \{0, \dots, H\}$ so that $w := \abs{X_{i_0}}/(2^h V) \in [1, 2]$: explicitly, choose $h = 0$ at the right boundary $X_{i_0} = -V$ (where $w = 1$ and $f(-V) = 0$), choose $h = H$ at the left boundary $X_{i_0} = -T = -2^H V$ (where $w = 1$ and $f(-T) = 0$), and choose $h = \floor{\log_2(\abs{X_{i_0}}/V)} \in \{0, \dots, H-1\}$ when $1 < \abs{X_{i_0}}/V < 2^H$. For $w \in [1, 2]$ we have $\abs{1 - w} = w - 1$ and hence $1 + w - 3\abs{1 - w} = 4 - 2w \ge 0$, which yields $(1 + w)^{2d} \ge 3^{2d} (1 - w)^{2d}$. For every other index $h' \in \{0, \dots, H\} \setminus \{h\}$, putting $w' = \abs{X_{i_0}}/(2^{h'} V) > 0$ gives $\abs{1 - w'} < 1 + w'$ and thus $(1 + w')^{2d} \ge (1 - w')^{2d} \ge 0$. Multiplying these $H + 1$ nonnegative inequalities directly (without dividing at any root) yields $f(-X_{i_0}) \ge 3^{2d} f(X_{i_0})$. Because $3 > e$, $d \ge L$, and $r \ge 2$, we have $3^{2d} > e^{2L} = r^2 \ge 2r$, whence $f(-X_{i_0}) \ge 2r f(X_{i_0})$. Dropping all terms $i \ne i_0$ from the subtracted sum in~\eqref{eq:general:fq} using $f \ge 0$, we obtain
+\begin{equation}\label{eq:general:signflip}
+ Q(X) \le \left(f(X_{i_0}) - \frac{1}{2r} f(-X_{i_0})\right) \prod_{j \in I \setminus \{i_0\}} f(X_j) \le 0.
+\end{equation}
+
+We next bound $Q(X)$ inside and outside the cube $[-T, T]^I$. Since $L > 18 > 1$, we have $d = \ceil{L} < L + 1 < 2L$ and $H + 1 = \ceil{12 L} + 1 < 12 L + 2 \le 14 L$, so the degree of $f$ satisfies $2d(H + 1) < 56 L^2$. For $\abs{x} \le T = 2^H V$ and $0 \le h \le H$, we have $\abs{1 + x/(2^h V)} \le 1 + 2^{H - h} \le 1 + 2^H < 2^{H + 1}$. Using $2 < e$, $H + 1 \le 14 L$, and $56 \cdot 14 = 784 < 1024$, we deduce the cube bound
+\begin{equation}\label{eq:general:fcube}
+ f(x) \le \bigl(2^{H+1}\bigr)^{2d(H+1)} < 2^{784 L^3} < e^{1024 L^3} \qquad (\abs{x} \le T).
+\end{equation}
+For any real $x$, the triangle inequality gives $\abs{1 + x/(2^h V)} \le 1 + \abs{x}/(2^h V)$ and hence $f(x) \le f(\abs{x})$. For $y \ge T > 0$, differentiating $\log f(y)$ yields
+\begin{equation}\label{eq:general:fderiv}
+ \frac{d}{dy}\log f(y) = \sum_{h=0}^{H} \frac{2d}{2^h V + y} < \frac{2d(H + 1)}{T} < \frac{56 L^2}{T}.
+\end{equation}
+Because $H \ge 12 L$ and $\log 2 > 1/2$, we have $2^H = e^{H\log 2} > e^{6L} = r^6$, and hence $t T = r^{-5} 2^H V > r V = 2^{13} r^2 L^3$. Since $2^{13} r^2 L^3 > 2^{13} \cdot 18 L^2 > 112 L^2$, we obtain $56 L^2 / T \le t/2$. Integrating~\eqref{eq:general:fderiv} from $T$ to $\abs{x}$ and combining with~\eqref{eq:general:fcube} gives $\log f(\abs{x}) < 1024 L^3 + \frac{t}{2}\abs{x}$ for all $x \in \R$. Multiplying over $i \in I$ and using $f \ge 0$ and $m \le r$, we arrive at the global upper bound
+\begin{equation}\label{eq:general:qglobal}
+ Q(X) \le \prod_{i \in I} f(X_i) \le \exp\left(1024 r L^3 + \frac{t}{2} \sum_{i \in I} \abs{X_i}\right) \qquad (X \in \R^I).
+\end{equation}
+
+We now define the buffer $B_0$ and the responses $F_a$ ($a \in [r]$) by
+\begin{equation}\label{eq:general:bufresp}
+\begin{aligned}
+ B_0(X) &= \frac{1}{16} \prod_{j \in I} \frac{e^{t X_j} + e^{-t X_j}}{2}
+ = \sum_{s \in \{-t, t\}^I} \frac{1}{16 \cdot 2^m} e^{s \cdot X}, \\
+ F_a(X) &=
+ \begin{cases}
+  \exp(V + 1024 r L^3 + X_a), & a \in I, \\
+  \exp(1024 r L^3), & a \notin I.
+ \end{cases}
+\end{aligned}
+\end{equation}
+We verify $F_a(X) + B_0(X) \ge C + P(X) = Q(X)$ for every $a \in [r]$ and every $X \in \R^I$ by splitting $\R^I$ into three exhaustive regions. First suppose $\max_{j \in I} \abs{X_j} > T$. Because $(e^{t X_j} + e^{-t X_j})/2 > \frac{1}{2} e^{t\abs{X_j}}$, we have $B_0(X) > (16 \cdot 2^m)^{-1} \exp(t \sum_{j \in I} \abs{X_j})$. Comparing with~\eqref{eq:general:qglobal} gives
+\begin{equation}\label{eq:general:bufdom}
+ \log\frac{B_0(X)}{Q(X)}
+ > \frac{t}{2}\sum_{j \in I} \abs{X_j} - 1024 r L^3 - \log 16 - m\log 2
+ > \frac{t T}{2} - (1024 + 4 + 1) r L^3,
+\end{equation}
+where we used $\log 16 + m\log 2 < (4 + r)\log 2 < 5 r L^3$ (as $\log 2 < 1$, $r \ge 1$, and $L > 1$). Since $tT/2 > rV/2 = 4096 r^2 L^3 > 1029 r L^3$, it follows that $B_0(X) > Q(X)$ and hence $F_a(X) + B_0(X) > Q(X)$. Second suppose $X \in [-T, T]^I$ and $X_{i_0} \le -V$ for some $i_0 \in I$, which covers both the negative cube boundary $X_{i_0} = -T$ and the inner boundary $X_{i_0} = -V$; then~\eqref{eq:general:signflip} gives $Q(X) \le 0 < F_a(X) + B_0(X)$. Third suppose $X \in (-V, T]^I$, which covers the positive cube boundary $X_j = T$; then~\eqref{eq:general:fcube} gives $Q(X) \le \prod_{i \in I} f(X_i) \le e^{1024 r L^3}$. For $a \in I$ we have $V + X_a > 0$ and thus $F_a(X) > e^{1024 r L^3}$, while for $a \notin I$ we have $F_a(X) = e^{1024 r L^3}$; since $B_0(X) > 0$, we again obtain $F_a(X) + B_0(X) > Q(X)$.
+
+Finally we verify tilt admissibility and the strict fee inequality in~\eqref{eq:walks:price}. For $a \in I$, the response $F_a$ uses the single tilt $e_a$, which satisfies $(e_a)_a = 1$ and $(e_a)_j = 0 \in [-p_j/(1 - p_j), 1]$ for $j \ne a$; for $a \notin I$, $F_a$ uses the single tilt $0$. For every buffer tilt $s \in \{-t, t\}^I$ and every $j \in I$, the bounds $p_j \in [r^{-4}, 1)$ and $t = r^{-5}$ imply
+\begin{equation}\label{eq:general:tiltint}
+ -\frac{p_j}{1 - p_j} < -p_j \le -r^{-4} < -t < t < 1,
+\end{equation}
+so every buffer tilt lies strictly inside $[-p_j/(1 - p_j), 1]$, and the tilted probability $q = p_j + (1 - p_j) s_j$ lies strictly in $(0, 1)$. By Lemma~\ref{lem:walks:div} (equivalently, applying $\log z \le z - 1$ to both terms of $D(p, s) = q\log(q/p) + (1 - q)\log((1 - q)/(1 - p))$), we have $D(p_j, s_j) \le s_j^2 (1 - p_j)/p_j < t^2 / p_j$. Combining this with $p_j \ge r^{-4}$, $J_j \le J_{\max}$, and~\eqref{eq:general:ranges}, every buffer tilt $s \in \{-t, t\}^I$ has divergence charge
+\begin{equation}\label{eq:general:ks}
+ K(s) = \sum_{j \in I} J_j D(p_j, s_j) \le r J_{\max} r^4 t^2 = \frac{2^{34} L^5}{r^3} < 1.
+\end{equation}
+Since $e^{K(s)} < e < 3$ for each of the $2^m$ tilts, the total buffer fee is strictly less than $3/16$. For each active color $a \in I$, we have $K(e_a) = J_a D(p_a, 1) = J_a \log(1/p_a)$ and $u_a = B + J_a \log(1/p_a)$, so $K(e_a) - u_a = -B$ and the response fee is $\exp(V + 1024 r L^3 - B)$. For each inactive color $a \notin I$, $K(0) = 0$ and $u_a = B$, so the response fee is $\exp(1024 r L^3 - B) < \exp(V + 1024 r L^3 - B)$. Because $V + 1024 r L^3 = 9216 r L^3 \le 12288 r L^3 = 3 B / 4$, each response fee is at most $e^{-B/4}$. Since $B/4 = 2^{12} r L^3 \ge 2^{12} \cdot 18^2 L > 2 L$, we have $e^{-B/4} \le e^{-2L} = r^{-2}$, so the sum of all $r$ response fees is at most $r \cdot r^{-2} = 1/r$. Therefore the total fee is strictly bounded by
+\begin{equation}\label{eq:general:totalfee}
+ \frac{3}{16} + \frac{1}{r} \le \frac{3}{16} + 2^{-36} < \frac{1}{2} \le C,
+\end{equation}
+which establishes~\eqref{eq:walks:price} and proves the lemma.
+\end{proof}
+
+We now combine Lemma~\ref{lem:const-poly} with a minimal-counterexample reduction and Theorem~\ref{thm:multi-walk} to prove the large-palette Ramsey bound.
+
+\begin{theorem}\label{thm:construction}
+Fix an integer $r \ge 2^{36}$ and let $L = \log r$. Then
+\begin{equation}\label{eq:general:limsup}
+ \limsup_{k \to \infty} \frac{\log R_r(k)}{k} \le r L - \frac{2^{-27}}{L^2}.
+\end{equation}
+In particular, for all sufficiently large integers $k$ depending on $r$ (with no effective threshold),
+\begin{equation}\label{eq:general:c1}
+ R_r(k) \le \exp\left[\left(r L - \frac{2^{-28}}{L^2}\right) k\right].
+\end{equation}
+Moreover, setting $m = 2^{30} r^3$, $L_r = \sum_{j = m}^{r m - 1} 1/j \in \Q$, and $\gamma_r = r L_r - 2^{-28}/L_r^2 \in \Q$, we have
+\begin{equation}\label{eq:general:crat}
+ r L - \frac{2^{-28}}{L^2} < \gamma_r < r L - \frac{2^{-29}}{L^2},
+\end{equation}
+and consequently $R_r(k) \le e^{\gamma_r k}$ for all sufficiently large $k$ depending on $r$.
+\end{theorem}
+
+\begin{proof}
+Keep the parameters $B, a, \gamma, J_{\max}$ from~\eqref{eq:general:params}, and observe that $a = 64\gamma$, $0 < \gamma < 1/2$, and $7\gamma < 1$. For any target vector $b = (b_1, \dots, b_r) \in \Z_{\ge 1}^r$, we set
+\begin{equation}\label{eq:general:entropy}
+ n = \sum_{i=1}^{r} b_i, \qquad
+ w_i = \frac{b_i}{n}, \qquad
+ \ell_i = \log(1/w_i), \qquad
+ E(b) = \sum_{i=1}^{r} b_i \ell_i.
+\end{equation}
+We first note the baseline bound $\log N \le E(b)$ for every nonempty $b$-avoiding graph on $N$ vertices. Indeed, for any fixed positive weights $(w_i)_{i=1}^r$ summing to $1$, induction on $\sum_{i=1}^r c_i$ shows that every $c$-avoiding graph on $N$ vertices ($c \in \Z_{\ge 1}^r$) obeys $N + 1 \le \prod_{i=1}^r w_i^{-c_i}$: if some $c_i = 1$ then $N = 0$ and $1 < \prod_i w_i^{-c_i}$, while if all $c_i \ge 2$ and $N \ge 1$, the color-$i$ neighborhoods of a chosen vertex avoid $c - e_i \in \Z_{\ge 1}^r$ and give $N - 1 + r \le \prod_i w_i^{-c_i}$ upon summing the induction hypothesis over $i \in [r]$, which implies $N + 1 \le \prod_i w_i^{-c_i}$ since $r \ge 2$. Setting $c = b$ and $w_i = b_i / n$ yields $N < N + 1 \le e^{E(b)}$ and hence $\log N \le E(b)$.
+
+Fix a large integer $k$ (whose threshold depending solely on $r$ will be chosen below). We claim that every nonempty avoiding graph on $N$ vertices with target vector $b \in \{1, \dots, k\}^r$ obeys
+\begin{equation}\label{eq:general:c2}
+ \log N \le E(b) - \gamma\left(n - \frac{r k}{2}\right).
+\end{equation}
+Suppose for contradiction that some nonempty avoiding graph with $b \in \{1, \dots, k\}^r$ violates~\eqref{eq:general:c2}, and choose such a graph and target vector $b$ minimizing $n = \sum_{i=1}^r b_i$. Because $\log N \le E(b)$, the violation forces $\gamma(n - rk/2) > 0$, hence $n > rk/2$. Because $N \ge 1$, no coordinate $b_i$ equals $1$, so $b_i \ge 2$ for every $i \in [r]$ (and $k \ge 2$). Consequently $w_i = b_i / n \le k/n < 2/r$ for all $i \in [r]$, so $\ell_i > L - \log 2$ and $E(b) > n(L - \log 2)$. Since $\gamma(n - rk/2) < \gamma n$, the violation of~\eqref{eq:general:c2} yields
+\begin{equation}\label{eq:general:c3}
+ \log N > n(L - \log 2 - \gamma) > \frac{n L}{2},
+\end{equation}
+where we used $L/2 > 9 > 1 + \gamma > \log 2 + \gamma$. Since $n > rk/2$, it follows that $\log N > r k L / 4$, so $1/N < e^{-r k L / 4} \le \gamma$ whenever $k \ge \frac{4}{r L}\log(1/\gamma)$, uniformly over all violating vectors $b$ at fixed $r$.
+
+We next establish the quadratic entropy decrement for common neighborhoods. Let $Q$ be a color-$i$ clique of size $h \ge 0$ whose common color-$i$ neighborhood $Y$ is nonempty. If $h > 0$, then extending $Q$ by any $y \in Y$ produces a color-$i$ clique of order $h + 1$, so avoiding $K_{b_i}$ forces $h + 1 \le b_i - 1$, that is, $h \le b_i - 2 < b_i$. (In particular, if $b_i = 2$, no clique of size $h \ge 1$ has a nonempty common color-$i$ neighborhood.) Hence $b_i - h \ge 2 \ge 1$, so $b - h e_i$ belongs to $\{1, \dots, k\}^r$ with smaller sum $n - h < n$, and $Y$ is a nonempty graph avoiding $b - h e_i$. By minimality of $n$, $Y$ satisfies~\eqref{eq:general:c2}; subtracting the violation of~\eqref{eq:general:c2} for $N$ yields $\log\abs{Y} < \log N - (E(b) - E(b - h e_i)) + \gamma h$. On $[0, h]$ we have $b_i - s \ge b_i - h \ge 2 > 0$, so differentiating $s \mapsto E(b - s e_i) = (n - s)\log(n - s) - (b_i - s)\log(b_i - s) - \sum_{j \ne i} b_j \log b_j$ gives
+\begin{equation}\label{eq:general:entint}
+ E(b) - E(b - h e_i) = \int_0^h \log\frac{n - s}{b_i - s}\,ds.
+\end{equation}
+The integrand $\phi(s) = \log((n - s)/(b_i - s))$ satisfies $\phi(0) = \ell_i$ and
+\begin{equation}\label{eq:general:phideriv}
+ \phi'(s) = \frac{n - b_i}{(n - s)(b_i - s)} \ge \frac{n - b_i}{n b_i} = \frac{1 - w_i}{b_i} \ge \frac{1}{2 b_i},
+\end{equation}
+because $w_i < 2/r \le 2/2^{36} < 1/2$. Integrating twice yields $E(b) - E(b - h e_i) \ge h \ell_i + h^2/(4 b_i)$, and therefore
+\begin{equation}\label{eq:general:c4}
+ \log\abs{Y} \le \log N - h(\ell_i - \gamma) - \frac{h^2}{4 b_i}.
+\end{equation}
+When $h = 0$, the inequality~\eqref{eq:general:c4} holds directly from $\abs{Y} \le N$.
+
+Fix any vertex $v$ of the avoiding graph and write $d_i = \abs{N_i(v)}/N$ for its normalized color-$i$ degree. Because $v$ has $N - 1$ incident edges, $\sum_{i=1}^r d_i = 1 - 1/N$. For each color $i$, either $N_i(v) = \emptyset$ (so $d_i = 0 \le e^\gamma w_i$) or~\eqref{eq:general:c4} with $h = 1$ gives $d_i \le e^\gamma w_i$. Using $(w_i - d_i)_+ = (w_i - d_i) + (d_i - w_i)_+$ and summing over $i \in [r]$, we obtain
+\begin{equation}\label{eq:general:c5}
+ \sum_{i=1}^{r} (w_i - d_i)_+
+ \le \frac{1}{N} + (e^\gamma - 1)\sum_{i=1}^{r} w_i
+ = \frac{1}{N} + e^\gamma - 1
+ \le 3\gamma,
+\end{equation}
+where we used $1/N \le \gamma$ and $e^\gamma \le 1/(1 - \gamma) \le 1 + 2\gamma$ (valid because $0 < \gamma < 1/2$ and $e^{-\gamma} \ge 1 - \gamma$).
+
+At each vertex $v$, declare color $i$ active if $w_i \ge \gamma/r$ and $d_i \ge w_i/2$, and denote the set of active colors by $I$. Colors failing $w_i \ge \gamma/r$ have total $w$-weight less than $r(\gamma/r) = \gamma$. Colors failing $d_i \ge w_i/2$ obey $w_i < 2(w_i - d_i)_+$ and therefore contribute at most $2(3\gamma) = 6\gamma$ by~\eqref{eq:general:c5}. Hence $\sum_{i \notin I} w_i \le 7\gamma < 1$, which implies that $I$ is nonempty.
+
+Put $g = \gamma/(64 r) = 2^{-32}/(r^2 L^2)$. At vertex $v$, for each $i \in I$ we define the quantized threshold $p_i$ and logarithmic deficit $z_i$ by
+\begin{equation}\label{eq:general:quant}
+ p_i = g\bigl(\floor{d_i/g} - 1\bigr), \qquad z_i = \bigl(\log(w_i/p_i)\bigr)_+.
+\end{equation}
+By the floor bounds, $g \le d_i - p_i < 2g$. Because $i \in I$ implies $w_i \ge \gamma/r = 64 g$ and $d_i \ge w_i/2$, we have
+\begin{equation}\label{eq:general:pbounds}
+ p_i > d_i - 2g \ge \left(\frac{1}{2} - \frac{2}{64}\right) w_i = \frac{15}{32} w_i > \frac{w_i}{4} \ge \frac{\gamma}{4r} \ge r^{-4},
+\end{equation}
+together with $p_i < d_i \le 1 - 1/N < 1$. Whenever $w_i > p_i$, the inequality $\log u \le u - 1$ gives $w_i z_i = w_i \log(w_i/p_i) \le (w_i/p_i)(w_i - p_i) \le 4(w_i - p_i)_+$, and the same inequality holds when $w_i \le p_i$ since $z_i = 0$. Using $(w_i - p_i)_+ \le (w_i - d_i)_+ + 2g$ and summing over $i \in I$ via~\eqref{eq:general:c5}, we find
+\begin{equation}\label{eq:general:wz}
+ \sum_{i \in I} w_i z_i \le 4(3\gamma + 2 r g) = 4\left(3 + \frac{2}{64}\right)\gamma = \frac{97}{8}\gamma < 16\gamma.
+\end{equation}
+For each $i \in I$, let $\zeta_i = \min\{2^j a : j \in \Z_{\ge 0},\, 2^j a \ge z_i\}$ and put $J_i = B/\zeta_i$. Then $0 < J_i \le B/a = J_{\max}$, and $\gamma < a \le \zeta_i \le a + 2 z_i$ (if $j = 0$ then $\zeta_i = a$; if $j \ge 1$ then $2^{j-1} a < z_i$, so $\zeta_i < 2 z_i$). Combining this with~\eqref{eq:general:wz} gives
+\begin{equation}\label{eq:general:c6}
+ \sum_{i \in I} w_i \zeta_i \le a \sum_{i \in I} w_i + 2 \sum_{i \in I} w_i z_i \le a + 32\gamma.
+\end{equation}
+
+We verify that the number of possible triples $\tau = (I, (p_i)_{i \in I}, (J_i)_{i \in I})$ is bounded solely in terms of $r$, independently of $k$ and $b$. There are at most $2^r - 1$ nonempty subsets $I \subseteq [r]$, and each $p_i \in g\Z \cap (0, 1)$ takes at most $\floor{1/g}$ values. Because $p_i > w_i/4$, we have $0 \le z_i \le \log 4$, so the dyadic exponent $j$ in $\zeta_i = 2^j a$ satisfies either $j = 0$ or $2^{j-1} a < \log 4$; thus each $\zeta_i$ (and hence $J_i$) takes at most $2 + \floor{\log_2((\log 4)/a)}$ values. The total number of triples is therefore at most
+\begin{equation}\label{eq:general:classcount}
+ M(r) = 2^r \floor{1/g}^r \Bigl(2 + \floor{\log_2((\log 4)/a)}\Bigr)^r,
+\end{equation}
+which depends only on $r$. By the pigeonhole principle, some triple $\tau = (I, (p_i)_{i \in I}, (J_i)_{i \in I})$ is attained on a vertex subset $X_0$ of size at least $N/M(r)$. Every $v \in X_0$ has color-$i$ degree at least $(p_i + g) N = (p_i + 2(g/2)) N$ for every $i \in I$.
+
+Fix this triple $\tau$ and define the prices $u_a$ ($a \in [r]$) by~\eqref{eq:general:prices}. By Lemma~\ref{lem:const-poly}, the simultaneous price condition~\eqref{eq:walks:price} holds strictly for $\tau$. Apply Theorem~\ref{thm:multi-walk} with initial row set $X_0$, density fraction $f = 1/M(r)$, initial pages equal to the full vertex set of size $N$, and degree margin $g/2$. Because $\tau$ ranges over a finite collection of size at most $M(r)$ determined solely by $r$, taking the maximum of the additive error in~\eqref{eq:walks:multi-out} over all triples in this collection gives a single constant $C_r$ depending only on $r$, uniform in $k$, $b$, and the avoiding graph.
+
+Consider any walk of Theorem~\ref{thm:multi-walk} leaving $X$ and every active page $Y_i$ ($i \in I$) nonempty, including the empty walk (where every $h_a = 0$ and $Y_i$ is the full vertex set). For each color $a \in [r]$, the $h_a$ pivots of color $a$ form a color-$a$ clique joined in color $a$ to every vertex of $X$, and for $i \in I$ the active page $Y_i$ lies inside the color-$i$ common neighborhood of the $h_i$ color-$i$ pivots. Because $X$ and $Y_i$ are nonempty, avoiding $K_{b_a}$ implies $h_a \le b_a - 2 < b_a$ for every $a \in [r]$. In particular, \eqref{eq:general:c4} applies to $Y_i$ for every active color $i \in I$ (covering both $h_i = 0$ and $1 \le h_i \le b_i - 2$). Substituting $u_i = B + J_i \log(1/p_i)$ and using $\log(1/p_i) - \ell_i = \log(w_i/p_i) \le z_i \le \zeta_i$, $\gamma \le \zeta_i$, and $J_i \zeta_i = B$, we bound each active color by completing the square:
+\begin{equation}\label{eq:general:quadwalk}
+ \begin{aligned}
+  u_i h_i + J_i \log\abs{Y_i}
+  &\le J_i \log N + \bigl[B + J_i\bigl(\log(w_i/p_i) + \gamma\bigr)\bigr] h_i - \frac{J_i h_i^2}{4 b_i} \\
+  &\le J_i \log N + 3 B h_i - \frac{J_i h_i^2}{4 b_i} \\
+  &= J_i \log N + \frac{9 B^2 b_i}{J_i} - \frac{J_i}{4 b_i}\left(h_i - \frac{6 B b_i}{J_i}\right)^2
+  \le J_i \log N + 9 B \zeta_i b_i.
+ \end{aligned}
+\end{equation}
+Notice that~\eqref{eq:general:quadwalk} holds for all $h_i \ge 0$, including $h_i = 0$. For each inactive color $a \notin I$, we have $u_a h_a = B h_a \le B b_a$. Summing over all $a \in [r]$, writing $b_a = n w_a$, and applying~\eqref{eq:general:c6} together with $\sum_{a \notin I} w_a \le 7\gamma$ yields the uniform walk bound
+\begin{equation}\label{eq:general:walksum}
+ \sum_{i \in I} J_i \log\abs{Y_i} + \sum_{a=1}^{r} u_a h_a
+ \le \left(\sum_{i \in I} J_i\right)\log N + n B(9 a + 295\gamma)
+ \le \left(\sum_{i \in I} J_i\right)\log N + \frac{n L}{4},
+\end{equation}
+where we used $9 \cdot 32 + 7 = 295$ and $B(9 a + 295\gamma) = (9 \cdot 64 + 295) L / 4096 = (871/4096) L < L/4$. Applying~\eqref{eq:walks:multi-out} of Theorem~\ref{thm:multi-walk} therefore gives
+\begin{equation}\label{eq:general:multicontra}
+ \left(1 + \sum_{i \in I} J_i\right)\log N
+ \le \left(\sum_{i \in I} J_i\right)\log N + \frac{n L}{4} + C_r,
+\end{equation}
+and hence $\log N \le n L / 4 + C_r$. Comparing this with~\eqref{eq:general:c3} gives $r k L / 8 < n L / 4 < C_r$, a contradiction once $k \ge 8 C_r / (r L)$. Thus~\eqref{eq:general:c2} holds for all $b \in \{1, \dots, k\}^r$ whenever $k \ge K_0(r) := \max\bigl(2, \frac{4}{r L}\log(1/\gamma), \frac{8 C_r}{r L}\bigr)$.
+
+To deduce~\eqref{eq:general:limsup} and~\eqref{eq:general:c1}, let $k \ge K_0(r)$ and take an extremal $K_k$-free $r$-edge-coloring on $N = R_r(k) - 1 \ge 1$ vertices at the diagonal vector $b = (k, \dots, k)$, where $n = rk$ and $E(b) = r k L$. Since $\gamma r / 2 = 2^{-27}/L^2$, applying~\eqref{eq:general:c2} yields
+\begin{equation}\label{eq:general:diag}
+ \log R_r(k) = \log(N + 1) \le \log N + \log 2 \le \left(r L - \frac{2^{-27}}{L^2}\right) k + \log 2.
+\end{equation}
+Dividing by $k$ and taking the limit superior gives~\eqref{eq:general:limsup}. For $k \ge \max(K_0(r), 2^{28} L^2 \log 2)$, we have $\log 2 \le 2^{-28} k / L^2$, which proves~\eqref{eq:general:c1}.
+
+Finally, let $m = 2^{30} r^3$ and $L_r = \sum_{j = m}^{r m - 1} 1/j \in \Q$. Comparing the strictly decreasing function $1/x$ with its integral on each unit interval $[j, j + 1]$ yields
+\begin{equation}\label{eq:general:harm}
+ 0 < L_r - L
+ = \sum_{j = m}^{r m - 1}\left(\frac{1}{j} - \int_j^{j+1} \frac{dx}{x}\right)
+ < \sum_{j = m}^{r m - 1}\left(\frac{1}{j} - \frac{1}{j+1}\right)
+ = \frac{1}{m} - \frac{1}{r m} < \frac{1}{m}.
+\end{equation}
+Set $\gamma_r = r L_r - 2^{-28}/L_r^2 \in \Q$. Because $L_r > L > 0$, both terms of $\gamma_r$ strictly exceed the corresponding terms of $r L - 2^{-28}/L^2$, namely $r L_r > r L$ and $-2^{-28}/L_r^2 > -2^{-28}/L^2$. This proves the left-hand inequality of~\eqref{eq:general:crat}, so~\eqref{eq:general:c1} implies $R_r(k) \le e^{\gamma_r k}$ for all sufficiently large $k$. For the right-hand inequality of~\eqref{eq:general:crat}, using $L > 18$ and $r \ge 2^{36}$ gives
+\begin{equation}\label{eq:general:lrratio}
+ \frac{L_r}{L} < 1 + \frac{1}{m L} < 1 + \frac{1}{2^{30} \cdot 2^{108} \cdot 18} < \frac{9}{8},
+\end{equation}
+whence $L_r^{-2} > (8/9)^2 L^{-2} = (64/81) L^{-2} > (3/4) L^{-2}$. Using also $r/m = 2^{-30}/r^2 < 2^{-30}/L^2$ (since $L < r$ by~\eqref{eq:general:ranges}), we conclude that
+\begin{equation}\label{eq:general:gamr}
+ \gamma_r < r L + \frac{r}{m} - \frac{3}{4} \cdot \frac{2^{-28}}{L^2}
+ < r L - \left(\frac{3}{4} \cdot 2^{-28} - 2^{-30}\right)\frac{1}{L^2}
+ = r L - \frac{2^{-29}}{L^2}.
+\end{equation}
+All finite rational comparisons used in~\eqref{eq:general:lrratio}--\eqref{eq:general:gamr} are checked in Section~\ref{sec:repro}. This completes the proof.
+\end{proof}
+
+\subsection{Lower bound at the balanced ordinary-entropy projection}\label{subsec:general:local}
+
+We now compare the certificate of Lemma~\ref{lem:const-poly} with the single-projection ceiling proved in Theorem~\ref{thm:barrier-local} of Section~\ref{sec:barrier}. Fix an integer $r \ge 2^{36}$ and let $x = (1, \dots, 1) \in [0, 1]^r$, $p_i = 1/r$ for every $i \in [r]$, and $E(y) = \sum_{y_i > 0} y_i \log\bigl((\sum_j y_j)/y_i\bigr)$ (with $E(0) = 0$). At this exact balanced input, let $\mathcal{C}_{\mathrm{multi}}$ denote the class of price certificates satisfying~\eqref{eq:walks:price} in Theorem~\ref{thm:multi-walk} (finite nonnegative exponential sums $F_a, B_0$ and a polynomial remainder $P$ with zero constant term and nonnegative monomial coefficients), and let $\mathcal{C}_{B2}$ denote the broader class of price certificates defined in Definition~\ref{def:barrier-model} of Section~\ref{sec:barrier} (allowing finite sums or nonnegative Borel integrals with pooled tilts and any remainder $P$ satisfying $\E[P(X)] \ge 0$ on every finite family of Gram matrices).
+
+Every certificate in $\mathcal{C}_{\mathrm{multi}}$ belongs to $\mathcal{C}_{B2}$. Indeed, for any finite family of $M \times M$ Gram matrices $G^{(i)}_{uv} = \ip{\phi_i(u)}{\phi_i(v)}$ on a common finite index set $\Omega$ of size $M$ and independent uniform indices $u, v \in \Omega$, the tensor-product identity of Section~\ref{sec:walks} gives, for every multi-index $\alpha = (\alpha_i)_{i \in I} \in \Z_{\ge 0}^I$,
+\begin{equation}\label{eq:general:tensor}
+ \E\left[\prod_{i \in I} \bigl(G^{(i)}_{uv}\bigr)^{\alpha_i}\right]
+ = \norm{\frac{1}{M} \sum_{u \in \Omega} \bigotimes_{i \in I} \phi_i(u)^{\otimes \alpha_i}}^2 \ge 0.
+\end{equation}
+Hence any polynomial $P$ with zero constant term and nonnegative monomial coefficients satisfies $\E[P(X)] \ge 0$ on every finite Gram family, establishing the strict certificate-class inclusion $\mathcal{C}_{\mathrm{multi}} \subsetneq \mathcal{C}_{B2}$ (strict because $\mathcal{C}_{B2}$ also admits pooled or integral responses and general Gram-positive remainders).
+
+For any certificate $c$ in $\mathcal{C}_{B2}$ with active weights $J_i > 0$ ($i \in I$), $J_i = 0$ ($i \notin I$), total weight $S = \sum_{i=1}^r J_i$, and prices $u_i$, we define its single-projection ordinary-entropy saving at $x = (1, \dots, 1)$ by
+\begin{equation}\label{eq:general:savdef}
+ \operatorname{Sav}(c) := r L - \frac{1}{1 + S} \sup_{0 \le d_i \le 1} \sum_{i=1}^{r} \bigl[u_i d_i + J_i E(x - d_i e_i)\bigr].
+\end{equation}
+
+\begin{proposition}\label{prop:const-local}
+Fix an integer $r \ge 2^{36}$ and let $L = \log r$. At the exact balanced input $x = (1, \dots, 1)$ and $p_i = 1/r$ ($i \in [r]$), the explicit certificate $c^* \in \mathcal{C}_{\mathrm{multi}}$ of Lemma~\ref{lem:const-poly} with $I = [r]$, $J_i = J_{\max} = 2^{34} r^2 L^5$, and $u_i = J_{\max} L + 2^{14} r L^3$ satisfies $\operatorname{Sav}(c^*) > 2^{-36}/(r^2 L^4)$. Combined with $\mathcal{C}_{\mathrm{multi}} \subsetneq \mathcal{C}_{B2}$ and Theorem~\ref{thm:barrier-local}, the supremum single-projection saving obeys the two-sided bound
+\begin{equation}\label{eq:general:sandwich}
+ \frac{2^{-36}}{r^2 L^4}
+ \le \sup_{c \in \mathcal{C}_{\mathrm{multi}}} \operatorname{Sav}(c)
+ \le \sup_{c \in \mathcal{C}_{B2}} \operatorname{Sav}(c)
+ \le \frac{2^{48}}{r^2}.
+\end{equation}
+Moreover, if the thresholds are lowered to $p'_i = 1/r - 2d$ by a positive degree margin $2d \in (0, 1/r - r^{-4}]$ as required in Theorem~\ref{thm:multi-walk}, then for all sufficiently small $d > 0$ the same bracket $[2^{-36}/(r^2 L^4),\, 2^{48}/r^2]$ holds for the supremum saving over both $\mathcal{C}_{\mathrm{multi}}$ and $\mathcal{C}_{B2}$ evaluated at $p'$.
+\end{proposition}
+
+\begin{proof}
+Set $I = [r]$, $J = J_{\max} = 2^{34} r^2 L^5$, $B = 2^{14} r L^3$, $a = L/(64 B) = B/J$, and $u_i = J L + B$ for every $i \in [r]$. Because $r^{-4} < 1/r < 1$ and $0 < J \le J_{\max}$, Lemma~\ref{lem:const-poly} supplies a certificate $c^* \in \mathcal{C}_{\mathrm{multi}} \subsetneq \mathcal{C}_{B2}$ at $p_i = 1/r$.
+
+For each $i \in [r]$ and $0 \le h < 1$, applying the integral identity~\eqref{eq:general:entint} at $b = x = (1, \dots, 1)$ (where $n = r$, $w_i = 1/r$, and $\ell_i = L$) gives
+\begin{equation}\label{eq:general:localent}
+ E(x) - E(x - h e_i) = \int_0^h \log\frac{r - s}{1 - s}\,ds.
+\end{equation}
+The integrand starts at $L$ and has derivative $(r - 1)/((r - s)(1 - s)) \ge 1 - 1/r \ge 1/2$, whence $E(x) - E(x - h e_i) \ge h L + h^2/4$. Because $(1 - h)\log(1 - h) \to 0$ as $h \uparrow 1$ and $E(x - e_i) = (r - 1)\log(r - 1)$, continuity extends this inequality to all $0 \le h \le 1$. Substituting $u_i = J L + B$ therefore gives, for every $i \in [r]$ and every $h \in [0, 1]$,
+\begin{equation}\label{eq:general:localcoord}
+ u_i h + J\bigl(E(x - h e_i) - E(x)\bigr) \le B h - \frac{J h^2}{4} \le \frac{B^2}{J} = B a = \frac{L}{64}.
+\end{equation}
+Summing~\eqref{eq:general:localcoord} over all $r$ coordinates with $S = r J$ and $E(x) = r L$ yields
+\begin{equation}\label{eq:general:localproj}
+ \frac{1}{1 + r J} \sup_{0 \le d_i \le 1} \sum_{i=1}^{r} \bigl[u_i d_i + J E(x - d_i e_i)\bigr]
+ \le \frac{r J (r L) + r L / 64}{1 + r J}
+ = r L - \frac{(63/64) r L}{1 + r J}.
+\end{equation}
+Since $r J = 2^{34} r^3 L^5 > 1$, we have $1 + r J < 2 r J$, and therefore
+\begin{equation}\label{eq:general:localsav}
+ \operatorname{Sav}(c^*) \ge \frac{(63/64) r L}{1 + r J} > \frac{63}{128} \cdot \frac{L}{J} > \frac{L}{4 J} = \frac{2^{-36}}{r^2 L^4}.
+\end{equation}
+(The rational prefactor identities $B^2/J = L/64$, $63/128 > 1/4$, and $4 J = 2^{36} r^2 L^5$ are also verified in Section~\ref{sec:repro}.) Combining~\eqref{eq:general:localsav} with $\mathcal{C}_{\mathrm{multi}} \subsetneq \mathcal{C}_{B2}$ and the upper bound $\sup_{c \in \mathcal{C}_{B2}} \operatorname{Sav}(c) \le 2^{48}/r^2$ of Theorem~\ref{thm:barrier-local} proves~\eqref{eq:general:sandwich}.
+
+Now suppose the thresholds are reduced to $p'_i = 1/r - 2d$ with $0 < 2d \le 1/r - r^{-4}$. Because $p'_i \in [r^{-4}, 1)$, Lemma~\ref{lem:const-poly} applies directly to the same polynomial and strictly interior buffer tilts $\{-r^{-5}, r^{-5}\}^r$ at $p'$, yielding a certificate $c^*(d) \in \mathcal{C}_{\mathrm{multi}}$ with weights $J_i = J$ and prices $u_i(p') = J\log(1/p'_i) + B = J L + B + \delta(d)$, where $\delta(d) := J\log(1/(1 - 2dr)) \downarrow 0$ as $d \downarrow 0$. Repeating~\eqref{eq:general:localcoord}--\eqref{eq:general:localsav} with $B$ replaced by $B + \delta(d)$ gives, for all sufficiently small $d > 0$ (so that $(B + \delta(d))^2/J < L$),
+\begin{equation}\label{eq:general:marginlow}
+ \operatorname{Sav}(c^*(d))
+ \ge \frac{r\bigl(L - (B + \delta(d))^2/J\bigr)}{1 + r J}
+ > \frac{L - (B + \delta(d))^2/J}{2 J}.
+\end{equation}
+As $d \downarrow 0$, the right-hand side converges to $(63/128)(L/J) > L/(4J) = 2^{-36}/(r^2 L^4)$, so $\operatorname{Sav}(c^*(d)) > 2^{-36}/(r^2 L^4)$ for all sufficiently small $d > 0$. Conversely, by Lemma~\ref{lem:walks:div}, lowering $p_i = 1/r$ to $p'_i < p_i$ shrinks the admissible tilt interval $[-p'_i/(1 - p'_i), 1] \subset [-p_i/(1 - p_i), 1]$ and increases $D(\cdot, s)$ (that is, $D(p_i, s) \le D(p'_i, s)$). Hence every certificate valid at $p'$ in $\mathcal{C}_{\mathrm{multi}}$ or $\mathcal{C}_{B2}$ is already valid at $p_i = 1/r$ with the same prices and weights, so Theorem~\ref{thm:barrier-local} bounds its saving by at most $2^{48}/r^2$.
+\end{proof}
+
+We emphasize that Proposition~\ref{prop:const-local} concerns the balanced single-projection functional with ordinary entropy pages alone. Passing to an actual Ramsey upper bound requires controlling arbitrary degree distributions, which Theorem~\ref{thm:construction} achieves by recursively updating page bounds across target vectors.
+
+\subsection{An elementary bound for every fixed palette size}\label{subsec:general:allr}
+
+Theorem~\ref{thm:construction} requires $r \ge 2^{36}$. We now give a completely self-contained proof covering every fixed integer $r \ge 2$. The proof follows the factorial normalization and minimum-over-row-laws construction of \cite{YangMao2026}, replacing their conditional cumulant estimates with a direct partial change of page weights and an elementary positive-coefficient polynomial test at the cost of a saving of order $k/r$. For $r \in \{3, 4, 5\}$, Theorem~\ref{thm:stack} gives much stronger constants; for $r \ge 2^{36}$, Theorem~\ref{thm:construction} gives a better dependence on $r$.
+
+\begin{theorem}\label{thm:general-all-r}
+Fix an integer $r \ge 2$ and write $K = k - 1$. For all sufficiently large integers $k$ depending on $r$ (with no effective threshold),
+\begin{equation}\label{eq:general:g1}
+ R_r(k)
+ \le \frac{(r K)!}{(K!)^r} \exp\left(-\frac{K}{40000000 r}\right)
+ \le \exp\left[\left(r\log r - \frac{1}{40000000 r}\right) k\right].
+\end{equation}
+Moreover, setting $n_r = 80000000 r^2$ and $\gamma_r = r \sum_{j = n_r}^{r n_r - 1} 1/j - 1/(40000000 r) \in \Q$, we have
+\begin{equation}\label{eq:general:grat}
+ r\log r - \frac{1}{40000000 r} < \gamma_r < r\log r - \frac{1}{80000000 r},
+\end{equation}
+and consequently $R_r(k) \le e^{\gamma_r k}$ for all sufficiently large $k$ depending on $r$.
+\end{theorem}
+
+\begin{proof}
+We first note that the second inequality of~\eqref{eq:general:g1} and the rational rate~\eqref{eq:general:grat} follow directly from the first inequality of~\eqref{eq:general:g1}. By the multinomial theorem, $(rK)!/(K!)^r \le r^{rK} = e^{r K \log r}$. Because $r \ge 2$ and $\log 2 > 1/2$, we have $r\log r \ge 2\log 2 > 1 > 1/(40000000 r)$, so the exponent coefficient $r\log r - 1/(40000000 r)$ is positive and replacing $K = k - 1$ by $k$ increases the right-hand side. For~\eqref{eq:general:grat}, comparing the strictly decreasing function $1/x$ with its unit-interval integrals gives
+\begin{equation}\label{eq:general:gharm}
+ 0 < \sum_{j = n_r}^{r n_r - 1} \frac{1}{j} - \log r
+ < \sum_{j = n_r}^{r n_r - 1}\left(\frac{1}{j} - \frac{1}{j+1}\right)
+ < \frac{1}{n_r}.
+\end{equation}
+Multiplying by $r$ and subtracting $1/(40000000 r)$ yields~\eqref{eq:general:grat} since $r / n_r = 1/(80000000 r)$, and~\eqref{eq:general:g1} then implies $R_r(k) \le e^{\gamma_r k}$ for all sufficiently large $k$.
+
+Throughout the proof of the first inequality of~\eqref{eq:general:g1}, we use only elementary calculus and finite sums: $\log(1 + u) \le u$ for $u > -1$, $\log(1 + u) \ge u - u^2/2$ and $\log(1 + u) \ge u/(1 + u)$ for $u \ge 0$, $1/2 < \log 2 < 1$, and $2 < e < 3$. For finite probability measures, Jensen's inequality for differentiable convex functions follows by averaging tangent lines, and H\"{o}lder's inequality follows by normalizing to unit norms and applying Young's inequality. All finite rational scalar checks on the constants below (parametrized by $10^7$, $600$, and $4 \cdot 10^7$) are also verified by a finite exact computation described in Section~\ref{sec:repro}.
+
+Define the parameters
+\begin{equation}\label{eq:general:gparams}
+ s = \log r, \qquad
+ \gamma = \frac{1}{10^7 r^2}, \qquad
+ T = \frac{s}{600 \gamma}, \qquad
+ D = \frac{\gamma r K}{4} = \frac{K}{40000000 r}.
+\end{equation}
+Recall our convention for this subsection: an $r$-edge-colored vertex set $W$ avoids a vector $b = (b_1, \dots, b_r) \in \Z_{\ge 0}^r$ if it contains no monochromatic $K_{b_i + 1}$ in color $i$ for any $i \in [r]$. Put $N = \abs{W}$, $B = \sum_{i=1}^r b_i$, and $M(b) = B! / \prod_{i=1}^r b_i!$. We claim $N + 1 \le M(b)$ for every $b \in \Z_{\ge 0}^r$: induct on $B$. If some $b_i = 0$ then $N = 0$ and $1 \le M(b)$; otherwise if $N \ge 1$, the color-$i$ neighborhood of any vertex avoids $b - e_i$, so the induction hypothesis gives $N - 1 \le \sum_{i=1}^r (M(b - e_i) - 1) = M(b) - r$, which implies $N + 1 \le M(b)$ since $r \ge 2$.
+
+Suppose for contradiction that the first inequality of~\eqref{eq:general:g1} fails along an unbounded sequence of integers $K$ at fixed $r$. For each such $K$, an extremal $K_{K+1}$-free coloring on $N = R_r(K + 1) - 1 \ge 1$ vertices avoids $(K, \dots, K)$ and obeys $N + 1 > M(K, \dots, K) e^{-D}$. Choose a nonempty $b$-avoiding set $W$ of size $N = \abs{W}$ with $0 \le b_i \le K$ for all $i \in [r]$ satisfying
+\begin{equation}\label{eq:general:g2}
+ \log\frac{N + 1}{M(b)} > \gamma(r K - B) - D
+\end{equation}
+with $B = \sum_{i=1}^r b_i$ minimal. Because $N \ge 1$, every coordinate obeys $b_i \ge 1$. Because $N + 1 \le M(b)$, \eqref{eq:general:g2} implies $\gamma(r K - B) - D < 0$, so $B > r K - D/\gamma = 3 r K / 4$.
+
+To bound $\log N$ from below, compare $\log(n!) = \sum_{j=1}^n \log j$ with $\int_1^n \log x\,dx$ to obtain $\log(n!) = n\log n - n + 1 + E_n$ with $0 \le E_n \le \log n$ for every integer $n \ge 1$. Applying this to $B!$ and each $b_i!$ (with $1 \le b_i \le K$) gives $\log M(b) \ge B\log(B/K) - r(1 + \log K)$. Using $\gamma(r K - B) \ge 0$ and $N + 1 \le 2N$ in~\eqref{eq:general:g2} therefore gives
+\begin{equation}\label{eq:general:gnlow}
+ \log N \ge B\log(B/K) - r(1 + \log K) - D - \log 2.
+\end{equation}
+Because $(3/2)^7 = 2187/128 > 16 = 2^4$, we have $\log(3/4) \ge -(3/7)\log 2 \ge -(3/7)\log r$ for $r \ge 2$, and thus $\log(3r/4) \ge (4/7) s$. Since $B > 3 r K / 4$, the leading term satisfies $B\log(B/K) > (3/7) r K s$. Also $D/(r K s) = \gamma/(4s) < 1/(8 \cdot 10^7) < 1/1000$, and $3/7 - 1/1000 > 2/5$. Because $(r(1 + \log K) + \log 2)/(r K s) \to 0$, we obtain $\log N \ge (2/5) r K s$ for all sufficiently large $K$ in the sequence.
+
+For each $i \in [r]$ and $1 \le j \le b_i$, let $(n)_j = n(n - 1)\cdots(n - j + 1)$ and define
+\begin{equation}\label{eq:general:g3}
+ T_i(j) = N e^{\gamma j} \frac{(b_i)_j}{(B)_j},
+\end{equation}
+together with $T_i(0) = N$. Note the exact factorial identity $M(b - j e_i)/M(b) = (b_i)_j/(B)_j$ (including at $j = b_i$, where $0! = 1$). Every color-$i$ clique $Q \subseteq W$ of size $1 \le j \le b_i$ has strictly fewer than $T_i(j)$ common color-$i$ neighbors in $W$: otherwise its common neighborhood $P$ is nonempty (since $T_i(j) > 0$), avoids $b - j e_i$, and satisfies $(\abs{P} + 1)/(N + 1) \ge \abs{P}/N$ (as $\abs{P} \le N$), whence $\log((\abs{P} + 1)/M(b - j e_i)) \ge \gamma j + \log((N + 1)/M(b)) > \gamma(r K - (B - j)) - D$, contradicting minimality of $B$.
+
+For $x \in W$, write $N_i(x)$ for the color-$i$ neighborhood of $x$ in $W$ (excluding $x$). Put $v = \gamma K$. By~\eqref{eq:general:g3} at $j = 1$, each quantity $b_i - e^{-\gamma} B \abs{N_i(x)}/N$ is strictly positive. Round each up to a positive integer multiple of $v/10$, obtaining $h_i(x) \in (v/10)\Z_{\ge 1}$. Since $\sum_{i=1}^r \abs{N_i(x)} = N - 1$, $1 - e^{-\gamma} \le \gamma$, $B \le r K$, and $B/N \to 0$ exponentially, we obtain for all large $K$
+\begin{equation}\label{eq:general:hsum}
+ \sum_{i=1}^{r} h_i(x) \le \gamma B + \frac{B}{N} + \frac{r v}{10} \le \frac{6}{5} r v.
+\end{equation}
+Each integer $10 h_i(x)/v$ lies in $\{1, \dots, 12 r\}$, so at most $(12 r)^r < (12 r + 1)^r$ rounded vectors exist. By pigeonhole, there is a subset $X_0 \subseteq W$ of size $\abs{X_0} \ge N / (12 r + 1)^r$ sharing a common vector $h = (h_1, \dots, h_r)$. Define the target clique lengths
+\begin{equation}\label{eq:general:tlen}
+ t_i = 1 + \min\bigl\{b_i,\, \ceil{6(h_i + v)}\bigr\} \qquad (i \in [r]).
+\end{equation}
+Then $\sum_{i=1}^r t_i \le 2r + 6\sum_{i=1}^r h_i + 6 r v \le 2r + (66/5) r v \le 14 r v$ for all large $K$. Call color $i$ terminal if $t_i = b_i + 1$ and active if $t_i \le b_i$. At least one color is active, because if every color were terminal then $3 r K / 4 < B < \sum_{i=1}^r t_i \le 14 \gamma r K$, impossible since $14\gamma < 3/4$. Any terminal color reaching $t_i = b_i + 1$ vertices completes a forbidden clique.
+
+For each active color $i$ (temporarily suppressing subscripts on $t_i, b_i, h_i$), define the scalars
+\begin{equation}\label{eq:general:pqM}
+ p = e^\gamma \frac{b - h}{B}, \qquad
+ a = \frac{t v}{b}, \qquad
+ q = N p^t e^{-a}, \qquad
+ M = \frac{5 B}{b}.
+\end{equation}
+(Throughout, $M$ without an argument denotes this active-color scalar, distinct from the multinomial $M(b)$.) Since $t = 1 + \ceil{6(h + v)} \le b$, we have $h + v \le (t - 1)/6 < b/6$, $t > 6v$, $p > 5b/(6B)$, $a < t/6$, and $p \le \abs{N_i(x)}/N$ for every $x \in X_0$. Using $b > 6v = 6\gamma K$ and $B \le rK$ gives $M = 5B/b < 5r/(6\gamma) < 10^7 r^3 < r^{27}$ (as $10^7 < 2^{24} \le r^{24}$), hence $\log M < 27 s < T = s/(600\gamma)$.
+
+We claim that every active color satisfies
+\begin{equation}\label{eq:general:g4}
+ T_i(j) \le q M^{t - j} \qquad (0 \le j \le t).
+\end{equation}
+To verify~\eqref{eq:general:g4}, set $c = 1 - b/B$. Since $b \le K$ and $B > 3 r K / 4 \ge 3 K / 2$ (as $r \ge 2$), we have $c > 1/3$. For $1 \le j \le t \le b$, the factor $e^{\gamma j}$ cancels in $T_i(j)/(N p^j) = \prod_{l=0}^{j-1} \frac{(b - l) B}{(B - l)(b - h)}$. For each $0 \le l \le j - 1$, rearranging and applying $\log(1 + u) \le u$ yields
+\begin{equation}\label{eq:general:g4step}
+ \log\frac{(b - l) B}{(B - l)(b - h)}
+ \le \frac{(b - l) B}{(B - l)(b - h)} - 1
+ = \frac{h - c l}{b - h} - \frac{c l^2}{(B - l)(b - h)}
+ \le \frac{h - c l}{b - h}.
+\end{equation}
+Summing~\eqref{eq:general:g4step} over $0 \le l \le j - 1$, using $c(t - 1)/2 \ge \frac{1}{3}\cdot 3(h + v) = h + v$, $c < 1$, and $1/2 < (b - h)/b < 1$ (bounding the nonnegative and nonpositive parts separately), we obtain
+\begin{equation}\label{eq:general:g4sum}
+ \log\frac{T_i(j)}{N p^j}
+ \le \frac{j}{b - h}\left(h - \frac{c(t - 1)}{2} + \frac{c(t - j)}{2}\right)
+ \le \frac{j}{b - h}\left(\frac{t - j}{2} - v\right)
+ \le \frac{t(t - j)}{b} - \frac{j v}{b}.
+\end{equation}
+Adding $a = t v / b$ gives $\log(T_i(j)/(N p^j)) + a \le (t - j)(t + v)/b \le (7/6)(t - j)$ since $t \le b$ and $v < b/6$. This inequality also holds at both endpoints: at $j = 0$, $\log(T_i(0)/(N p^0)) + a = a < t/6 < (7/6)(t - 0)$; at $j = t$, \eqref{eq:general:g4sum} gives $\log(T_i(t)/(N p^t)) + a \le 0$, so $T_i(t) \le q$. Finally, using $k! \ge 2$ for $k \ge 2$ in the exponential series gives $e^{1/6} < 1 + \frac{1}{6} + \frac{1}{2}\sum_{k=2}^{\infty} 6^{-k} = 1 + \frac{1}{6} + \frac{1}{60} = \frac{71}{60} < \frac{6}{5}$. Combined with $e < 3$, $p > 5b/(6B)$, and $3(6/5)^2 = 108/25 < 5$, this implies $e^{7/6}/p < 5B/b = M$. Exponentiating proves~\eqref{eq:general:g4}.
+
+We now maximize a potential over simultaneous neighborhoods. Consider configurations consisting of pairwise disjoint monochromatic cliques $Q_i \subseteq X_0$ of color $i$ with orders $j_i = \abs{Q_i} \le t_i - 1$ and a nonempty set $X \subseteq X_0 \cap \bigcap_{i=1}^r Y_i$, where $Y_i = \bigcap_{x \in Q_i} N_i(x)$ (with the empty intersection equal to $W$). Put $m_i = t_i - j_i$. In each active color (suppressing subscripts), write $A_x(y) = \ind_{y \in N_i(x)}$ and define
+\begin{equation}\label{eq:general:fmin}
+ F = \min_{\mu} \sum_{y \in Y} \left(\sum_{x \in X} \mu(x) A_x(y)\right)^m,
+ \qquad H = \log(F/q),
+\end{equation}
+where $\mu$ ranges over all probability vectors on $X$ (attained by continuity on the finite simplex). Require each active color to satisfy $F > 0$ and
+\begin{equation}\label{eq:general:g5}
+ H \ge a\left(1 - \frac{2 j}{3 t}\right).
+\end{equation}
+Call such a configuration feasible. The initial configuration ($Q_i = \emptyset$, $X = X_0$) is feasible: for every active color, Jensen's inequality for $u \mapsto u^t$ and $\abs{N_i(x)} \ge p N$ give $F \ge N p^t = q e^a$, so $H \ge a$. Any nonempty restriction $S \subseteq X$ preserves feasibility because minimizing over a smaller simplex can only increase each $F$.
+
+No feasible configuration can have $m_i = 1$. In a terminal color, $m_i = 1$ means $j_i = b_i$, and any $x \in X \subseteq Y_i$ completes a forbidden $K_{b_i + 1}$. In an active color, $m_i = 1$ means $j_i = t_i - 1$ and $F = \min_{x \in X} \abs{Y_i \cap N_i(x)}$, while~\eqref{eq:general:g5} gives $H \ge a/3 > 0$, whence $F > q \ge T_i(t_i)$ by~\eqref{eq:general:g4}, contradicting~\eqref{eq:general:g3} for $Q_i \cup \{x\}$. Thus $m_i \ge 2$ for every $i \in [r]$.
+
+In every active color, $F \le \abs{Y} \le T_i(j_i) \le q M^m$ by~\eqref{eq:general:g3} and~\eqref{eq:general:g4} (including $j_i = 0$), which gives
+\begin{equation}\label{eq:general:hmrange}
+ \frac{a}{3} \le H \le m \log M, \qquad a > 6 \gamma^2 K, \qquad m \ge \frac{2 \gamma^2 K}{27 s}.
+\end{equation}
+Here and below, every $O_r(\cdot)$ constant depends only on the fixed $r$ and holds uniformly across all feasible configurations. Put $W_i^* = 8 T t_i$. For each active color, define $f(0) = 0$ and
+\begin{equation}\label{eq:general:fslope}
+ f'(z) = \max\left\{\frac{1}{W^*},\; \frac{1 - (z - a)_+/a}{a}\right\} \qquad (z \ge 0).
+\end{equation}
+Since $a < t/6 < 8 T t = W^*$, we have $1/W^* < 1/a$. Hence $f'$ is positive, at most $1/a$, and Lipschitz with constant $1/a^2$. Moreover, $f(z) = z/a$ on $[0, a]$, and integrating the triangular excess above $1/W^*$ yields $f(H) \le 3/2 + H/W^* \le 3/2 + (m\log M)/(8 T t) < 13/8 < 2$ (as $m \le t$ and $\log M < T$). Since $f$ is strictly increasing, \eqref{eq:general:g5} is equivalent to $f(H) \ge 1 - 2 j / (3 t)$.
+
+Maximize over the finite collection of feasible configurations the potential
+\begin{equation}\label{eq:general:pot}
+ \mathcal{P} = \log\abs{X} + 8 T \sum_{i=1}^{r} j_i + \sum_{i \text{ active}} W_i^*\bigl(f_i(H_i) - 1\bigr).
+\end{equation}
+Because the initial configuration is feasible with $f_i(H_i) \ge 1$, the maximum is at least $\log\abs{X_0}$. Because $f_i(H_i) - 1 < 1$ and $j_i < t_i$, the remaining two terms sum to at most $16 T \sum_{i=1}^r t_i \le 16 \cdot \frac{s}{600\gamma} \cdot 14 r \gamma K = \frac{224}{600} r K s$. Combined with $\log\abs{X_0} \ge (2/5) r K s - r\log(12 r + 1)$, this implies
+\begin{equation}\label{eq:general:g6}
+ \log\abs{X} \ge \left(\frac{2}{5} - \frac{224}{600}\right) r K s - r\log(12 r + 1)
+ = \frac{2}{75} r K s - r\log(12 r + 1) \to \infty.
+\end{equation}
+At this maximizer, for any nonempty restriction $S \subseteq X$ (denoting changes by $\Delta$), maximality of $\mathcal{P}$ and $f'_i \ge 1/W_i^*$ yield
+\begin{equation}\label{eq:general:g7}
+ \log\frac{\abs{X}}{\abs{S}} \ge \sum_{i \text{ active}} W_i^* \Delta f_i,
+ \qquad W_i^* \Delta f_i \ge \Delta H_i \ge 0.
+\end{equation}
+
+We work at this maximizer for the remainder of the proof. For each active color $i$ (suppressing subscripts), fix a minimizing probability vector $\mu$ on $X$ in~\eqref{eq:general:fmin} and set $U_y = \sum_{x \in X} \mu(x) A_x(y)$ for $y \in Y$. Partition $Y = Y_+ \cup Y_0$, where $Y_+ = \{y \in Y : U_y > 0\}$ and $Y_0 = \{y \in Y : U_y = 0\}$. Define the probability measure $\nu_y = U_y^m / F$ on $Y_+$, and for every $x \in X$ set $B_x(y) = A_x(y)/U_y$ on $Y_+$. For any $x \in X$ (including $x \notin \supp(\mu)$) and $\eps \in [0, 1]$, the convex combination $\mu_\eps = (1 - \eps)\mu + \eps \delta_x$ is a probability vector on $X$, so $\Phi(\eps) := \sum_{y \in Y} ((1 - \eps) U_y + \eps A_x(y))^m \ge F = \Phi(0)$. Splitting $\Phi(\eps)$ over $Y_+ \cup Y_0$, each term $y \in Y_+$ has right derivative $m U_y^{m-1}(A_x(y) - U_y) = m F \nu_y (B_x(y) - 1)$ at $\eps = 0^+$, while each zero-fiber term $y \in Y_0$ equals $(\eps A_x(y))^m$ and therefore has right derivative $0$ at $\eps = 0^+$ strictly because $m \ge 2$. Minimality gives $0 \le \Phi'(0^+) = m F (\E_\nu B_x - 1)$, whence $\E_\nu B_x \ge 1 > 0$ for every $x \in X$.
+
+Define $C_x = B_x / \E_\nu B_x$ on $Y_+$. Then $0 \le C_x \le B_x$ and $\E_\nu C_x = 1$. Since $A_x(y) \in \{0, 1\}$, \eqref{eq:general:g3}, \eqref{eq:general:g4}, and $F > q$ yield
+\begin{equation}\label{eq:general:cxm}
+ \E_\nu C_x^m \le \E_\nu B_x^m = \frac{1}{F} \sum_{y \in Y_+} A_x(y)^m \le \frac{\abs{Y \cap N_i(x)}}{F} < \frac{q M^{m-1}}{q} = M^{m-1}.
+\end{equation}
+For any $u \in [1, m]$, writing $u = (1 - \xi) + \xi m$ with $\xi = (u - 1)/(m - 1) \in [0, 1]$ and applying H\"{o}lder's inequality gives $\E_\nu C_x^u \le (\E_\nu C_x)^{1 - \xi} (\E_\nu C_x^m)^\xi \le M^{u - 1}$; in particular, $\E_\nu C_x^2 \le M$.
+
+For each active color, define the parameters $d, \alpha$ and correlation kernel $Z_i$ on $X \times X$ by
+\begin{equation}\label{eq:general:kernel}
+ d = W^* f'(H), \qquad
+ \alpha = \frac{1}{2 t m f'(H)}, \qquad
+ Z_i(x, y) = \frac{\E_\nu[(C_x - 1)(C_y - 1)]}{\alpha} \qquad (x, y \in X).
+\end{equation}
+Observe the uniform bounds $1 \le d \le W^*/a = 8 T b / v$, the exact identity $d m \alpha = 4 T$, $d M \le (8 T b / v)(5 B / b) = 40 T B / (\gamma K) \le 40 T r / \gamma$, $m \alpha = 4 T / d \le 4 T = O_r(1)$, and $\alpha \le 4 T / m = O_r(K^{-1})$ by~\eqref{eq:general:hmrange}. For terminal colors set $Z_i \equiv 0$. Each $Z_i$ is a Gram matrix, given by inner products of vectors indexed by $z \in Y_+$ with coordinates $\sqrt{\nu_z/\alpha}(C_x(z) - 1)$ (or zero vectors for terminal colors). Consequently, for independent uniform $x, y \in X$, expanding each inner product into coordinates shows that every mixed moment $\E[\prod_{i=1}^r Z_i(x, y)^{\alpha_i}]$ is a nonnegative sum of squares.
+
+For any probability vector $\mu'$ on $S \subseteq X$, put $G = \sum_{y \in S} \mu'(y) C_y$ on $Y_+$ and $U'_z = \sum_{y \in S} \mu'(y) A_y(z)$ on $Y$. On $Y_+$, the inequality $U_z C_y(z) \le U_z B_y(z) = A_y(z)$ gives $U'_z \ge U_z G(z) \ge 0$ and $A_x(z) \ge U_z C_x(z) \ge 0$. Dropping the nonnegative zero-fiber terms $z \in Y_0$ produces the old-page bounds
+\begin{equation}\label{eq:general:g8}
+\begin{aligned}
+ \sum_{z \in Y} (U'_z)^m &\ge \sum_{z \in Y_+} (U_z G(z))^m = F \E_\nu[G^m], \\
+ \sum_{z \in Y \cap N_i(x)} (U'_z)^{m-1} &\ge \sum_{z \in Y_+} (U_z C_x(z))(U_z G(z))^{m-1} = F \E_\nu[C_x G^{m-1}].
+\end{aligned}
+\end{equation}
+Moreover, $\E_\nu C_x = \E_\nu C_y = 1$ implies $\E_\nu[C_x G] = 1 + \alpha \sum_{y \in S} \mu'(y) Z_i(x, y)$.
+
+We now prove that extending a clique cannot preserve a large partner set without negative correlation. Fix $x \in X$ and a color $i \in [r]$, and suppose $S \subseteq X \cap N_i(x)$ is nonempty with $Z_i(x, y) > -1$ for all $y \in S$. We claim that $\abs{S} < e^{-2T} \abs{X}$ for all large $K$. Consider extending $Q_i$ to $Q_i \cup \{x\}$ and restricting $X$ to $S$. Since $x \in X \subseteq X_0 \cap \bigcap_l Y_l$, the cliques remain pairwise disjoint and $j_i + 1 \le t_i - 1$ (because $m_i \ge 2$). If color $i$ is terminal and $m_i = 2$, then $j_i = b_i - 1$, so any $y \in X \cap N_i(x)$ would make $Q_i \cup \{x, y\}$ a forbidden $K_{b_i + 1}$; hence $X \cap N_i(x) = \emptyset$ and the claim is vacuous. For terminal colors with $m_i \ge 3$ there is no height constraint or height cost. For an active color $i$, we have $\alpha \le 1/6$ for large $K$, so $\E_\nu[C_x G] > 1 - \alpha > 0$ for every $\mu'$ on $S$. Applying Jensen's inequality under the probability measure $C_x \, d\nu$ to the convex function $u \mapsto u^{m-1}$ ($m - 1 \ge 1$) in the second inequality of~\eqref{eq:general:g8} gives $F' \ge F(1 - \alpha)^{m-1} > 0$, whence $H' \ge H - \delta$ for $\delta := -(m - 1)\log(1 - \alpha) < m\alpha/(1 - \alpha) \le (6/5) m \alpha = O_r(1)$. Since $H \ge a/3 > 2\gamma^2 K$, we have $H - \delta > 0$ for large $K$. Integrating the $1/a^2$-Lipschitz bound on $f'$ over $[H - \delta, H]$ yields
+\begin{equation}\label{eq:general:extlip}
+ f(H) - f(H') \le f'(H)\delta + \frac{\delta^2}{2 a^2}
+ \le \frac{3}{5 t} + O_r(K^{-2}) \le \frac{2}{3 t},
+\end{equation}
+because $f'(H)\cdot(6/5) m \alpha = 3/(5 t)$ and $t \le K$. Thus $f(H') \ge 1 - 2(j + 1)/(3t)$, confirming~\eqref{eq:general:g5}, while all other active colors only increase their minima. The extended configuration is therefore feasible. If $\abs{S} \ge e^{-2T} \abs{X}$, then $\mathcal{P}$ increases by at least $8 T - 2 T - W_i^* \cdot (2/(3 t_i)) = (2/3) T > 0$, contradicting maximality.
+
+Next we bound positive tails via a partial change of page weights. Fix $x \in X$ and a nonempty $S \subseteq X$ such that $Z_i(x, y) \ge z \ge 0$ for every $y \in S$ in an active color $i$. For any $\lambda \in [0, 1]$, define $\Lambda = 1 + \lambda(C_x - 1) = (1 - \lambda) + \lambda C_x \ge 0$ on $Y_+$. Then $\E_\nu \Lambda = 1$ and $\E_\nu \Lambda^2 = 1 + \lambda^2(\E_\nu C_x^2 - 1) \le 1 + \lambda^2 M$. Because $m \ge 2$, the dual exponent $m' = m/(m - 1)$ lies in $(1, 2]$; writing $m' = (1 - \xi)\cdot 1 + \xi \cdot 2$ with $\xi = 1/(m - 1) \in (0, 1]$, H\"{o}lder interpolation gives $\E_\nu \Lambda^{m'} \le (\E_\nu \Lambda)^{1 - \xi} (\E_\nu \Lambda^2)^\xi = (\E_\nu \Lambda^2)^{1/(m - 1)}$, hence
+\begin{equation}\label{eq:general:lamdual}
+ (m - 1)\log \E_\nu \Lambda^{m/(m - 1)} \le \log \E_\nu \Lambda^2 \le \log(1 + \lambda^2 M) \le \lambda^2 M.
+\end{equation}
+For any probability vector $\mu'$ on $S$, $\E_\nu[\Lambda G] = (1 - \lambda) + \lambda \E_\nu[C_x G] \ge 1 + \lambda \alpha z$. Applying H\"{o}lder's inequality with conjugate exponents $(m, m/(m - 1))$ to $\Lambda G \ge 0$ gives $1 + \lambda \alpha z \le (\E_\nu \Lambda^{m/(m - 1)})^{(m - 1)/m} (\E_\nu G^m)^{1/m}$. Taking $m\log(\cdot)$ and minimizing over $\mu'$ via the first inequality of~\eqref{eq:general:g8} yields
+\begin{equation}\label{eq:general:g9}
+ \Delta H \ge m \log(1 + \lambda \alpha z) - \lambda^2 M.
+\end{equation}
+
+We first deduce a crude exponential tail. If $Z_i(x, y) \ge z \ge 0$ for some $y \in S$, Cauchy--Schwarz gives $1 + \alpha z \le \E_\nu[C_x C_y] \le (\E_\nu C_x^2)^{1/2} (\E_\nu C_y^2)^{1/2} \le M$. Putting $\lambda = 1$ in~\eqref{eq:general:g9} and applying~\eqref{eq:general:g7}, $\log(1 + u) \ge u/(1 + u)$, $d m \alpha = 4 T$, $d M \le 40 T r/\gamma$, and $M < 10^7 r^3$, we get
+\begin{equation}\label{eq:general:crudelog}
+ \log\frac{\abs{X}}{\abs{S}} \ge \Delta H \ge \frac{m \alpha z}{1 + \alpha z} - M
+ \ge \frac{d m \alpha}{d M} z - M \ge \frac{\gamma}{10 r} z - 10^7 r^3.
+\end{equation}
+Applying~\eqref{eq:general:crudelog} to $\{y \in X : Z_i(x, y) > z\}$ and averaging over uniform $x \in X$ gives, for independent uniform $x, y \in X$,
+\begin{equation}\label{eq:general:g10}
+ \Prob\{Z_i > z\} \le \exp\left(10^7 r^3 - \frac{\gamma z}{10 r}\right) \qquad (z \ge 0),
+\end{equation}
+which also holds trivially for empty sets and terminal colors. Set $Z_* = \max_{1 \le i \le r} (Z_i)_+$. For any fixed integer $j \ge 0$ and large $K$ (with $n_0 := \floor{K^{1/8}} \ge 2$), covering $\{Z_* > K^{1/8}\}$ by intervals $[n, n + 1)$ for $n \ge n_0$ and using $\{Z_* \ge n\} \subseteq \bigcup_{i=1}^r \{Z_i > n - 1\}$ yields
+\begin{equation}\label{eq:general:tailmom}
+ \E\bigl[\ind_{Z_* > K^{1/8}} Z_*^j\bigr]
+ \le \sum_{n = n_0}^{\infty} (n + 1)^j r \exp\left(10^7 r^3 - \frac{\gamma(n - 1)}{10 r}\right) \to 0 \qquad (K \to \infty),
+\end{equation}
+as the tail of a convergent series at fixed $r$.
+
+For the sharper joint tail on $[0, K^{1/8}]$, set
+\begin{equation}\label{eq:general:betap}
+ \beta = \frac{1}{2}\log(2r) \le s, \qquad
+ \lambda = \frac{3\beta}{4 T} < 1, \qquad
+ P = \frac{45 r \beta^2}{2 T \gamma},
+\end{equation}
+where $\beta \le s$ since $2r \le r^2$ and $\lambda \le 450\gamma < 1$. For $z \in [0, K^{1/8}]$, put $g = (m\log(1 + \lambda\alpha z) - \lambda^2 M)_+$. Then $0 \le g \le \Delta H$ (by~\eqref{eq:general:g7} and~\eqref{eq:general:g9}), $g \le m\lambda\alpha z = (4T/d)\lambda z \le 4T\lambda z$ (as $d \ge 1$), and $d g \ge d m\log(1 + \lambda\alpha z) - d \lambda^2 M$ (valid even when $g = 0$, since $d > 0$). Integrating the $1/a^2$-Lipschitz bound on $f'$ over $[H, H + g]$ and using $\log(1 + u) \ge u - u^2/2$ for $u = \lambda\alpha z \ge 0$ yields
+\begin{equation}\label{eq:general:sharpf}
+ \begin{aligned}
+  W^* \Delta f
+  &\ge d g - \frac{W^* g^2}{2 a^2} \\
+  &\ge 4 T \lambda z - d \lambda^2 M - 2 T \lambda^2 \alpha z^2 - \frac{W^* g^2}{2 a^2}
+  \ge 3\beta z - P - 1
+ \end{aligned}
+\end{equation}
+for all sufficiently large $K$ uniformly over configurations and $z \in [0, K^{1/8}]$, because $4 T \lambda z = 3\beta z$, $d \lambda^2 M \le (40 T r / \gamma)(9\beta^2 / (16 T^2)) = P$, and both remaining error terms are $O_r(K^{-3/4})$ (using $\alpha = O_r(K^{-1})$, $W^* \le 8 T K$, $a > 6 \gamma^2 K$, and $z \le K^{1/8}$). For any subset $J \subseteq [r]$ and thresholds $z_i \in [0, K^{1/8}]$, applying~\eqref{eq:general:g7} once to $\{y \in X : Z_i(x, y) > z_i \text{ for all } i \in J\}$ (empty if $J$ contains any terminal color) and averaging over $x \in X$ yields
+\begin{equation}\label{eq:general:jointtail}
+ \Prob\{Z_i > z_i \text{ for all } i \in J\}
+ \le \exp\left((P + 1)\abs{J} - 3\beta \sum_{i \in J} z_i\right).
+\end{equation}
+
+Put $V_i = \min((Z_i)_+, K^{1/8}) \in [0, K^{1/8}]$. Pointwise, $e^{2\beta V_i} - 1 = \int_0^{K^{1/8}} 2\beta e^{2\beta z} \ind_{V_i > z}\,dz$, and for $z \in [0, K^{1/8})$ we have $\{V_i > z\} = \{Z_i > z\}$. Expanding $\prod_{i=1}^r (1 + (e^{2\beta V_i} - 1))$, taking expectations via~\eqref{eq:general:jointtail}, and using $\int_0^{K^{1/8}} 2\beta e^{-\beta z}\,dz < 2$, we obtain
+\begin{equation}\label{eq:general:g11}
+ \E\left[\exp\left(2\beta \sum_{i=1}^{r} V_i\right)\right]
+ \le \sum_{J \subseteq [r]} \bigl(2 e^{P+1}\bigr)^{\abs{J}}
+ = \bigl(1 + 2 e^{P+1}\bigr)^r
+ \le e^{L}, \qquad L := r(P + 3),
+\end{equation}
+where the last inequality uses $1 + 2 e^{P+1} < 3 e^{P+1} < e^2 e^{P+1} = e^{P+3}$ (from $e > 2$). Furthermore, $L + \log 4 < T$: since $\beta \le s$, $s > 1/2$, and $\log 4 < 2 \le r$, we have
+\begin{equation}\label{eq:general:lboundt}
+ \frac{r P}{T} \le \frac{45 \cdot 600^2}{2 \cdot 10^7} = \frac{81}{100},
+ \qquad
+ \frac{3 r + \log 4}{T} < \frac{4 r}{10^7 r^2 / 1200} = \frac{4800}{10^7 r} < \frac{1}{100},
+\end{equation}
+so $(L + \log 4)/T < 82/100 < 1$.
+
+We finish with the positive-coefficient polynomial test on independent uniform $x, y \in X$. Define
+\begin{equation}\label{eq:general:uae}
+ U = \beta \sum_{i=1}^{r} Z_i, \qquad
+ U_i = U - 2\beta Z_i, \qquad
+ A = \{Z_* \le K^{1/8}\}, \qquad
+ E = \Bigl\{\min_{1 \le i \le r} Z_i > -1\Bigr\}.
+\end{equation}
+On $A$, $U_+ \le \beta \sum_{i=1}^r (Z_i)_+ = \beta \sum_{i=1}^r V_i$, so~\eqref{eq:general:g11} gives $\E[\ind_A e^{2 U_+}] \le e^L$. On $A^c$, since $U_+ \le r \beta Z_*$, \eqref{eq:general:tailmom} implies $\E[\ind_{A^c} (1 + U_+)^j] \to 0$ as $K \to \infty$ for every fixed integer $j \ge 0$. For every positive integer $n$, the odd moment $\E[U^{2n+1}]$ is nonnegative because $U$ is a positive linear combination of the Gram entries $Z_i$. Checking the three cases $u \in [0, 1]$, $u > 1$, and $u < 0$ directly shows that $u^{2n} + u^{2n+1} \le 1 + 2 u_+^{2n+1}$ for all $u \in \R$, so $\E[\abs{U}^{2n}] \le 1 + 2\E[U_+^{2n+1}]$. Using $2 U_+^{2n+1} = (2n+1)! 2^{-2n} \frac{(2 U_+)^{2n+1}}{(2n+1)!} \le (2n+1)! 2^{-2n} e^{2 U_+}$ on $A$, together with $\E[\ind_{A^c} U_+^{2n+1}] \to 0$ at fixed $n$, and dividing by $(2n)!$ yields
+\begin{equation}\label{eq:general:g12}
+ \limsup_{K \to \infty} \frac{\E[\abs{U}^{2n}]}{(2n)!}
+ \le \frac{1}{(2n)!} + (2n + 1) 2^{-2n} e^L.
+\end{equation}
+
+Let $p_n(u) = \sum_{j=0}^{2n} u^j / j!$. For $u < 0$, the Taylor remainders at orders $2n + 1$ and $2n$ give $e^u - p_n(u) = \frac{e^\xi}{(2n+1)!} u^{2n+1} < 0$ and $p_n(u) - e^u = \frac{\abs{u}^{2n}}{(2n)!}(1 - e^{\xi'}) < \frac{\abs{u}^{2n}}{(2n)!}$ (for $\xi, \xi' \in (u, 0)$), so $0 < e^u < p_n(u) < e^u + \abs{u}^{2n}/(2n)!$. For $u \ge 0$, $p'_n(u) \ge 1 > 0$ (so $p_n$ is positive and strictly increasing on $[0, \infty)$) and $0 \le e^u - p_n(u) = \sum_{j = 2n+1}^{\infty} 2^{-j} \frac{(2u)^j}{j!} \le 2^{-2n} e^{2u}$. Now define the polynomial
+\begin{equation}\label{eq:general:bn}
+ B_n = p_n(U) - e^{-2\beta} \sum_{i=1}^{r} p_n(U_i).
+\end{equation}
+Since $e^{-2\beta} = 1/(2r)$, its constant term is $1 - r/(2r) = 1/2$, and each nonconstant monomial $Z^\alpha$ has coefficient $c_\alpha\bigl(1 - \frac{1}{2r}\sum_{i=1}^r (-1)^{\alpha_i}\bigr) \ge \frac{1}{2} c_\alpha > 0$ where $c_\alpha > 0$ is its coefficient in $p_n(U)$. By Gram positivity of mixed moments, $\E[B_n] \ge 1/2$.
+
+We bound $B_n$ pointwise across $A \cap E$, $A \cap E^c$, and $A^c$. On $A \cap E$, we have $B_n \le p_n(U) \le e^U + \abs{U}^{2n}/(2n)!$. On $A \cap E^c$, some index $i_0$ obeys $Z_{i_0} \le -1$ and hence $U_{i_0} \ge U + 2\beta$: if $U + 2\beta \le 0$ then $p_n(U_{i_0}) \ge e^{U + 2\beta}$ whether $U_{i_0} < 0$ or $U_{i_0} \ge 0$ (as $p_n(U_{i_0}) \ge 1 \ge e^{U + 2\beta}$ in the latter case), giving $B_n \le p_n(U) - e^U \le \abs{U}^{2n}/(2n)!$; if $U + 2\beta > 0$ then monotonicity on $[0, \infty)$ gives $p_n(U_{i_0}) \ge p_n(U + 2\beta) \ge e^{U + 2\beta} - 2^{-2n} e^{2U + 4\beta}$, so using $p_n(U) \le e^U + \abs{U}^{2n}/(2n)!$ (valid for all real $U$) and $U \le U_+$ yields $B_n \le \abs{U}^{2n}/(2n)! + 2^{-2n} e^{2\beta} e^{2 U_+}$. On $A^c$, we have $B_n \le p_n(U) \le p_n(U_+) + \abs{U}^{2n}/(2n)!$ (covering $U \ge 0$ identically and $U < 0$ via $e^U < 1 = p_n(0)$). Combining all three events produces the pointwise inequality
+\begin{equation}\label{eq:general:bnbound}
+ B_n \le \ind_A \ind_E e^U + \frac{\abs{U}^{2n}}{(2n)!}
+ + \ind_A 2^{-2n} e^{2\beta} e^{2 U_+} + \ind_{A^c} p_n(U_+).
+\end{equation}
+Taking expectations in~\eqref{eq:general:bnbound}, applying Cauchy--Schwarz to $\E[\ind_A \ind_E e^U] \le (\E[\ind_A e^{2 U_+}])^{1/2} \Prob(E)^{1/2} \le e^{L/2} \sqrt{\Prob(E)}$, and noting $\E[\ind_{A^c} p_n(U_+)] \to 0$ as $K \to \infty$ at fixed $n$, we obtain
+\begin{equation}\label{eq:general:bnexp}
+ \frac{1}{2} \le e^{L/2} \sqrt{\Prob(E)}
+ + \frac{\E[\abs{U}^{2n}]}{(2n)!} + 2^{-2n} e^{2\beta + L} + o_{K \to \infty}(1).
+\end{equation}
+Choose a subsequence attaining $\liminf_{K \to \infty} \Prob(E)$, take the limit superior along this subsequence at fixed $n$ via~\eqref{eq:general:g12}, and then send $n \to \infty$ with $r$ (hence $L$ and $\beta$) fixed. This gives $1/2 \le e^{L/2} \sqrt{\liminf_{K \to \infty} \Prob(E)}$ and therefore
+\begin{equation}\label{eq:general:probelim}
+ \liminf_{K \to \infty} \Prob(E) \ge \frac{e^{-L}}{4} > e^{-T},
+\end{equation}
+using $L + \log 4 < T$.
+
+For every sufficiently large $K$ in the counterexample sequence, \eqref{eq:general:probelim} supplies a vertex $x \in X$ with at least $e^{-T} \abs{X}$ partners $y \in X$ satisfying $(x, y) \in E$. Deleting the diagonal vertex $y = x$ leaves at least $e^{-T}\abs{X} - 1 \ge \frac{1}{2} e^{-T} \abs{X}$ partners by~\eqref{eq:general:g6} (since $\abs{X} \to \infty$ while $T$ is fixed). Partitioning these partners by the $r$ colors of the edges incident to $x$, some color $i \in [r]$ yields a nonempty subset $S \subseteq X \cap N_i(x)$ of size at least $e^{-T}\abs{X}/(2r) \ge e^{-2T} \abs{X}$, because $T = 10^7 r^2 s / 600 > 2s \ge \log(2r)$. Every $y \in S$ obeys $Z_i(x, y) > -1$, contradicting the extension bound established after~\eqref{eq:general:g8}. This contradiction proves~\eqref{eq:general:g1} and completes the proof of Theorem~\ref{thm:general-all-r}.
+\end{proof}

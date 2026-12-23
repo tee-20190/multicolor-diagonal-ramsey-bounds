@@ -1,0 +1,234 @@
+\section{Introduction}\label{sec:intro}
+
+For positive integers $a_1, \dots, a_r$, let $R(a_1, \dots, a_r)$ denote the least positive integer $N$ such that every $r$-edge-coloring of the complete graph $K_N$ contains a monochromatic clique $K_{a_i}$ in color $i$ for some $i \in \{1, \dots, r\}$. In the diagonal case $a_1 = \dots = a_r = k$, we write $R_r(k) = R(k, \dots, k)$. An $r$-edge-colored complete graph is said to \emph{avoid} $(a_1, \dots, a_r)$ if it contains no monochromatic $K_{a_i}$ in color $i$ for any $i$. Thus $R(a_1, \dots, a_r)$ is one more than the maximum order of an avoiding graph. Because a single vertex already forms a monochromatic $K_1$ in every color, we have $R(1, a_2, \dots, a_r) = 1$, and because avoiding a $K_2$ in color $1$ forbids all edges of color $1$, we have $R(2, a_2, \dots, a_r) = R(a_2, \dots, a_r)$. Throughout this paper, all logarithms are natural.
+
+The classical neighborhood recursion of Erd\H{o}s and Szekeres \cite{ErdosSzekeres1935} shows that
+\begin{equation}\label{eq:intro:es}
+ R(a_1, \dots, a_r) \le \frac{\bigl(\sum_{i=1}^r (a_i - 1)\bigr)!}{\prod_{i=1}^r (a_i - 1)!},
+ \qquad
+ R_r(k) \le r^{r(k-1)} < r^{rk},
+\end{equation}
+giving baseline exponential bases $27$, $256$, and $3125$ for $r = 3, 4, 5$, and asymptotic logarithmic rate $r \log r$ per unit increase in $k$. On the lower-bound side, Erd\H{o}s \cite{Erdos1947} proved $R_2(k) > 2^{k/2}$ probabilistically, Greenwood and Gleason \cite{GreenwoodGleason1955} initiated explicit multicolor constructions, Abbott \cite{Abbott1972} and Lefmann \cite{Lefmann1987} established recursive lower bounds, and exponential improvements for $r \ge 3$ were obtained more recently by Conlon and Ferber \cite{ConlonFerber2021}, Wigderson \cite{Wigderson2021}, and Sawin \cite{Sawin2022}. On the upper-bound side, Campos, Griffiths, Morris, and Sahasrabudhe \cite{CamposEtAl2023} achieved the first exponential improvement over $4^k$ for $R_2(k)$, Gupta, Ndiaye, Norin, and Wei \cite{GuptaEtAl2024} simplified and optimized the two-color constant, and Balister, Bollob\'{a}s, Campos, Griffiths, Hurley, Morris, Sahasrabudhe, and Tiba \cite{BalisterEtAl2024} proved the first exponential saving over $r^{rk}$ for every fixed $r \ge 3$.
+
+In this paper, we establish three families of results for multicolor diagonal Ramsey numbers. First, we prove explicit computer-assisted exponential upper bounds for $r \in \{3, 4, 5\}$ by combining simultaneous common-neighborhood walk estimates, a bootstrapped one-fixed-color profile, a $95$-stage hierarchy of asymmetric column weights and page slopes, and pointwise certificates for Schur-positive polynomials of degrees $7$, $9$, and $18$. Second, we give two self-contained analytic upper bounds for general fixed palettes, one for $r \ge 2^{36}$ and one for all $r \ge 2$. Third, we analyze a scalar recursive accounting model for page-by-page walk estimates and prove conditional lower bounds on the rates achievable within that model, clarifying what this proof architecture can and cannot deliver.
+
+\subsection{Main results}\label{subsec:intro:results}
+
+Our first main theorem gives explicit exponential upper bounds for three, four, and five colors. All terminating decimals appearing in the statement are exact rational numbers, and all finite inequalities underlying the proof are verified in exact integer and rational arithmetic as described in Section~\ref{sec:repro}.
+
+\begin{theorem}\label{thm:main-fixed}
+For each $r \in \{3, 4, 5\}$, define the exact rational constants $(H_r, \gamma_r, b_r)$ by
+\begin{align*}
+ (H_3, \gamma_3, b_3) &= \Bigl(\frac{29539}{10000},\, \frac{295391}{100000},\, \frac{1919}{100}\Bigr) = (2.9539,\, 2.95391,\, 19.19), \\
+ (H_4, \gamma_4, b_4) &= \Bigl(\frac{5219339}{1000000},\, \frac{521934}{100000},\, \frac{9241}{50}\Bigr) = (5.219339,\, 5.21934,\, 184.82), \\
+ (H_5, \gamma_5, b_5) &= \Bigl(\frac{1963}{250},\, \frac{785201}{100000},\, 2571\Bigr) = (7.852,\, 7.85201,\, 2571).
+\end{align*}
+Then for every positive integer $k$,
+\begin{equation}\label{eq:intro:fixed}
+ \log R_r(k) \le H_r k + O(1),
+\end{equation}
+where the implied additive constant depends only on $r$. Moreover, $H_r < \gamma_r < \log b_r$, and consequently
+\[
+ R_r(k) \le e^{\gamma_r k} < b_r^k
+\]
+for all sufficiently large integers $k$ depending on $r$.
+\end{theorem}
+
+Theorem~\ref{thm:main-fixed} is proved in Section~\ref{sec:stack} as a consequence of Theorem~\ref{thm:stack}, using the walk estimates of Section~\ref{sec:walks}, the lower-level profiles of Section~\ref{sec:profiles}, and the polynomial certificates of Section~\ref{sec:schur}. The constants of Theorem~\ref{thm:main-fixed} are summarized alongside the Erd\H{o}s--Szekeres baseline $r^r$ and the lowest explicit comparison bases located in public December 2026 preprints in Table~\ref{tab:main-bounds}. For context within our own paper, the standalone three-color diagonal calculation summarized in Remark~\ref{rem:three-color-alt} yields base $197/10 = 19.7$, while the four-level retained profile hierarchy of Theorem~\ref{thm:retained} alone yields bases $2387/10 = 238.7$ for $r = 4$ and $3083$ for $r = 5$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact rational bounds of Theorem~\ref{thm:main-fixed} for $r \in \{3, 4, 5\}$, compared with the Erd\H{o}s--Szekeres base $r^r$ and unrefereed reported December 2026 preprint bases. Every bound asserts $R_r(k) \le e^{\gamma_r k} < b_r^k$ for all sufficiently large $k$ depending on $r$.}\label{tab:main-bounds}
+\begin{tabular}{rrrrrr}
+\toprule
+$r$ & $H_r$ & $\gamma_r$ & $b_r$ & $r^r$ & Reported comparison \\
+\midrule
+$3$ & $29539/10000$ & $295391/100000$ & $1919/100$ ($19.19$) & $27$ & $19.96$ \cite{Demin2026} \\
+$4$ & $5219339/1000000$ & $521934/100000$ & $9241/50$ ($184.82$) & $256$ & $229.25$ \cite{Demin2026} \\
+$5$ & $1963/250$ & $785201/100000$ & $2571$ & $3125$ & $3088.12$ \cite{Mouhib2026} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Our second main theorem collects two self-contained analytic bounds for general fixed palette sizes $r$. Part~(a) applies the simultaneous-column walk estimate of Section~\ref{sec:walks} to an explicit product polynomial with geometrically spaced roots on a minimal violating target vector; part~(b) uses a self-contained factorial comparison and elementary moment test valid for every $r \ge 2$.
+
+\begin{theorem}\label{thm:main-general}
+The following upper bounds hold for fixed palette sizes.
+\begin{enumerate}
+\item[(a)] For every fixed integer $r \ge 2^{36}$,
+\begin{equation}\label{eq:intro:gen-large}
+ \limsup_{k \to \infty} \frac{\log R_r(k)}{k} \le r \log r - \frac{2^{-27}}{(\log r)^2}.
+\end{equation}
+In particular, for all sufficiently large $k$ depending on $r$,
+\[
+ R_r(k) \le \exp\left(\left(r \log r - \frac{2^{-28}}{(\log r)^2}\right) k\right).
+\]
+Moreover, setting $m = 2^{30} r^3$ and $L_r = \sum_{j=m}^{rm-1} 1/j$, the rational exponent $\gamma_r = r L_r - 2^{-28}/L_r^2 \in \Q$ satisfies
+\begin{equation}\label{eq:intro:gen-large-rat}
+ r \log r - \frac{2^{-28}}{(\log r)^2} < \gamma_r < r \log r - \frac{2^{-29}}{(\log r)^2}
+\end{equation}
+and $R_r(k) \le e^{\gamma_r k}$ for all sufficiently large $k$ depending on $r$.
+\item[(b)] For every fixed integer $r \ge 2$ and all sufficiently large $k$ depending on $r$, writing $K = k - 1$,
+\begin{equation}\label{eq:intro:gen-all}
+ R_r(k) \le \frac{(rK)!}{(K!)^r} \exp\left(-\frac{K}{40000000 r}\right) \le \exp\left(\left(r \log r - \frac{1}{40000000 r}\right) k\right).
+\end{equation}
+Moreover, setting $n_r = 80000000 r^2$, the rational exponent $\tilde{\gamma}_r = r \sum_{j=n_r}^{r n_r - 1} 1/j - 1/(40000000 r) \in \Q$ satisfies $r \log r - 1/(40000000 r) < \tilde{\gamma}_r < r \log r - 1/(80000000 r)$ and $R_r(k) \le e^{\tilde{\gamma}_r k}$ for all sufficiently large $k$ depending on $r$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main-general} is proved in Section~\ref{sec:general} (Theorems~\ref{thm:construction} and~\ref{thm:general-all-r}). Where more than one estimate applies, one takes the smaller exponent. Both general bounds are asymptotically weaker as $r \to \infty$ than the saving of order $c k \log r$, corresponding to $R_r(k) \le r^{(r-c)k}$ for an absolute constant $c > 0$, reported in the December 2026 revision of Yang and Mao \cite{YangMao2026}. In particular, neither part establishes a uniform bound $R_r(k) \le (cr)^{rk}$ with an absolute constant $c < 1$.
+
+Our third main theorem examines the limits of the scalar recursive accounting framework behind our fixed-color and large-palette proofs. In Section~\ref{sec:barrier} (Definition~\ref{def:barrier-model}), we normalize clique targets by $k$ to form states $x \in [0,1]^r$, with surviving palette $S_+(x) = \{i \in \{1, \dots, r\} : x_i > 0\}$, coordinate sum $n = \sum_{i \in S_+(x)} x_i$, proportions $p_i = x_i/n$, and ordinary entropy $E(x) = \sum_{i \in S_+(x)} x_i \log(1/p_i)$ (taking $E(0) = 0$). A lower semicontinuous function $F : [0,1]^r \to [0,\infty)$ is admissible in this model if at every state $x$ with $\abs{S_+(x)} \ge 2$ one of three rules holds: $F(x) \ge E(x)$, a single-color neighborhood step bounds the directional drop of $F$ by $\log(1/p_i)$, or a scalar page-accounting step holds at the proportions $p_i$ using a price certificate from a broad class $\mathcal{C}_{B2}$. This class permits changing active subsets, pooled tilts or nonnegative Borel-measure integral responses, and arbitrary remainders $P$ with nonnegative expectation over every finite family of Gram matrices on a common index set. As shown in Section~\ref{sec:barrier}, the polynomial-remainder certificate class $\mathcal{C}_{\mathrm{multi}}$ used in Theorem~\ref{thm:multi-walk} satisfies the strict inclusion $\mathcal{C}_{\mathrm{multi}} \subsetneq \mathcal{C}_{B2}$.
+
+For a single application at the exact balanced diagonal input $x = (1, \dots, 1)$ with $p_i = 1/r$ and ordinary entropy $E$ on every residual page, we associate to any certificate $c$ with active weights $J_i \ge 0$ (sum $S = \sum_{i=1}^r J_i$) and pivot prices $u_i$ its local saving
+\begin{equation}\label{eq:intro:barrier-sav}
+ \operatorname{Sav}(c) = r \log r - \frac{1}{1 + S} \sup_{d \in [0,1]^r} \sum_{i=1}^r \bigl(u_i d_i + J_i E(x - d_i e_i)\bigr),
+\end{equation}
+where $e_i$ denotes the $i$-th standard basis vector.
+
+\begin{theorem}\label{thm:main-barrier}
+The following conditional obstructions hold for the scalar recursive accounting model of Definition~\ref{def:barrier-model}.
+\begin{enumerate}
+\item[(a)] For every integer $r \ge 2$ and every admissible lower semicontinuous function $F : [0,1]^r \to [0,\infty)$,
+\begin{equation}\label{eq:intro:barrier-global}
+ F(x) \ge E(x) - 2^{36} \log r - 2^{14} \log\Bigl(1 + \sum_{i=1}^r x_i\Bigr) \qquad (x \in [0,1]^r).
+\end{equation}
+In particular, at the diagonal $x = (1, \dots, 1)$,
+\[
+ F(1, \dots, 1) \ge r \log r - (2^{36} + 2^{15}) \log r.
+\]
+\item[(b)] For every integer $r \ge 2^{36}$, the supremum local saving \eqref{eq:intro:barrier-sav} at the balanced input $x = (1, \dots, 1)$ with $p_i = 1/r$ and ordinary entropy pages satisfies
+\begin{equation}\label{eq:intro:barrier-sandwich}
+ \frac{2^{-36}}{r^2 \log^4 r}
+ \le \sup_{c \in \mathcal{C}_{\mathrm{multi}}} \operatorname{Sav}(c)
+ \le \sup_{c \in \mathcal{C}_{B2}} \operatorname{Sav}(c)
+ \le \frac{2^{48}}{r^2}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main-barrier} combines Proposition~\ref{prop:const-local} (Section~\ref{sec:general}) with Theorems~\ref{thm:barrier-global} and~\ref{thm:barrier-local} (Section~\ref{sec:barrier}). Part~(a) precludes a saving proportional to $rk$ inside this scalar accounting model; for $2 \le r \le 2^{36}$ the diagonal bound is nonpositive and hence vacuous, and the explicit constants are chosen for simplicity rather than sharpness. Part~(b) brackets the single-projection balanced saving across both nested certificate classes $\mathcal{C}_{\mathrm{multi}} \subsetneq \mathcal{C}_{B2}$ up to logarithmic factors in $r$; in addition, a direct calculation in Section~\ref{sec:barrier} shows $\operatorname{Sav}(c) < 1$ for every $r \ge 2$ and every $c \in \mathcal{C}_{B2}$.
+
+We emphasize that Theorem~\ref{thm:main-barrier} is strictly conditional on the specified accounting rules and yields \emph{no unconditional lower bound on Ramsey numbers}. Arguments that exploit which pivot counts are jointly attainable, track intersections across different color pages, stop on a changing boundary during a walk, or vary weights along a single walk fall outside Definition~\ref{def:barrier-model} and are not constrained by Theorem~\ref{thm:main-barrier}; see Remark~\ref{rem:barrier-scope}.
+
+As a direct counting consequence of Theorem~\ref{thm:main-fixed}, we record the induced asymptotic lower bound on three-color clique density. For integers $n \ge t \ge 2$, let $m_t(n)$ be the minimum fraction of monochromatic $t$-element subsets over all $3$-edge-colorings of $K_n$. Given any $3$-edge-coloring of $K_{n+1}$, a uniformly random $n$-element subset has expected monochromatic $t$-subset fraction equal to the fraction in $K_{n+1}$ by symmetry, while each $n$-element subset has fraction at least $m_t(n)$. Taking the minimum over all colorings yields $m_t(n+1) \ge m_t(n)$. Since $m_t(n) \le 1$, the limit $c_{t;3} = \lim_{n \to \infty} m_t(n) = \sup_{n \ge t} m_t(n)$ exists.
+
+\begin{corollary}\label{cor:multiplicity}
+For all sufficiently large integers $t$, the asymptotic three-color clique multiplicity constant $c_{t;3}$ satisfies
+\begin{equation}\label{eq:intro:mult}
+ c_{t;3} \ge t! \exp\left(-\frac{295391}{100000}\, t^2\right) > t! \left(\frac{100}{1919}\right)^{t^2}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Set $M = R_3(t)$ and let $n \ge M$. Consider any $3$-edge-coloring of $K_n$, and let $m$ be its number of monochromatic $t$-element subsets. We count pairs $(S, W)$ with $S \subseteq W \subseteq V(K_n)$, $\abs{S} = t$, $\abs{W} = M$, and $S$ monochromatic. Each monochromatic $t$-subset lies in $\binom{n-t}{M-t}$ subsets of size $M$, whereas by the definition of $M = R_3(t)$ every $M$-subset contains at least one monochromatic $t$-subset. Double counting therefore yields
+\[
+ m \binom{n-t}{M-t} \ge \binom{n}{M}.
+\]
+Dividing both sides by $\binom{n}{t} \binom{n-t}{M-t}$ and simplifying the factorials yields
+\begin{equation}\label{eq:intro:mult-ratio}
+ \frac{m}{\binom{n}{t}} \ge \binom{M}{t}^{-1} \ge t! M^{-t},
+\end{equation}
+where the second inequality uses $\binom{M}{t} = M(M-1)\cdots(M-t+1)/t! \le M^t/t!$. Equivalently, exposing the first $M$ vertices of a uniformly random ordering of $V(K_n)$ without replacement gives probability $1$ to the union of the $\binom{M}{t}$ events that a given $t$-tuple of those positions is monochromatic, and a union bound recovers \eqref{eq:intro:mult-ratio}. Minimizing over all $3$-colorings of $K_n$ and letting $n \to \infty$ gives $c_{t;3} \ge t! R_3(t)^{-t}$. For all sufficiently large $t$, Theorem~\ref{thm:main-fixed} supplies $R_3(t) \le \exp\bigl(\frac{295391}{100000} t\bigr) < (1919/100)^t$, and raising to the $-t$ power yields \eqref{eq:intro:mult}.
+\end{proof}
+
+Analogous density bounds follow directly from Theorem~\ref{thm:main-fixed} for $r = 4$ and $r = 5$. We stress that Corollary~\ref{cor:multiplicity} is the standard elementary consequence of an upper bound on $R_3(t)$ and makes no Ramsey multiplicity record or improvement over specialized multiplicity methods. In particular, its lower bound decays like $\exp(-2.95391\, t^2)$, far below the uniform random $3$-coloring upper bound $3^{1 - \binom{t}{2}} = \exp(-(\frac{1}{2} \log 3 + o(1)) t^2)$ (where $\frac{1}{2}\log 3 < 0.55$), and the specialized theory of Ramsey multiplicity for cliques follows a distinct line of investigation \cite{Goodman1959,Erdos1962,Thomason1989,Fox2008,Conlon2012}.
+
+\subsection{Exact boundary faces and the one-vertex recurrence}\label{subsec:intro:boundary}
+
+Before describing our interior walk estimates, it is helpful to record why exact lower-dimensional face bounds alone cannot reduce the exponential base $r^r$ when combined only with the classical one-vertex neighborhood recursion. Fix an integer $r \ge 3$ and consider target vectors $a = (a_1, \dots, a_r) \in \Z_{\ge 2}^r$. In any $r$-coloring of $K_N$ avoiding $a$ with all $a_i \ge 3$, fixing a vertex $v$, each color neighborhood $N_i(v)$ avoids $a - e_i$ and therefore satisfies $\abs{N_i(v)} \le R(a - e_i) - 1$. Summing over the $r$ colors gives $N = 1 + \sum_{i=1}^r \abs{N_i(v)} \le \sum_{i=1}^r R(a - e_i) - (r - 1)$, so the Ramsey numbers obey the shifted additive inequality $R(a) \le \sum_{i=1}^r R(a - e_i) - (r - 2)$.
+
+Define $U : \Z_{\ge 2}^r \to \Z$ by setting $U(a) = R(a)$ on the boundary faces $\min_i a_i = 2$ (where $R(2, a_2, \dots, a_r) = R(a_2, \dots, a_r)$ and symmetrically for the other coordinates) and applying the exact shifted recurrence
+\begin{equation}\label{eq:intro:recurrence}
+ U(a) = \sum_{i=1}^r U(a - e_i) - (r - 2) \qquad (a \in \Z_{\ge 3}^r)
+\end{equation}
+in the interior. By induction on $\sum_{i=1}^r a_i$, we have $R(a) \le U(a)$ throughout $\Z_{\ge 2}^r$. The next proposition shows that even with exact $(r-1)$-color Ramsey numbers supplied on every face, the diagonal exponential base of $U$ remains $r^r$.
+
+\begin{proposition}\label{prop:boundary}
+For every fixed integer $r \ge 3$, the function $U : \Z_{\ge 2}^r \to \Z$ defined by $U(a) = R(a)$ when $\min_i a_i = 2$ and by \eqref{eq:intro:recurrence} for $a \in \Z_{\ge 3}^r$ satisfies
+\[
+ \lim_{k \to \infty} U(k, \dots, k)^{1/k} = r^r.
+\]
+In particular, for $r = 3$, $\lim_{k \to \infty} U(k, k, k)^{1/k} = 27$.
+\end{proposition}
+
+\begin{proof}
+We first prove the upper bound. For $a \in \Z_{\ge 2}^r$, define the multinomial
+\[
+ M_r(a_1, \dots, a_r) = \frac{\bigl(\sum_{i=1}^r (a_i - 1)\bigr)!}{\prod_{i=1}^r (a_i - 1)!}.
+\]
+Setting $n_i = a_i - 1 \ge 1$ and $N = \sum_{i=1}^r n_i$, we have
+\[
+ \sum_{i=1}^r M_r(a - e_i) = \frac{(N - 1)!}{\prod_{j=1}^r n_j!} \sum_{i=1}^r n_i = M_r(a),
+\]
+so $M_r$ obeys the pure additive recurrence without subtraction on $\Z_{\ge 3}^r$. On the boundary face $a_1 = 2$ (where $n_1 = 1$), the $(r-1)$-color Erd\H{o}s--Szekeres bound \eqref{eq:intro:es} gives $R(a_2, \dots, a_r) \le M_{r-1}(a_2, \dots, a_r)$, and therefore
+\begin{equation}\label{eq:intro:multinomial-face}
+\begin{aligned}
+ M_r(2, a_2, \dots, a_r) &= \Bigl(1 + \sum_{j=2}^r (a_j - 1)\Bigr) M_{r-1}(a_2, \dots, a_r) \\
+ &\ge M_{r-1}(a_2, \dots, a_r) \ge R(a_2, \dots, a_r) = U(2, a_2, \dots, a_r).
+\end{aligned}
+\end{equation}
+By coordinate symmetry, $U(a) \le M_r(a)$ holds on every boundary face $\min_i a_i = 2$. Since $U(a) \le \sum_{i=1}^r U(a - e_i)$ on $\Z_{\ge 3}^r$ (as $r - 2 \ge 1$), induction on $\sum_{i=1}^r a_i$ shows that $U(a) \le M_r(a)$ for all $a \in \Z_{\ge 2}^r$. At the diagonal $a = (k, \dots, k)$, the balanced multinomial is a single term in the multinomial expansion of $(1 + \dots + 1)^{r(k-1)}$, so
+\[
+ U(k, \dots, k) \le \frac{(r(k-1))!}{((k-1)!)^r} \le r^{r(k-1)},
+\]
+giving $\limsup_{k \to \infty} U(k, \dots, k)^{1/k} \le r^r$.
+
+For the lower bound, define $Z(a) = U(a) - (r-2)/(r-1)$ for $a \in \Z_{\ge 2}^r$. For every interior point $a \in \Z_{\ge 3}^r$, substituting $U = Z + (r-2)/(r-1)$ into \eqref{eq:intro:recurrence} cancels the constant shift and yields the pure sum recurrence
+\[
+ Z(a) = \sum_{i=1}^r Z(a - e_i).
+\]
+On every boundary face (where all coordinates are at least $2$ and at least one equals $2$), a one-vertex graph has no edges and avoids every target of order at least $2$, so $U(a) = R(a) \ge 2 > (r-2)/(r-1)$ and thus $Z(a) > 1 > 0$. By induction on $\sum_{i=1}^r a_i$, we have $Z(a) > 0$ for all $a \in \Z_{\ge 2}^r$, and in particular $Z(3, \dots, 3) > 0$.
+
+Fix an integer $k \ge 3$ and expand $Z(k, \dots, k)$ repeatedly by the pure sum recurrence, stopping each branch as soon as it reaches either a boundary face ($\min_i a_i = 2$) or the interior point $(3, \dots, 3)$. Every word of length $r(k-3)$ over $\{1, \dots, r\}$ containing $k-3$ copies of each letter corresponds to a unique sequence of single-coordinate decrements from $(k, \dots, k)$ to $(3, \dots, 3)$. Along every proper prefix of such a balanced word, each coordinate has been decremented at most $k-3$ times, so every coordinate remains at least $3$ (avoiding all boundary faces) while the sum of coordinates stays strictly larger than $3r$ (avoiding early arrival at $(3, \dots, 3)$). Because every stopped leaf of the recursion tree has strictly positive $Z$-value, discarding all leaves except $(3, \dots, 3)$ yields
+\[
+ U(k, \dots, k) > Z(k, \dots, k) \ge \frac{(r(k-3))!}{((k-3)!)^r} Z(3, \dots, 3).
+\]
+Put $N = r(k-3)$. Among all nonnegative integer $r$-tuples $(n_1, \dots, n_r)$ summing to $N$, the multinomial $N! / \prod_{i=1}^r n_i!$ attains its maximum at $(k-3, \dots, k-3)$: whenever $n_i \ge n_j + 2$, replacing $(n_i, n_j)$ by $(n_i - 1, n_j + 1)$ multiplies the multinomial by $n_i/(n_j + 1) > 1$. The sum of all multinomials of total order $N$ equals $r^N = r^{r(k-3)}$, while the number of nonnegative integer $r$-tuples summing to $N$ satisfies
+\begin{equation}\label{eq:intro:tuple-count}
+ \binom{N + r - 1}{r - 1} = \prod_{j=1}^{r-1} \frac{N + j}{j} \le (N + 1)^{r-1} = (r(k-3) + 1)^{r-1} < (rk)^{r-1},
+\end{equation}
+using $r \ge 3$ and $k \ge 3$. Since the maximum multinomial is at least the average $r^{r(k-3)}/\binom{N + r - 1}{r - 1}$, it follows that
+\[
+ U(k, \dots, k) > \frac{r^{r(k-3)}}{(rk)^{r-1}} Z(3, \dots, 3).
+\]
+Taking $k$-th roots and letting $k \to \infty$ gives $\liminf_{k \to \infty} U(k, \dots, k)^{1/k} \ge r^r$, completing the proof.
+\end{proof}
+
+Proposition~\ref{prop:boundary} applies strictly to the shifted additive recurrence $U$ and supplies no lower bound on the actual Ramsey numbers $R_r(k)$. It illustrates why improvements in the interior of the target lattice are necessary: stepping into a union of several colors certifies an edge outside color $1$ without specifying which target drops, whereas the variational walk estimates in Section~\ref{sec:walks} allocate pivot charges so that every accepted step decreases an individual color target, with simultaneous common neighborhoods controlling several colors at once.
+
+\subsection{Related work and attribution}\label{subsec:intro:lit}
+
+Following the two-color book algorithm of Campos, Griffiths, Morris, and Sahasrabudhe \cite{CamposEtAl2023} and its optimization by Gupta, Ndiaye, Norin, and Wei \cite{GuptaEtAl2024}, Balister, Bollob\'{a}s, Campos, Griffiths, Hurley, Morris, Sahasrabudhe, and Tiba \cite{BalisterEtAl2024} established the first exponential saving over $r^{rk}$ for every fixed $r \ge 3$. In 2026, several preprints and public notes sharpened multicolor and two-color upper bounds along closely related lines. We distinguish below between peer-reviewed publications and unrefereed 2026 preprints; all numerical claims quoted from unrefereed preprints are reported claims as of December 2026, and we do not formally replay or certify external manuscripts.
+
+For general fixed palettes, Yang and Mao \cite{YangMao2026} posted an August 2026 preprint obtaining a saving of order $k/(r^2 \log^4(2r))$, and Jo \cite{Jo2026} reported a saving of order $k/(r \log^2(2r))$ via off-diagonal estimates. In their December 2026 revision \cite{YangMao2026}, Yang and Mao reported $R_r(k) \le r^{(r-c)k}$ for an absolute constant $c > 0$ and sufficiently large $k$ depending on $r$, giving a saving of order $c k \log r$. Both parts of Theorem~\ref{thm:main-general} have weaker dependence on $r$ than that December 2026 revision, although part~(a) improves in $r$-dependence over part~(b) and over the August 2026 rate.
+
+For explicit fixed-color bases and weighted descent methods, Kim and Liu \cite{KimLiu2026} developed a weighted book induction reporting eventual bases $24.24$ for $r = 3$ and $249.23$ for $r = 4$. An unrefereed public note by luca43-codex \cite{Luca43Codex2026} reported bases $24.10$, $244.5$, and $3115$ for $r = 3, 4, 5$. For three colors, an unrefereed Hexagon preprint and Lean 4 formalization by Tanaka \cite{Tanaka2026} reported $R_3(k) \le \floor{(118/5)^k} = \floor{23.6^k}$ using H\"{o}lder splitting of non-book colors, simultaneous neighborhoods, partial tilts, and a Schur-positive polynomial test. Another unrefereed Hexagon preprint and Lean 4 formalization by Fakhry \cite{Fakhry2026} reported an eventual three-color base of $23.501$ via variable-weight descent and uniform unequal-target estimates. Two further unrefereed deposits are dated 22 and 23 December 2026. Mouhib \cite{Mouhib2026} reported bases $23.0204$, $236.3960$, and $3088.12$ for $r = 3, 4, 5$ using simultaneous subset overlaps, and Demin \cite{Demin2026} reported bases $19.96$ and $229.25$ for $r = 3, 4$ using a simultaneous weighted book argument. The proofs below do not rely on either deposit. In the adjacent two-color setting, Chen, Fan, and Wang \cite{ChenFanWang2026} studied improved diagonal bounds and Grenfell \cite{Grenfell2026} introduced pooled prices in the two-color descent together with a Lean 4 formalization; we make no new two-color claim in this paper.
+
+Our proofs draw directly on ideas from these precedents. The weighted book induction framework follows \cite{KimLiu2026,Luca43Codex2026}, while simultaneous common neighborhoods, variational support and price control, and pointwise Schur-positive polynomial certificates follow the line of work in \cite{Tanaka2026,Grenfell2026}. On top of those walk estimates, our fixed-color argument introduces a self-bounding bootstrapped one-fixed-color profile (Section~\ref{sec:profiles}), a $95$-stage acyclic hierarchy with asymmetric column weights, separate page slopes, and slope-changing stage joins (Section~\ref{sec:stack}), and pointwise degree-$7$, degree-$9$, and degree-$18$ polynomial certificates covering up to five simultaneous columns (Section~\ref{sec:schur}). Although our exploratory searches examined pooled tilts, no pooled-tilt improvement is relied upon in the fixed-color or general-palette upper bounds; every polynomial certificate uses single exponential responses with a common buffer, whereas the conditional obstruction in Section~\ref{sec:barrier} allows pooled and integral responses. For general palettes, Section~\ref{sec:general} adapts the minimal-counterexample and factorial-comparison viewpoint of \cite{YangMao2026}, replacing conditional cumulant machinery by an explicit product polynomial (for $r \ge 2^{36}$) and an elementary moment test (for all $r \ge 2$). All mathematical ingredients required to prove Theorems~\ref{thm:main-fixed}--\ref{thm:main-barrier} are established completely within this paper from elementary real analysis, finite-dimensional linear algebra, and counting. No claim is made of historical priority, peer-reviewed status, or external acceptance.
+
+\subsection{Scope, organization, and methodology}\label{subsec:intro:org}
+
+The remainder of the paper is organized as follows.
+\begin{itemize}
+\item Section~\ref{sec:walks} proves the elementary properties of the binary divergence $D(p,t)$ (Lemma~\ref{lem:walks:div}), the one-column variational walk estimate (Theorem~\ref{thm:one-walk}), and the simultaneous-column variational walk estimate (Theorem~\ref{thm:multi-walk}).
+\item Section~\ref{sec:profiles} proves the elementary neighborhood entropy bound (Lemma~\ref{lem:elem-entropy}), the four-level retained piecewise-affine profile hierarchy (Theorem~\ref{thm:retained}), and the bootstrapped one-fixed-color profile via a uniform contraction on graphs of bounded order (Theorem~\ref{thm:boot}).
+\item Section~\ref{sec:stack} constructs the $95$-stage stacked hierarchy ($59$ two-fixed-color supports, $25$ three-fixed-color supports, $8$ four-fixed-color supports, and $3$ diagonal stages, with $2576$ total leaves across the ordered-simplex density covers and $117$, $78$, and $34$ leaves on the three diagonal stages), proves Theorem~\ref{thm:stack}, and completes the proof of Theorem~\ref{thm:main-fixed}. Remark~\ref{rem:three-color-alt} summarizes the retained standalone three-color calculation giving base $19.7$.
+\item Section~\ref{sec:schur} establishes the pointwise Schur-positive polynomial inequalities used in Section~\ref{sec:stack}, covering two columns at degree $18$ (Proposition~\ref{prop:schur-two}), the general symmetric-polynomial reduction to two dimensions (Lemma~\ref{lem:schur-reduction}), three columns at degree $7$ (Proposition~\ref{prop:schur-three}), four and five columns at degree $7$ (Proposition~\ref{prop:schur-high}), and lower-tilt degree-$9$ profiles for four and five columns (Proposition~\ref{prop:schur-low}).
+\item Section~\ref{sec:general} proves Theorem~\ref{thm:main-general} via Theorems~\ref{thm:construction} and~\ref{thm:general-all-r}, and proves the balanced single-projection lower bound (Proposition~\ref{prop:const-local}).
+\item Section~\ref{sec:barrier} specifies the scalar recursive accounting model (Definition~\ref{def:barrier-model}) and proves Theorems~\ref{thm:barrier-global} and~\ref{thm:barrier-local}, completing Theorem~\ref{thm:main-barrier}.
+\item Section~\ref{sec:repro} proves the directed rational enclosures for transcendental functions (Propositions~\ref{prop:arith-elem} and~\ref{prop:arith-root}) and documents the two independent exact-arithmetic verification implementations, witness data, negative controls, and reproducibility protocol (Table~\ref{tab:repro-pairs}).
+\end{itemize}
+
+To avoid misinterpretation, we summarize the exact boundaries of our claims:
+\begin{enumerate}
+\item None of our asymptotic theorems yields an effective starting threshold for $k$.
+\item No global optimality is asserted for any constant, profile, polynomial, or obstruction bound.
+\item No uniform bound $R_r(k) \le (cr)^{rk}$ with an absolute constant $c < 1$ is established here.
+\item No claim of priority, peer review, or external acceptance is made.
+\item The obstructions in Theorem~\ref{thm:main-barrier} and Proposition~\ref{prop:boundary} are conditional on their stated accounting rules and recurrences; neither implies any lower bound on Ramsey numbers.
+\item Only the exact certified constants of Theorem~\ref{thm:main-fixed} (and the retained baseline constants $19.7$, $238.7$, and $3083$ noted for context) are claimed for fixed palettes; no new two-color bound and no sharper fixed-color bases are asserted.
+\item The verification software described in Section~\ref{sec:repro} certifies the finite exact rational inequalities entering our proofs; it does not formalize the analytic arguments in a proof assistant, and replay depends neither on the floating-point search that produced candidate witnesses nor on external references.
+\end{enumerate}
+
+In the interest of methodological transparency, we note that large language models (GPT-6.3 Astra Pro, Gemini, and Claude) assisted in exploring candidate witness parameters, drafting proof exposition, and conducting independent checks of the analytic steps and exact-arithmetic verifiers. All mathematical claims remain the responsibility of the author. Every analytic argument is presented in full in Sections~\ref{sec:walks}--\ref{sec:barrier}, and every finite numerical inequality is independently certified in exact integer and rational arithmetic by two code-disjoint standard-library implementations as detailed in Section~\ref{sec:repro}.

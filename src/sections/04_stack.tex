@@ -1,0 +1,438 @@
+\section{The stacked hierarchy and fixed-color bounds}\label{sec:stack}
+
+In this section we combine the walk estimates of Section~\ref{sec:walks}, the piecewise-affine profiles of Section~\ref{sec:profiles}, and the pointwise polynomial certificates of Section~\ref{sec:schur} into a $95$-stage asymmetric hierarchy. Every logarithm is natural. Throughout, we maintain the avoiding-graph convention of Section~\ref{sec:profiles}: an \emph{avoiding graph} for a tuple of positive integer clique targets is a complete edge-colored graph containing no monochromatic clique of the prescribed order in any color. Because a single vertex forms a monochromatic $K_1$ in every color, no nonempty avoiding graph exists when any target equals $1$. The finite exact inequalities referenced below are verified in exact integer and rational arithmetic by two independent implementations described in Section~\ref{sec:repro}.
+
+\subsection{Stages, acyclic dependencies, and the page-line catalog}
+
+Fix a palette size $r \in \{3,4,5\}$ and a level $h$ with $2 \le h \le 5$ and $h \le r$. Assign $h$ colors the common target $k \ge 1$; we call these the \emph{fixed colors}. Assign the remaining $r - h$ colors, called the \emph{free colors}, positive integer targets $\ell_1, \dots, \ell_{r-h}$ together with fixed positive real weights $\lambda_1, \dots, \lambda_{r-h}$ satisfying $\sum_{j=1}^{r-h} \lambda_j \le 1$. Define the normalized free-target sum $t$ and weight sum $W$ by
+\begin{equation}\label{eq:stack:tw}
+ t = \frac{1}{k}\sum_{j=1}^{r-h} \ell_j \le 5 - h,
+ \qquad
+ W = \sum_{j=1}^{r-h} \ell_j \log\frac{1}{\lambda_j},
+\end{equation}
+taking $t = W = 0$ when $h = r$ (so there are no free colors). For fixed weights, a level-$h$ affine claim with output pair $(S, A)$ asserts that there exists a finite constant $C$ (depending on the stage, $r$, and the weights, but independent of $k, \ell_1, \dots, \ell_{r-h}$, and $n$) such that every nonempty avoiding graph of order $n$ satisfying $t \le 5 - h$ obeys
+\begin{equation}\label{eq:stack:claim}
+ \log n \le k(A + S t) + W + C.
+\end{equation}
+When $S > 0$, we claim \eqref{eq:stack:claim} for every $r \in \{3,4,5\}$ with $r > h$. When $S = 0$, we claim \eqref{eq:stack:claim} only for $r = h$.
+
+Each stage of the hierarchy is encoded by a tuple $(h, T, H, s, \mathcal{T}, S, A)$, where $h \in \{2,3,4,5\}$, the scalars $T, H, s, S, A$ are nonnegative rationals (stored in the witness as exact integer multiples of $10^{-8}$) with $H, A, s > 0$, and $\mathcal{T}$ is a finite binary subdivision tree of the $h$-dimensional ordered simplex of sum $s$. Here $(T, H)$ specifies the local high-density bound obtained at exit from the density induction, while $(S, A)$ specifies the global output bound \eqref{eq:stack:claim}. Stages fall into two disjoint classes.
+\begin{enumerate}
+ \item \emph{Support stages} ($S > 0$): we require $2 \le h \le 4$, $0 < T \le S$, and $s + e^{-S} \le 1$. If $S = T$, we require $A = H$. If $S > T$, we require a strictly preceding certified output pair $(S_0, A_0)$ at the same level $h$ satisfying
+ \begin{equation}\label{eq:stack:join}
+  S_0 > S,
+  \qquad
+  A(S_0 - T) \ge A_0(S - T) + H(S_0 - S).
+ \end{equation}
+ \item \emph{Diagonal stages} ($S = 0$): we require $h \in \{3,4,5\}$, $T = 0$, $s = 1$, and $A = H$.
+\end{enumerate}
+
+The full certificate consists of $95$ stages, indexed $0$ through $94$, arranged in a strictly acyclic order:
+\begin{itemize}
+ \item indices $0$ through $58$: $59$ two-fixed-color support stages ($h = 2$, with $S = T$ at index $0$ and $S > T$ at indices $1$ through $58$);
+ \item indices $59$ through $83$: $25$ three-fixed-color support stages ($h = 3$, with $S = T$ at index $59$ and $S > T$ at indices $60$ through $83$);
+ \item index $84$: one three-color diagonal stage ($h = r = 3$, $117$ leaves);
+ \item indices $85$ through $92$: $8$ four-fixed-color support stages ($h = 4$, six with $S = T$ and two with $S > T$);
+ \item index $93$: one four-color diagonal stage ($h = r = 4$, $78$ leaves);
+ \item index $94$: one five-color diagonal stage ($h = r = 5$, $34$ leaves).
+\end{itemize}
+Across all $95$ trees there are $2576$ leaves in total, with maximum tree depth $22$.
+
+Three strict dependency rules enforce acyclicity and domain validity. First, only the certified positive-slope output pair $(S, A)$ of a support stage is added to the pool of available level-$h$ lines after that stage is established; a local high-density pair $(T, H)$ holds only under a fixed-degree density premise and is never reused in any later stage. Second, zero-slope diagonal pairs $(0, H)$ apply only to $r = h$ and are never added to the pool of level-$h$ lines, because level $h + 1$ requires level-$h$ bounds valid for $r \ge h + 1 > h$. Third, every level-$(h-1)$ page query and every level-$h$ join condition \eqref{eq:stack:join} references only strictly earlier certified output pairs or the pre-certified profiles of Section~\ref{sec:profiles}. In particular, certifying the stacked hierarchy presupposes prior certification of the retained profiles of Theorem~\ref{thm:retained} and the bootstrapped profile of Theorem~\ref{thm:boot}, which is enforced jointly in Section~\ref{sec:repro}.
+
+We now describe the affine bounds available for level-$(h-1)$ pages when $2 \le h \le 5$. When one fixed color at level $h$ becomes a free color on a residual page, the normalized free-target sum lies in $[0, 6 - h]$ because $t \le 5 - h$ and the residual target is at most $k$. Level-$(h-1)$ bounds valid on $[0, 6 - h]$ for every $r \in \{3,4,5\}$ with $r \ge h$ come from two sources. The first source consists of all strictly earlier certified positive-slope output pairs $(L, D)$ at level $h - 1$ (this pool is empty when $h = 2$). The second source consists of the continuous piecewise-affine retained profile $F_{h-1}$ on $[0, 5 - (h - 1)] = [0, 6 - h]$ from Theorem~\ref{thm:retained}, which already applies to all $r \in \{3,4,5\}$ with $1 \le h - 1 < r$. When $h = 2$ (so $h - 1 = 1$), the bootstrapped profile $F_{\mathrm{boot}}$ (denoted $F$ in Theorem~\ref{thm:boot}) also applies to all $r \in \{3,4,5\}$ on $[0, 10] \supseteq [0, 4]$; we restrict $F_{\mathrm{boot}}$ to $[0, 4]$ (in fact $4$ is an exact knot of $F_{\mathrm{boot}}$, and linear interpolation between adjacent knots is exact whenever a restriction endpoint lies inside a cell).
+
+For any continuous piecewise-affine profile $F$ on $[0, 6 - h]$ and any slope $L > 0$, define the profile intercept
+\begin{equation}\label{eq:stack:intercept}
+ M_F(L) = \max_{0 \le u \le 6 - h} \{ F(u) - L u \}.
+\end{equation}
+Because $u \mapsto F(u) - L u$ is affine on each closed interval between consecutive knots, the maximum in \eqref{eq:stack:intercept} is attained at a knot (including the endpoints $0$ and $6 - h$). Substituting $F(u) \le M_F(L) + L u$ into Theorem~\ref{thm:retained} (or Theorem~\ref{thm:boot} when $h = 2$) shows that $(L, M_F(L))$ is a valid level-$(h-1)$ line on $[0, 6 - h]$. When $h = 2$, taking $\min\{M_{F_1}(L), M_{F_{\mathrm{boot}}}(L)\}$ is valid because both profiles independently certify \eqref{eq:stack:claim} on $[0, 4]$ for all $r \in \{3,4,5\}$.
+
+\begin{lemma}[Page-line catalog, lower convex hull, and secant test]\label{lem:stack-catalog}
+Fix $h \in \{2,3,4,5\}$ and let $\mathcal{L}_{h-1}$ be a finite collection of pairs $(L, D)$ with $L > 0$, each already certified as a level-$(h-1)$ bound of the form \eqref{eq:stack:claim} on $[0, 6 - h]$ for every $r \in \{3,4,5\}$ with $r \ge h$ (specifically, the catalog of profile intercepts at $L = j/50$ for $1 \le j \le 239$, together with all previously certified positive-slope output pairs at level $h - 1$). Let $L > 0$ and $D \in \R$.
+\begin{enumerate}
+ \item If $D \ge M_{F_{h-1}}(L)$ (or, when $h = 2$, $D \ge \min\{M_{F_1}(L), M_{F_{\mathrm{boot}}}(L)\}$), or if $(L, y) \in \mathcal{L}_{h-1}$ for some $y \le D$, then $(L, D)$ is a valid level-$(h-1)$ bound on $[0, 6 - h]$.
+ \item If there exist $(L_1, D_1), (L_2, D_2) \in \mathcal{L}_{h-1}$ with $L_1 < L < L_2$ such that
+ \begin{equation}\label{eq:stack:chord}
+  (L_2 - L_1) D \ge (L_2 - L) D_1 + (L - L_1) D_2,
+ \end{equation}
+ then $(L, D)$ is a valid level-$(h-1)$ bound on $[0, 6 - h]$. Equivalently, \eqref{eq:stack:chord} holds for some such pair if and only if both sets $\{x < L\}$ and $\{x > L\}$ in $\mathcal{L}_{h-1}$ are nonempty and
+ \begin{equation}\label{eq:stack:secant}
+  \max_{\substack{(x,y) \in \mathcal{L}_{h-1} \\ x < L}} \frac{D - y}{L - x}
+  \ge
+  \min_{\substack{(x,y) \in \mathcal{L}_{h-1} \\ x > L}} \frac{y - D}{x - L}.
+ \end{equation}
+ \item Sorting $\mathcal{L}_{h-1}$ in ascending order of slope, retaining only the smallest intercept at duplicate slopes, and iteratively deleting any middle point $(L_{\mathrm{mid}}, D_{\mathrm{mid}})$ between consecutive kept points $(L_-, D_-)$ and $(L_+, D_+)$ whenever $(D_{\mathrm{mid}} - D_-)(L_+ - L_{\mathrm{mid}}) \ge (D_+ - D_{\mathrm{mid}})(L_{\mathrm{mid}} - L_-)$ leaves a subset of actual elements of $\mathcal{L}_{h-1}$. Any pair $(L, D)$ lying on or above a kept point or a chord between consecutive kept points satisfies part~(1) or part~(2) and is therefore valid.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(1) follows immediately from \eqref{eq:stack:intercept}, Theorems~\ref{thm:retained} and~\ref{thm:boot}, and the monotonicity of \eqref{eq:stack:claim} under increasing the intercept $D$.
+
+For part~(2), assume $(L_1, D_1), (L_2, D_2) \in \mathcal{L}_{h-1}$ satisfy $L_1 < L < L_2$ and \eqref{eq:stack:chord}. Set $\alpha = (L_2 - L)/(L_2 - L_1) \in (0, 1)$ and $1 - \alpha = (L - L_1)/(L_2 - L_1) \in (0, 1)$. Then $\alpha L_1 + (1 - \alpha) L_2 = L$, and dividing \eqref{eq:stack:chord} by $L_2 - L_1 > 0$ gives $\alpha D_1 + (1 - \alpha) D_2 \le D$. For any fixed $r \ge h$ and admissible level-$(h-1)$ free weights, let $C_1, C_2$ be the certified constants for $(L_1, D_1)$ and $(L_2, D_2)$. Taking the same convex combination of the two bounds \eqref{eq:stack:claim} yields
+\[
+ \log n \le k\bigl(\alpha D_1 + (1 - \alpha) D_2 + (\alpha L_1 + (1 - \alpha) L_2) u\bigr) + W + \alpha C_1 + (1 - \alpha) C_2
+ \le k(D + L u) + W + \max(C_1, C_2)
+\]
+for every nonempty avoiding graph with ratio $u \in [0, 6 - h]$, establishing that $(L, D)$ is valid.
+
+To prove the equivalence with \eqref{eq:stack:secant}, note that for any $(L_1, D_1), (L_2, D_2) \in \mathcal{L}_{h-1}$ with $L_1 < L < L_2$, both denominators $L - L_1$ and $L_2 - L$ are strictly positive. Multiplying $(D - D_1)/(L - L_1) \ge (D_2 - D)/(L_2 - L)$ by $(L - L_1)(L_2 - L)$ produces
+\[
+ (D - D_1)(L_2 - L) \ge (D_2 - D)(L - L_1),
+\]
+which rearranges identically to $(L_2 - L_1) D \ge (L_2 - L) D_1 + (L - L_1) D_2$, namely \eqref{eq:stack:chord}. Since $\mathcal{L}_{h-1}$ is finite, the existence of a pair $(L_1, D_1), (L_2, D_2)$ satisfying this inequality is equivalent to \eqref{eq:stack:secant}, with duplicate slopes automatically favoring the least intercept in both extrema.
+
+For part~(3), the filtering procedure never invents points and only discards elements of $\mathcal{L}_{h-1}$ that are dominated by a duplicate slope or by the chord joining two retained points. Hence every kept point belongs to $\mathcal{L}_{h-1}$, and every point $(L, D)$ on or above a chord between two consecutive kept points $(L_1, D_1)$ and $(L_2, D_2)$ satisfies \eqref{eq:stack:chord} and is valid by part~(2). No optimality property of the resulting lower envelope is required for validity.
+\end{proof}
+
+In the finite exact verification of Section~\ref{sec:repro}, one verifier implements the lower-convex-hull filter of Lemma~\ref{lem:stack-catalog}(3) in exact rational arithmetic, while the independent recount evaluates the secant test \eqref{eq:stack:secant} directly by integer cross products after converting retained ordinates, bootstrapped ordinates, and earlier stage intercepts to a common vertical unit of $1/(180 \cdot 10^{20})$. Across all $6399$ leaf-row queries in the $95$ stages, $5345$ pass by exact-slope comparison, $1054$ pass by interior chord combination, and none require direct fallback outside the catalog grid.
+
+\subsection{Overlapping pages, walk charges, and the profile menu}
+
+Each leaf of a stage tree $\mathcal{T}$ at level $h$ specifies a profile index $\iota \in \{0, 1, \dots, 11\}$ with active column count $m \in \{1, \dots, h\}$, two auxiliary parameters $y, z$ (used only when $\iota = 0$, with $y = z = 0$ otherwise), and $m$ rows
+\begin{equation}\label{eq:stack:rows}
+ (J_i, a_i, L_i, K_i, D_i), \qquad 1 \le i \le m,
+\end{equation}
+where $J_i, a_i, L_i > 0$, each pair $(L_i, D_i)$ is certified for level $h - 1$ by Lemma~\ref{lem:stack-catalog}, and the weight-split condition holds:
+\begin{equation}\label{eq:stack:weight-split}
+ e^{-a_i} + e^{-K_i} < e^{-L_i} \quad (T > 0),
+ \qquad
+ a_i = L_i \text{ and } K_i = 0 \quad (T = 0).
+\end{equation}
+Let $q = h - m \ge 0$ denote the number of inactive fixed colors, and define
+\begin{equation}\label{eq:stack:ru}
+ R = H + \sum_{i=1}^m J_i(H - a_i - D_i),
+ \qquad
+ U = T + \sum_{i=1}^m J_i(T - K_i).
+\end{equation}
+We require $R > 0$ unconditionally (even when $q = 0$) and $U > 0$ whenever $T > 0$ (when $T = 0$, \eqref{eq:stack:weight-split} yields $U = 0$). Define the inactive inverse-exponential budget
+\begin{equation}\label{eq:stack:mu}
+ \mu = \ind_{q > 0}\, q e^{-R/q} + \ind_{T > 0}\, e^{-U},
+\end{equation}
+where the first term is omitted when $q = 0$ and the second when $T = 0$.
+
+\begin{lemma}[Overlapping-page bound and walk-charge reduction]\label{lem:stack:charges}
+Fix a stage $(h, T, H, s, \mathcal{T}, S, A)$ and one of its leaves satisfying \eqref{eq:stack:rows}--\eqref{eq:stack:ru}, assuming all level-$(h-1)$ lines $(L_i, D_i)$ are certified. Fix $r \in \{3,4,5\}$ (with $r > h$ if $T > 0$ and $r = h$ if $T = 0$) and admissible free weights $\lambda_1, \dots, \lambda_{r-h}$. Assign pivot prices to all $r$ colors by setting:
+\begin{itemize}
+ \item $u_i = J_i a_i > 0$ for each active color $i \in I = \{1, \dots, m\}$;
+ \item $u_c = R/q > 0$ for each inactive fixed color $c \in \{m+1, \dots, h\}$ (when $q > 0$);
+ \item $u_{h+j} = U + \log(1/\lambda_j) > 0$ for each free color $j \in \{1, \dots, r-h\}$ (when $T > 0$).
+\end{itemize}
+Then $\sum_{c \notin I} e^{-u_c} \le \mu$. Moreover, there exists a finite constant $C_{\mathrm{page}}$ (depending only on the leaf, the level-$(h-1)$ constants, $r$, and the weights, and independent of $n, k, \ell_1, \dots, \ell_{r-h}$) such that for every nonempty avoiding graph $G$ of order $n$ with $t \le 5 - h$, every nonempty initial row subset $X_0 \subseteq V(G)$, and every walk of Theorem~\ref{thm:one-walk} or Theorem~\ref{thm:multi-walk} starting from $X = X_0$ and overlapping pages $Y_1 = \dots = Y_m = V(G)$ that leaves $X$ and all $Y_i$ nonempty (including the empty walk), with pivot counts $d_c$ in color $c$ ($1 \le c \le r$), the final page sets satisfy
+\begin{equation}\label{eq:stack:page}
+ \log\abs{Y_i} \le k D_i + a_i(k - d_i) + K_i k t + W + C_{\mathrm{page}}
+ \qquad (1 \le i \le m)
+\end{equation}
+and the combined page and pivot charge satisfies
+\begin{equation}\label{eq:stack:walk-charge}
+ \sum_{i=1}^m J_i \log\abs{Y_i} + \sum_{c=1}^r u_c d_c
+ \le \Bigl(1 + \sum_{i=1}^m J_i\Bigr)\bigl(k(H + T t) + W\bigr)
+ + C_{\mathrm{page}}\sum_{i=1}^m J_i.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $R > 0$, we have $u_c = R/q > 0$ whenever $q > 0$. Because $U > 0$ when $T > 0$ and $0 < \lambda_j \le 1$, we have $u_{h+j} = U + \log(1/\lambda_j) > 0$ whenever $T > 0$. Summing $e^{-u_c}$ over inactive colors gives $q e^{-R/q}$ from inactive fixed colors when $q > 0$ (and $0$ when $q = 0$) and $\sum_{j=1}^{r-h} \lambda_j e^{-U} \le e^{-U}$ from free colors when $T > 0$ (and $0$ when $T = 0$), so $\sum_{c \notin I} e^{-u_c} \le \mu$.
+
+Next we verify the overlapping-page invariant. Initially $X = X_0 \subseteq V(G) = Y_i$ for every $i \in I$. At each walk step selecting a pivot $v \in X$ and color $c \in \{1, \dots, r\}$, $X$ is replaced by $X \cap N_c(v)$, $Y_c$ is replaced by $Y_c \cap N_c(v)$ if $c \in I$, and $Y_i$ is unchanged for $i \in I \setminus \{c\}$. By induction on the number of steps, $X \subseteq Y_i$ holds throughout the walk for every $i \in I$. In particular, every pivot $v$ chosen in active color $i$ belongs to the current set $Y_i$ prior to restricting to $N_i(v)$. Because neighborhoods are open ($v \notin N_i(v)$), the $d_i$ pivots selected in color $i$ are pairwise distinct, form a monochromatic $K_{d_i}$ in color $i$, are disjoint from the final page $Y_i$, and are completely joined in color $i$ to every vertex of $Y_i$. Consequently $G[Y_i]$ contains no monochromatic $K_{k - d_i}$ in color $i$ (otherwise adjoining the $d_i$ pivots yields a monochromatic $K_k$ in $G$), and inherits avoidance of the original targets in all other colors since $Y_i \subseteq V(G)$. Overlap among $Y_1, \dots, Y_m$ and pivots of colors $c \ne i$ never affect this clique extension.
+
+We verify that the residual target $k - d_i$ is always a positive integer and that the level-$(h-1)$ bound yields \eqref{eq:stack:page}, checking all boundary cases explicitly.
+\begin{itemize}
+ \item \emph{One remaining vertex ($\abs{Y_i} = 1$):} Since $Y_i$ is nonempty, pick any $w \in Y_i$. Adjoining $w$ to the $d_i$ color-$i$ pivots produces a monochromatic $K_{d_i + 1}$ in color $i$ inside $G$, which avoids $K_k$, so $d_i + 1 \le k - 1$ and hence $k - d_i \ge 2 \ge 1$.
+ \item \emph{Zero progress ($d_i = 0$):} When no pivot is taken in color $i$ (including the empty walk), $Y_i = V(G)$ avoids target $k - 0 = k \ge 1$ in color $i$, and the new normalized free-target ratio $t_i = t + (k - d_i)/k = t + 1$ still satisfies $0 < t_i \le (5 - h) + 1 = 6 - h$, lying inside the certified level-$(h-1)$ domain $[0, 6 - h]$.
+ \item \emph{One new free color ($T = 0$, diagonal $r = h$):} There are no old free colors ($t = W = 0$), and \eqref{eq:stack:weight-split} sets $a_i = L_i > 0$ and $K_i = 0$. Regard color $i$ as the unique free color at level $h - 1$ with target $k - d_i \ge 1$ and weight $e^{L_i - a_i} = 1 \in (0, 1]$. The new weight sum is $W_i = (k - d_i)\log(1/1) = 0$ and the new ratio is $t_i = (k - d_i)/k \in (0, 1] \subseteq [0, 6 - h]$ (since $h \le 5$). Since $r = h > h - 1$ and $L_i > 0$, the certified level-$(h-1)$ line $(L_i, D_i)$ gives
+ \[
+  \log\abs{Y_i} \le k(D_i + L_i t_i) + C_i
+  = k D_i + a_i(k - d_i) + K_i k t + W + C_i.
+ \]
+ \item \emph{Support case ($T > 0$, $r > h$):} By \eqref{eq:stack:weight-split}, $e^{L_i - a_i} + e^{L_i - K_i} < 1$, which implies $a_i > L_i > 0$ and $K_i > L_i > 0$. Regard color $i$ as a new free color with weight $e^{L_i - a_i} > 0$, and give each old free color $j \in \{1, \dots, r-h\}$ the rescaled weight $\lambda_j e^{L_i - K_i} > 0$. Their sum obeys
+ \[
+  e^{L_i - a_i} + \sum_{j=1}^{r-h} \lambda_j e^{L_i - K_i}
+  \le e^{L_i}(e^{-a_i} + e^{-K_i}) < 1.
+ \]
+ The new ratio is $t_i = t + (k - d_i)/k \in (0, 6 - h]$, and the new weight sum is
+ \[
+  W_i = (k - d_i)(a_i - L_i) + \sum_{j=1}^{r-h} \ell_j\Bigl(\log\frac{1}{\lambda_j} + K_i - L_i\Bigr)
+  = (a_i - L_i)(k - d_i) + (K_i - L_i) k t + W.
+ \]
+ Applying the certified level-$(h-1)$ line $(L_i, D_i)$ cancels every $L_i$ term identically:
+ \[
+  \log\abs{Y_i} \le k(D_i + L_i t_i) + W_i + C_i
+  = k D_i + a_i(k - d_i) + K_i k t + W + C_i.
+ \]
+\end{itemize}
+Because the leaf has $m$ rows, only $m$ descendant weight tuples arise from the fixed initial tuple $(\lambda_1, \dots, \lambda_{r-h})$, so setting $C_{\mathrm{page}} = \max_{1 \le i \le m} C_i$ yields \eqref{eq:stack:page} uniformly.
+
+To derive \eqref{eq:stack:walk-charge}, multiply \eqref{eq:stack:page} by $J_i > 0$ and add $u_i d_i = J_i a_i d_i$ for each $1 \le i \le m$; the terms $\pm J_i a_i d_i$ cancel identically, yielding
+\[
+ \sum_{i=1}^m \bigl(J_i \log\abs{Y_i} + u_i d_i\bigr)
+ \le \sum_{i=1}^m J_i\bigl(k(D_i + a_i) + K_i k t + W\bigr) + C_{\mathrm{page}}\sum_{i=1}^m J_i.
+\]
+For every inactive color $c \notin I$, the $d_c$ pivots chosen in color $c$ form a monochromatic clique of color $c$ in $G$, so $d_c \le k - 1 < k$ if $c$ is an inactive fixed color, and $d_{h+j} \le \ell_j - 1 < \ell_j$ if $c = h + j$ is a free color.
+\begin{itemize}
+ \item If $q > 0$, positivity of $R/q$ gives $\sum_{c=m+1}^h u_c d_c \le q (R/q) k = R k$. If $q = 0$, the sum over inactive fixed colors is empty ($0$), and because $R > 0$ is enforced unconditionally, $0 < R k$ still bounds this absent contribution from above.
+ \item If $T > 0$, positivity of $u_{h+j} = U + \log(1/\lambda_j)$ gives $\sum_{j=1}^{r-h} u_{h+j} d_{h+j} \le \sum_{j=1}^{r-h} (U + \log(1/\lambda_j)) \ell_j = U k t + W$. If $T = 0$, there are no free colors and $U = t = W = 0$, so both the free-color charge and $U k t + W$ vanish.
+\end{itemize}
+Adding the active and inactive contributions and substituting \eqref{eq:stack:ru} gives
+\[
+ \sum_{i=1}^m J_i\bigl(k(D_i + a_i) + K_i k t + W\bigr) + R k + U k t + W
+ = \Bigl(1 + \sum_{i=1}^m J_i\Bigr)\bigl(k(H + T t) + W\bigr),
+\]
+which proves \eqref{eq:stack:walk-charge}.
+\end{proof}
+
+We now state the local density tests that certify the price hypotheses of Section~\ref{sec:walks} at a point $p = (p_1, \dots, p_h)$ of a leaf. Let $D(\cdot, \cdot)$ denote the divergence of Lemma~\ref{lem:walks:div}.
+\begin{itemize}
+ \item For profile index $\iota = 0$ ($m = 1$, Theorem~\ref{thm:one-walk}), we require $p_1 > 1/100$, $0 < J_1 \le 15$, $0 < y, z < 1$, and
+ \begin{equation}\label{eq:stack:one}
+  J_1(a_1 + \log p_1) > -\log(1 - y) + \frac{y(1 - z)}{z},
+  \qquad
+  \mu < \exp\bigl(\log y + (1 - y)(1 - z) - J_1 D(p_1, z)\bigr).
+ \end{equation}
+ Note that $m = 1$ and $h \ge 2$ imply $q = h - 1 \ge 1$, so $\mu > 0$ automatically.
+ \item For profile indices $\iota \in \{1, \dots, 11\}$ ($m \ge 2$, Theorem~\ref{thm:multi-walk} paired with Section~\ref{sec:schur}), we require $y = z = 0$, $p_i > p_*$ and $0 < J_i \le J_*$ for each $1 \le i \le m$, and
+ \begin{equation}\label{eq:stack:multi}
+  \sum_{i=1}^m \exp\biggl(-J_i(a_i + \log p_i) + \sum_{\substack{1 \le j \le m \\ j \ne i}} J_j D(p_j, \theta)\biggr)
+  + g \mu \exp\biggl(\sum_{i=1}^m J_i D(p_i, b)\biggr) < C,
+ \end{equation}
+ where the exact rational profile parameters $(m, \theta, b, g, C, p_*, J_*)$ are listed in Table~\ref{tab:stack-menu}, and the second term is omitted whenever $\mu = 0$.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{The $12$-row profile menu for the stacked hierarchy. All decimals are exact rationals. A dash in columns $b, g$ ($b = 0$) prohibits inactive colors ($q = T = 0$). Profile index $9$ is certified independently in Proposition~\ref{prop:schur-high} and unused in the $2576$ leaves of the $95$ stage trees.}
+\label{tab:stack-menu}
+\begin{tabular}{rrrrrrrrrl}
+\toprule
+Index & $m$ & $\theta$ & $b$ & $g$ & $C$ & $p_*$ & $J_*$ & Leaves & Certificate \\
+\midrule
+0 & 1 & -- & -- & -- & -- & 0.01 & 15 & 703 & Theorem~\ref{thm:one-walk} \\
+1 & 2 & 0.32135 & 0.53349 & 0.90873 & 0.85090 & 0.25 & 3.4 & 185 & Proposition~\ref{prop:schur-two} \\
+2 & 2 & 0.19884 & 0.386825 & 0.760652 & 0.68812 & 0.25 & 3.4 & 76 & Proposition~\ref{prop:schur-two} \\
+3 & 2 & 0.16 & 0.32 & 0.69 & 0.5925 & 0.14 & 4.5 & 222 & Proposition~\ref{prop:schur-two} \\
+4 & 2 & 0.24 & 0.44 & 0.82 & 0.757 & 0.14 & 4.5 & 51 & Proposition~\ref{prop:schur-two} \\
+5 & 3 & 0.31 & -- & -- & 0.730 & 0.24 & 3.4 & 56 & Proposition~\ref{prop:schur-three} \\
+6 & 3 & 0.20 & 0.34 & 0.604 & 0.537 & 0.14 & 4.5 & 413 & Proposition~\ref{prop:schur-three} \\
+7 & 3 & 0.24 & 0.38 & 0.710 & 0.620 & 0.14 & 4.5 & 267 & Proposition~\ref{prop:schur-three} \\
+8 & 4 & 0.23 & 0.32 & 0.54 & 0.466 & 0.16 & 5 & 210 & Proposition~\ref{prop:schur-high} \\
+9 & 5 & 0.22 & -- & -- & 0.318 & 0.148 & 5.5 & 0 & Proposition~\ref{prop:schur-high} \\
+10 & 5 & 0.17 & -- & -- & 0.212 & 0.148 & 6 & 8 & Proposition~\ref{prop:schur-low} \\
+11 & 4 & 0.18 & 0.27 & 0.39 & 0.345 & 0.16 & 6 & 385 & Proposition~\ref{prop:schur-low} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three structural features of Table~\ref{tab:stack-menu} and \eqref{eq:stack:multi} deserve explicit verification. First, every multi-column certificate in Section~\ref{sec:schur} permits distinct column weights $J_1, \dots, J_m \in (0, J_*]$ across the active pages (in fact, $1865$ of the $1873$ multi-column leaves use unequal $J_i$). Second, in \eqref{eq:walks:price} of Theorem~\ref{thm:multi-walk}, assigning the identical inactive response $F_c(x) = g \exp(b \sum_{i \in I} x_i)$ to every inactive color $c \notin I$ requires only a single pointwise inequality $F_c(x) + B(x) \ge C_{\mathrm{raw}} + P(x)$ with the certificate's constant $C_{\mathrm{raw}}$, nonnegative-coefficient polynomial $P$, and common buffer $B(x)$ paid once regardless of the number of inactive colors. Meanwhile, the inactive cost terms in \eqref{eq:walks:price} add to
+\[
+ g \exp\biggl(\sum_{i=1}^m J_i D(p_i, b)\biggr) \sum_{c \notin I} e^{-u_c}
+ \le g \mu \exp\biggl(\sum_{i=1}^m J_i D(p_i, b)\biggr).
+\]
+Hence separately priced inactive fixed colors (at price $R/q$) and free colors (at prices $U + \log(1/\lambda_j)$) share one inactive response, and this reasoning extends the first two rows of Proposition~\ref{prop:schur-two} directly to arbitrary numbers of inactive colors without modifying their pointwise certificates. Third, the relation between $b$ and the presence of inactive colors is one-way: a dash in Table~\ref{tab:stack-menu} ($b = 0$, indices $5$, $9$, and $10$) strictly requires $q = T = 0$ (no inactive colors, hence $\mu = 0$), whereas a profile with $b > 0$ remains valid when $q = T = 0$, because the inactive sum in \eqref{eq:walks:price} is empty and vanishes ($\mu = 0$), so the second term of \eqref{eq:stack:multi} is omitted. In our witness table, $44$ leaves of the four-color diagonal stage (index $93$) use profile index $8$ ($b = 0.32$) with $q = T = 0$.
+
+Whenever the strict density test \eqref{eq:stack:one} or \eqref{eq:stack:multi} holds at active thresholds $\hat p_1, \dots, \hat p_m \in (p_*, 1)$ and a nonempty avoiding graph $G$ of order $n$ contains a row subset $X_0 \subseteq V(G)$ of order $\abs{X_0} \ge f n$ ($f > 0$ fixed) in which every vertex has at least $(\hat p_i + 2d) n$ neighbors in active color $i$ for each $1 \le i \le m$ ($d > 0$ fixed), the corresponding walk estimate yields the local bound
+\begin{equation}\label{eq:stack:local}
+ \log n \le k(H + T t) + W + O(1),
+\end{equation}
+with an additive constant depending only on the leaf data, $\hat p_1, \dots, \hat p_m$, $f$, $d$, $r$, and the weights $(\lambda_j)$. Indeed, for $m = 1$, \eqref{eq:stack:one} implies \eqref{eq:walks:o1}, so \eqref{eq:walks:o2} of Theorem~\ref{thm:one-walk} applied to $X_0$ and $Y_1 = V(G)$ together with $\log\abs{X_0} \ge \log n + \log f$ and Lemma~\ref{lem:stack:charges} gives $(1 + J_1) \log n \le (1 + J_1)(k(H + T t) + W) - \log f + O(1)$, and dividing by $1 + J_1$ gives \eqref{eq:stack:local}. For $m \ge 2$, the certificates of Propositions~\ref{prop:schur-two}, \ref{prop:schur-three}, \ref{prop:schur-high}, and~\ref{prop:schur-low} already absorb their buffer fees into $C_{\mathrm{raw}} - C$, and $D(\hat p_i, 1) = -\log \hat p_i$, so \eqref{eq:stack:multi} implies the strict cost inequality \eqref{eq:walks:price}. Applying \eqref{eq:walks:multi-out} of Theorem~\ref{thm:multi-walk} with the common bound \eqref{eq:stack:walk-charge} and dividing by $1 + \sum_{i=1}^m J_i$ again yields \eqref{eq:stack:local}.
+
+\subsection{Ordered-simplex coverage and compactness}
+
+For $h \in \{2,3,4,5\}$ and $s \in (0, 1]$, define the ordered simplex
+\[
+ \Delta_h(s) = \Bigl\{ p \in \R^h : p_1 \ge p_2 \ge \dots \ge p_h \ge 0,\; \sum_{i=1}^h p_i = s \Bigr\}.
+\]
+The root of a stage subdivision tree $\mathcal{T}$ holds the $h$ vertices $v^{(1)}, \dots, v^{(h)}$ of $\Delta_h(s)$, where $v^{(i)}$ has its first $i$ coordinates equal to $s/i$ and its remaining $h - i$ coordinates equal to $0$. Each internal node of $\mathcal{T}$ records zero-based indices $0 \le i < j < h$, a split fraction $\tau \in (0, 1)$, and left and right subtrees: from the current $h$ vertices $u^{(0)}, \dots, u^{(h-1)}$, it forms the midpoint $u_{\mathrm{mid}} = (1 - \tau) u^{(i)} + \tau u^{(j)}$, replaces $u^{(j)}$ by $u_{\mathrm{mid}}$ in the left child, and replaces $u^{(i)}$ by $u_{\mathrm{mid}}$ in the right child. At every leaf of $\mathcal{T}$, we verify the coordinate bounds $v_j > p_*$ ($1 \le j \le m$) and \eqref{eq:stack:multi} at every vertex $v$ of the leaf simplex (when $m \ge 2$), or \eqref{eq:stack:one} at $p_{\min} = \min_v v_1$ over the vertices $v$ of the leaf simplex (when $m = 1$).
+
+\begin{lemma}[Ordered-simplex coverage and local high-density bound]\label{lem:stack-simplex}
+Fix a stage $(h, T, H, s, \mathcal{T}, S, A)$ whose tree $\mathcal{T}$ satisfies the leaf vertex checks above, and assume all level-$(h-1)$ lines queried by $\mathcal{T}$ are certified. Fix $r \in \{3,4,5\}$ (with $r > h$ if $T > 0$ and $r = h$ if $T = 0$) and admissible free weights $\lambda_1, \dots, \lambda_{r-h}$. Then there exist an integer $n_0 \ge 2$ and a finite constant $C_{\mathrm{loc}}$ (depending only on the stage tree $\mathcal{T}$, the level-$(h-1)$ constants, $r$, and the weights, and independent of $n, k, \ell_1, \dots, \ell_{r-h}$) such that every nonempty avoiding graph $G$ of order $n \ge n_0$ with $t \le 5 - h$ in which every vertex has total fixed-color degree at least $n s - 1$ satisfies
+\begin{equation}\label{eq:stack:loc-bound}
+ \log n \le k(H + T t) + W + C_{\mathrm{loc}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We divide the proof into five steps.
+
+First, we check that $\Delta_h(s) = \conv\{v^{(1)}, \dots, v^{(h)}\}$, covering all boundary facets. For any $p \in \Delta_h(s)$, put $p_{h+1} = 0$ and $\alpha_i = i(p_i - p_{i+1})/s$ for $1 \le i \le h$. Then $\alpha_i \ge 0$, the sum telescopes to
+\[
+ \sum_{i=1}^h \alpha_i = \frac{1}{s}\sum_{i=1}^h \bigl(i p_i - (i - 1) p_i\bigr) = \frac{1}{s}\sum_{i=1}^h p_i = 1,
+\]
+and for every coordinate $1 \le j \le h$,
+\[
+ \biggl(\sum_{i=1}^h \alpha_i v^{(i)}\biggr)_j
+ = \sum_{i=j}^h \alpha_i \frac{s}{i}
+ = \sum_{i=j}^h (p_i - p_{i+1}) = p_j.
+\]
+Every boundary facet ($p_i = p_{i+1}$ for $1 \le i < h$, or $p_h = 0$) corresponds to $\alpha_i = 0$ and is represented.
+
+Second, we verify that the leaf simplices of $\mathcal{T}$ cover $\Delta_h(s)$. At an internal node with current vertices $u^{(0)}, \dots, u^{(h-1)}$, indices $0 \le i < j < h$, and split fraction $\tau \in (0, 1)$, let $p = \sum_{\nu=0}^{h-1} c_\nu u^{(\nu)}$ be any point of the parent simplex ($c_\nu \ge 0$, $\sum_\nu c_\nu = 1$), and write $\alpha = c_i$, $\beta = c_j$. If $\beta \le \tau(\alpha + \beta)$ (which includes the case $\alpha = \beta = 0$), define $\alpha' = \alpha - \frac{1-\tau}{\tau}\beta \ge 0$ and $\beta' = \beta/\tau \ge 0$; then $\alpha' + \beta' = \alpha + \beta$ and $\alpha' u^{(i)} + \beta' u_{\mathrm{mid}} = \alpha u^{(i)} + \beta u^{(j)}$, placing $p$ in the left child. If $\beta > \tau(\alpha + \beta)$, define $\alpha' = \alpha/(1 - \tau) \ge 0$ and $\beta' = \beta - \frac{\tau}{1-\tau}\alpha > 0$; then $\alpha' + \beta' = \alpha + \beta$ and $\alpha' u_{\mathrm{mid}} + \beta' u^{(j)} = \alpha u^{(i)} + \beta u^{(j)}$, placing $p$ in the right child. By induction on the finite tree $\mathcal{T}$, every $p \in \Delta_h(s)$ lies in at least one closed leaf simplex.
+
+Third, we verify convexity and monotonicity across each closed leaf simplex $P$. For fixed $b \in (0, 1)$ and $p \in (0, 1]$, set $\xi = b + (1 - b)p > 0$. Recall $D(p, b) = \xi \log(\xi/p) + (1 - p)(1 - b)\log(1 - b)$ from Lemma~\ref{lem:walks:div}. Direct differentiation gives
+\begin{equation}\label{eq:stack:d-deriv}
+ \frac{\partial D}{\partial p}(p, b)
+ = (1 - b)\log\Bigl(1 + \frac{b}{(1 - b)p}\Bigr) - \frac{b}{p} < 0,
+ \qquad
+ \frac{\partial^2 D}{\partial p^2}(p, b)
+ = -\frac{b(1 - b)}{p \xi} + \frac{b}{p^2}
+ = \frac{b^2}{p^2 \xi} > 0,
+\end{equation}
+where the first inequality uses $\log(1 + x) < x$ for $x = b/((1 - b)p) > 0$. Since $-\log p_i$ is convex and strictly decreasing on $(0, 1]$ and all $J_i > 0$, each exponent in \eqref{eq:stack:multi} is convex in $(p_1, \dots, p_m) \in (p_*, 1]^m$. Because $\exp$ is increasing and convex and $g, \mu \ge 0$, every summand of \eqref{eq:stack:multi} is convex in $(p_1, \dots, p_m)$. Thus verifying \eqref{eq:stack:multi} strictly at every vertex of $P$ certifies \eqref{eq:stack:multi} strictly throughout $P$, and similarly the affine inequalities $p_j > p_*$ hold throughout $P$. For $m = 1$, $\log p_1$ is increasing and $-J_1 D(p_1, z)$ is increasing in $p_1$ by \eqref{eq:stack:d-deriv}, so checking \eqref{eq:stack:one} strictly at $p_{\min} = \min_{v \in P} v_1$ certifies \eqref{eq:stack:one} throughout $P$.
+
+Fourth, we scale down dominating vectors and construct strictly lowered thresholds below $1$. Define the compact dominating set
+\[
+ K = \Bigl\{ x \in [0, 1]^h : x_1 \ge x_2 \ge \dots \ge x_h \ge 0,\; \sum_{i=1}^h x_i \ge s \Bigr\}.
+\]
+Every $x \in K$ scales down to $\tilde x = (s / \sum_{i=1}^h x_i) x \in \Delta_h(s)$, which satisfies $x_j \ge \tilde x_j$ for all $1 \le j \le h$. Choose a leaf simplex $P$ of $\mathcal{T}$ containing $\tilde x$, with active column count $m$.
+\begin{itemize}
+ \item If $m \ge 2$, then for every $1 \le j \le m$ we have $p_* < \tilde x_j \le s - \sum_{1 \le i \le m,\, i \ne j} \tilde x_i < 1 - (m - 1) p_* < 1$, and \eqref{eq:stack:multi} holds strictly at $\tilde x$. By continuity on $(p_*, 1)^m$, there exists $\delta_x > 0$ such that the lowered thresholds $\hat p_j^{(x)} = \tilde x_j - 3\delta_x \in (p_*, 1)$ ($1 \le j \le m$) still satisfy \eqref{eq:stack:multi} strictly, with $x_j \ge \tilde x_j = \hat p_j^{(x)} + 3\delta_x$.
+ \item If $m = 1$, observe that because $h \ge 2$, at the root of $\mathcal{T}$ only $v^{(1)}$ can have first coordinate equal to $1$ (when $s = 1$), while all other $h - 1 \ge 1$ vertices have first coordinate $s/i \le 1/2 < 1$. Under any binary split with $\tau \in (0, 1)$, the new vertex $u_{\mathrm{mid}}$ is a strict convex combination of two vertices, at least one of which has first coordinate strictly below $1$, so $(u_{\mathrm{mid}})_1 < 1$. By induction, every simplex $P$ of $\mathcal{T}$ satisfies $p_{\min} = \min_{v \in P} v_1 < 1$ automatically. Since \eqref{eq:stack:one} holds strictly at $p_{\min} \in (p_*, 1)$, continuity yields $\delta_x > 0$ such that $\hat p_1^{(x)} = p_{\min} - 3\delta_x \in (p_*, p_{\min}) \subset (p_*, 1)$ still satisfies \eqref{eq:stack:one} strictly, with $x_1 \ge \tilde x_1 \ge p_{\min} = \hat p_1^{(x)} + 3\delta_x$. (In particular, this single threshold strictly below $1$ covers the entire leaf $P$, including the corner $v^{(1)} = (1, 0, \dots, 0)$ when $s = 1$, without evaluating Theorem~\ref{thm:one-walk} at threshold $1$; the continuous extension $D(1, z) = 0$ yields the same conclusion pointwise.)
+\end{itemize}
+In both cases, $x_j \ge \hat p_j^{(x)} + 3\delta_x$ for all $1 \le j \le m$, so the open set
+\[
+ \mathcal{O}_x = \{ w \in \R^h : w_j > \hat p_j^{(x)} + 2\delta_x \text{ for all } 1 \le j \le m \}
+\]
+contains $x$.
+
+Fifth, we pass to a uniform row density by compactness. Since $K$ is compact, finitely many open sets $\mathcal{O}^{(1)}, \dots, \mathcal{O}^{(M)}$ (associated with leaves $\mathcal{L}_1, \dots, \mathcal{L}_M$, thresholds $\hat p_j^{(\alpha)} \in (p_*, 1)$, and margins $\delta^{(\alpha)} > 0$) cover $K$. Set $\mathcal{O} = \bigcup_{\alpha=1}^M \mathcal{O}^{(\alpha)}$ and $\delta_* = \min_{1 \le \alpha \le M} \delta^{(\alpha)} > 0$. Let $K_{\mathrm{ord}} = \{ w \in [0, 1]^h : w_1 \ge \dots \ge w_h \ge 0 \}$. There exists $\eps_0 > 0$ such that every $w \in K_{\mathrm{ord}}$ with $\sum_{i=1}^h w_i \ge s - \eps_0$ belongs to $\mathcal{O}$: otherwise, a sequence $w^{(\nu)} \in K_{\mathrm{ord}} \setminus \mathcal{O}$ with $\sum_{i=1}^h w_i^{(\nu)} \ge s - 1/\nu$ would admit a convergent subsequence in the compact set $K_{\mathrm{ord}} \setminus \mathcal{O}$ whose limit lies in $K \setminus \mathcal{O}$, a contradiction. Define
+\[
+ n_0 = \max\bigl(2,\; 1 + \ceil{1/\eps_0},\; 1 + \ceil{1/\delta_*}\bigr).
+\]
+Notice that $\mathcal{O}^{(1)}, \dots, \mathcal{O}^{(M)}$, $\eps_0$, $\delta_*$, and $n_0$ depend only on $\mathcal{T}$.
+
+Now let $G$ be any nonempty avoiding graph of order $n \ge n_0$ in which every vertex $v \in V(G)$ has total fixed-color degree at least $n s - 1$. For each color $c$, write $\deg_c(v) = \abs{N_c(v)}$ for the color-$c$ degree of $v$. Divide the $h$ fixed-color degrees of $v$ by $n - 1 \ge 1$ and sort them in nonincreasing order to obtain a permutation $\pi_v$ of the $h$ fixed colors and a vector $w(v) \in K_{\mathrm{ord}}$ satisfying
+\[
+ \sum_{i=1}^h w_i(v) \ge \frac{n s - 1}{n - 1} = s - \frac{1 - s}{n - 1} \ge s - \frac{1}{n - 1} \ge s - \eps_0.
+\]
+Hence $w(v) \in \mathcal{O}^{(\alpha_v)}$ for some $\alpha_v \in \{1, \dots, M\}$. Converting denominator $n - 1$ to $n$ decreases each degree fraction by $\deg_{\pi_v(j)}(v)/(n(n - 1)) \le 1/n < \delta_* \le \delta^{(\alpha_v)}$, so for every active index $1 \le j \le m_{\alpha_v}$ we obtain
+\[
+ \frac{\deg_{\pi_v(j)}(v)}{n} > \hat p_j^{(\alpha_v)} + \delta^{(\alpha_v)}.
+\]
+There are $h! M$ pairs $(\pi, \alpha)$. By the pigeonhole principle, some pair $(\pi^*, \alpha^*)$ holds for a row subset $X_0 \subseteq V(G)$ of size $\abs{X_0} \ge f n$, where $f = 1/(h! M) > 0$, with degree margin $d = \delta^{(\alpha^*)}/2 > 0$. Applying the local bound \eqref{eq:stack:local} to this fixed instance produces a constant $C_{\pi^*, \alpha^*}$, and setting $C_{\mathrm{loc}} = \max_{\pi, \alpha} C_{\pi, \alpha}$ over the $h! M$ fixed instances yields \eqref{eq:stack:loc-bound} uniformly.
+\end{proof}
+
+\subsection{Closing the induction and diagonal bounds}
+
+We now close the free-target induction for each support stage and deduce the diagonal Ramsey bounds.
+
+\begin{proposition}[Support-stage induction and slope joining]\label{prop:stack-join}
+Let $(h, T, H, s, \mathcal{T}, S, A)$ be a support stage ($2 \le h \le 4$, $0 < T \le S$, $s + e^{-S} \le 1$) whose tree $\mathcal{T}$ satisfies the leaf hypotheses of Lemma~\ref{lem:stack-simplex}, with all queried level-$(h-1)$ lines already certified. Assume further that either $S = T$ and $A = H$, or $S > T$ and there is a previously certified level-$h$ output pair $(S_0, A_0)$ satisfying \eqref{eq:stack:join}. Then for every $r \in \{3,4,5\}$ with $r > h$ and every choice of positive weights $\lambda_1, \dots, \lambda_{r-h}$ summing to at most $1$, there exists a finite constant $C_{\mathrm{stage}}$ (independent of $k, \ell_1, \dots, \ell_{r-h}$, and $n$) such that every nonempty avoiding graph of order $n$ with $t \le 5 - h$ satisfies
+\[
+ \log n \le k(A + S t) + W + C_{\mathrm{stage}}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $r \in \{3,4,5\}$ with $r > h$ and admissible weights $\lambda_1, \dots, \lambda_{r-h}$. Let $n_0 \ge 2$ and $C_{\mathrm{loc}}$ be the threshold and uniform constant given by Lemma~\ref{lem:stack-simplex}; neither depends on the current stage's output constant, since Lemma~\ref{lem:stack-simplex} uses only $\mathcal{T}$ and previously certified level-$(h-1)$ bounds. When $S > T$, let $C_0$ be the already-certified constant for the earlier level-$h$ pair $(S_0, A_0)$ at the same $r$ and weights. Prior to launching any induction on targets, fix the single constant
+\begin{equation}\label{eq:stack:cstage}
+ C_{\mathrm{stage}} =
+ \begin{cases}
+  \max(0,\, \log n_0,\, C_{\mathrm{loc}}) & \text{if } S = T, \\
+  \max(0,\, \log n_0,\, C_{\mathrm{loc}},\, C_0) & \text{if } S > T.
+ \end{cases}
+\end{equation}
+
+Fix any positive integer $k$ and proceed by strong induction on $\sum_{j=1}^{r-h} \ell_j$ over all positive integer tuples $(\ell_1, \dots, \ell_{r-h})$ with $t \le 5 - h$. Suppose for contradiction that some nonempty avoiding graph $G$ of order $n$ violates the claim, meaning
+\begin{equation}\label{eq:stack:viol}
+ \log n > k(A + S t) + W + C_{\mathrm{stage}},
+\end{equation}
+and that the claim holds for all strictly smaller sums of free targets. Because no nonempty avoiding graph exists when $k = 1$ or when any $\ell_j = 1$ (which also covers the minimum sum $\sum_j \ell_j = r - h$), we must have $k \ge 2$ and $\ell_j \ge 2$ for every $1 \le j \le r - h$. Moreover, since $k, A, S, t > 0$ and $W \ge 0$, \eqref{eq:stack:viol} implies $\log n > C_{\mathrm{stage}} \ge \log n_0$, so $n > n_0 \ge 2$.
+
+Fix any vertex $v \in V(G)$ and any free color $j \in \{1, \dots, r-h\}$, and let $N_j(v)$ be the open neighborhood of $v$ in free color $j$. If $N_j(v) = \emptyset$, then $\abs{N_j(v)} = 0 < n \lambda_j e^{-S}$. If $N_j(v)$ is nonempty, then $G[N_j(v)]$ avoids the positive target vector obtained by replacing $\ell_j$ by $\ell_j - 1 \ge 1$ (since adjoining $v$ extends any color-$j$ clique in $N_j(v)$), whose ratio $t - 1/k$ satisfies $0 < t - 1/k < t \le 5 - h$ and whose free-target sum is strictly smaller. Applying the induction hypothesis with the same weights and the same constant $C_{\mathrm{stage}}$ gives
+\[
+ \log\abs{N_j(v)}
+ \le k\Bigl(A + S\Bigl(t - \frac{1}{k}\Bigr)\Bigr) + W - \log\frac{1}{\lambda_j} + C_{\mathrm{stage}}
+ < \log n - S + \log \lambda_j,
+\]
+where $k(A + S t)$, $W$, and $C_{\mathrm{stage}}$ cancel identically against \eqref{eq:stack:viol}. Hence $\abs{N_j(v)} < n \lambda_j e^{-S}$ in both cases. Summing over all free colors yields
+\[
+ \sum_{j=1}^{r-h} \abs{N_j(v)} < n e^{-S} \sum_{j=1}^{r-h} \lambda_j \le n e^{-S}.
+\]
+Using $s + e^{-S} \le 1$, the total fixed-color degree of $v$ satisfies
+\[
+ (n - 1) - \sum_{j=1}^{r-h} \abs{N_j(v)} > n(1 - e^{-S}) - 1 \ge n s - 1.
+\]
+Since this holds for every $v \in V(G)$ and $n \ge n_0$, Lemma~\ref{lem:stack-simplex} applies to $G$ and yields
+\begin{equation}\label{eq:stack:local-hit}
+ \log n \le k(H + T t) + W + C_{\mathrm{loc}} \le k(H + T t) + W + C_{\mathrm{stage}}.
+\end{equation}
+
+We now distinguish the two slope cases. If $S = T$, then $A = H$, and \eqref{eq:stack:local-hit} directly contradicts \eqref{eq:stack:viol}. If $S > T$, then the previously certified level-$h$ bound for $(S_0, A_0)$ also applies to $G$, giving
+\[
+ \log n \le k(A_0 + S_0 t) + W + C_0 \le k(A_0 + S_0 t) + W + C_{\mathrm{stage}}.
+\]
+Since $0 < T < S < S_0$, set $\theta_1 = (S - T)/(S_0 - T) \in (0, 1)$ and $\theta_2 = (S_0 - S)/(S_0 - T) = 1 - \theta_1 \in (0, 1)$. Taking the weighted average of the two upper bounds on $\log n$ with weights $\theta_1$ and $\theta_2$ gives slope $\theta_1 S_0 + \theta_2 T = S$ and intercept
+\[
+ \theta_1 A_0 + \theta_2 H = \frac{A_0(S - T) + H(S_0 - S)}{S_0 - T} \le A
+\]
+by \eqref{eq:stack:join} (note that \eqref{eq:stack:join} is algebraically identical to $(A - A_0)(S - T) \ge (H - A)(S_0 - S)$). Therefore
+\[
+ \log n \le k\min(A_0 + S_0 t,\, H + T t) + W + C_{\mathrm{stage}}
+ \le k(A + S t) + W + C_{\mathrm{stage}},
+\]
+contradicting \eqref{eq:stack:viol}. In particular, at the intersection point $t_* = (H - A_0)/(S_0 - T)$ where $A_0 + S_0 t_* = H + T t_* = (H S_0 - A_0 T)/(S_0 - T)$, even when \eqref{eq:stack:join} holds with exact equality (which occurs at stage indices $1$, $47$, and $51$ of the witness table), both lines equal $A + S t_*$ and the weak inequality $\log n \le k(A + S t_*) + W + C_{\mathrm{stage}}$ still contradicts the strict violation \eqref{eq:stack:viol}. This completes the induction.
+\end{proof}
+
+We can now state and prove the main theorem of this section, which establishes Theorem~\ref{thm:main-fixed}.
+
+\begin{theorem}[Staged hierarchy and diagonal bounds for three, four, and five colors]\label{thm:stack}
+Assume the walk estimates of Theorems~\ref{thm:one-walk} and~\ref{thm:multi-walk}, the level-$1$ through level-$4$ profiles of Theorems~\ref{thm:retained} and~\ref{thm:boot}, and the pointwise polynomial certificates of Propositions~\ref{prop:schur-two}, \ref{prop:schur-three}, \ref{prop:schur-high}, and~\ref{prop:schur-low}.
+\begin{enumerate}
+ \item For each of the $92$ support stages $(h, T, H, s, \mathcal{T}, S, A)$ ($S > 0$, $2 \le h \le 4$) in the $95$-stage table verified in Section~\ref{sec:repro}, every $r \in \{3,4,5\}$ with $r > h$, and every tuple of positive weights $\lambda_1, \dots, \lambda_{r-h}$ summing to at most $1$, there exists a finite constant $C$ (independent of $k, \ell_1, \dots, \ell_{r-h}$, and $n$) such that every nonempty avoiding graph of order $n$ with $t \le 5 - h$ satisfies \eqref{eq:stack:claim}.
+ \item Define the exact rational triples
+ \begin{align*}
+  (H_3, \gamma_3, b_3) &= \Bigl(\frac{29539}{10000},\; \frac{295391}{100000},\; \frac{1919}{100}\Bigr), \\
+  (H_4, \gamma_4, b_4) &= \Bigl(\frac{5219339}{1000000},\; \frac{521934}{100000},\; \frac{9241}{50}\Bigr), \\
+  (H_5, \gamma_5, b_5) &= \Bigl(\frac{1963}{250},\; \frac{785201}{100000},\; 2571\Bigr).
+ \end{align*}
+ Then for each $r \in \{3,4,5\}$, there exists a constant $C_r < \infty$ such that
+ \begin{equation}\label{eq:stack:diag-log}
+  \log R_r(k) \le H_r k + C_r
+ \end{equation}
+ for every positive integer $k$. Moreover, $H_r < \gamma_r < \log b_r$, and consequently there exists a threshold $k_0(r)$ such that
+ \begin{equation}\label{eq:stack:diag-exp}
+  R_r(k) \le e^{\gamma_r k} < b_r^k
+ \end{equation}
+ for all integers $k \ge k_0(r)$.
+\end{enumerate}
+The proof yields no effective bound on $k_0(r)$, makes no claim of optimality for $H_r$, and asserts no bound with bases $18$, $180$, or $2400$.
+\end{theorem}
+
+\begin{proof}
+By a finite exact computation described in Section~\ref{sec:repro}, using the certified retained and bootstrapped profiles of Theorems~\ref{thm:retained} and~\ref{thm:boot} together with the profile parameters of Table~\ref{tab:stack-menu}, the $95$-stage table passes every finite requirement. Specifically, it satisfies the acyclic ordering rules, the density inequalities $s + e^{-S} \le 1$ across all $92$ support stages, and all $84$ join inequalities \eqref{eq:stack:join} for support stages with $S > T > 0$. Across all $2576$ leaves, it satisfies all $6399$ leaf-row page-line queries of Lemma~\ref{lem:stack-catalog}, all weight-split inequalities \eqref{eq:stack:weight-split}, strict positivity of $R$ (and of $U$ whenever $T > 0$), the constraint $q = T = 0$ whenever $b = 0$, and all vertex inequalities \eqref{eq:stack:one} or \eqref{eq:stack:multi}.
+
+We process the $95$ stages in order. Whenever we reach a support stage ($59$ at $h = 2$, $25$ at $h = 3$, $8$ at $h = 4$), every level-$(h-1)$ page line and every level-$h$ join line $(S_0, A_0)$ it queries has already been certified by Theorems~\ref{thm:retained} and~\ref{thm:boot} or by a strictly earlier support stage. Applying Proposition~\ref{prop:stack-join} establishes \eqref{eq:stack:claim} for this stage, and only its global output pair $(S, A)$ is added to the pool of certified level-$h$ lines. This proves part~(1).
+
+Next consider each of the three diagonal stages ($r = h \in \{3,4,5\}$, at indices $84$, $93$, and $94$, with $S = T = 0$, $s = 1$, $A = H = H_r$, and $117$, $78$, and $34$ leaves respectively). At the time a diagonal stage is reached, all positive-slope level-$(r-1)$ output lines it queries have already been certified by part~(1) (together with the retained profile $F_{r-1}$ of Theorem~\ref{thm:retained}). Here there are no free colors ($t = W = 0$), and in any $r$-edge-colored complete graph of order $n \ge 2$, every vertex has total fixed-color degree $n - 1 = n s - 1$. Thus no free-target induction is needed: letting $n_0 \ge 2$ and $C_{\mathrm{loc}}$ be given by Lemma~\ref{lem:stack-simplex} for the diagonal stage and setting $C'_r = \max(0, \log n_0, C_{\mathrm{loc}})$, every nonempty avoiding $r$-edge-colored complete graph of order $n$ satisfies $\log n \le H_r k + C'_r$ (trivially for $1 \le n < n_0$, and by Lemma~\ref{lem:stack-simplex} for $n \ge n_0$).
+
+To pass from avoiding order to the Ramsey number $R_r(k)$, note that for $k = 1$ we have $R_r(1) = 1$ and $\log R_r(1) = 0 \le H_r + C'_r$. For $k \ge 2$, we have $R_r(k) \ge 2$, so there exists a nonempty avoiding $r$-edge-coloring of order $n = R_r(k) - 1 \ge 1$. Since $R_r(k) \le 2(R_r(k) - 1)$, we obtain
+\[
+ \log R_r(k) \le \log\bigl(R_r(k) - 1\bigr) + \log 2 \le H_r k + C_r
+\]
+for all $k \ge 1$, where $C_r = C'_r + \log 2$, proving \eqref{eq:stack:diag-log}.
+
+Finally, the finite exact computation of Section~\ref{sec:repro} verifies the strict rational inequalities $H_r < \gamma_r$ and the directed transcendental bounds $\gamma_r < \log b_r$ (both via an upper exponential bound $\overline{\exp}(\gamma_r) < b_r$ and via a lower logarithm bound $\underline{\log}(b_r) > \gamma_r$):
+\begin{equation}\label{eq:stack:final-chains}
+ \frac{29539}{10000} < \frac{295391}{100000} < \log\frac{1919}{100},
+ \qquad
+ \frac{5219339}{1000000} < \frac{521934}{100000} < \log\frac{9241}{50},
+ \qquad
+ \frac{1963}{250} < \frac{785201}{100000} < \log 2571.
+\end{equation}
+Choosing $k_0(r) = \ceil{C_r / (\gamma_r - H_r)}$ gives $H_r k + C_r \le \gamma_r k < k \log b_r$, and hence \eqref{eq:stack:diag-exp}, for all integers $k \ge k_0(r)$. This proves Theorem~\ref{thm:stack} and completes the proof of Theorem~\ref{thm:main-fixed}.
+\end{proof}
+
+\begin{remark}[Standalone three-color benchmark and off-diagonal rate surface]\label{rem:three-color-alt}
+An earlier standalone three-level construction for $r = 3$, retained as an independent smaller certificate in Section~\ref{sec:repro}, establishes the weaker diagonal bound
+\[
+ \log R_3(k) \le H_3^{\mathrm{alt}} k + O(1),
+ \qquad
+ H_3^{\mathrm{alt}} = \frac{298054}{100000} < \frac{29806}{10000} < \log\frac{197}{10},
+\]
+so $R_3(k) \le e^{(29806/10000)k} < (197/10)^k$ eventually. Its three levels operate as follows.
+\begin{enumerate}
+ \item At Level~$1$, $264$ templates $(a, H, M, v, y, z)$ with $R_0 = e^{-a} + e^{-M} \in (0, 1)$, $p = 1 - R_0$, $A = -\log v > H > 0$, and $J = H/(A - H) > 0$ establish linear three-variable bounds $\log R(k, j, l) \le H k + a j + M l + O(1)$. Each template pairs an elementary weighted page bound (Lemma~\ref{lem:elem-entropy} with weights $v$, $(1-v)e^{-a}/R_0$, and $(1-v)e^{-M}/R_0$) with Theorem~\ref{thm:one-walk} and strong induction on $j + l$, where the uniform additive constant cancels identically in each neighborhood bound. The independent recount of Section~\ref{sec:repro} checks the exact Level-$1$ inequalities directly via Proposition~\ref{prop:arith-root}, whereas the primary verifier of Section~\ref{sec:repro} checks a directed-rounding variant with $A^+ \ge -\log v$, $p^- \le 1 - R_0$, and $J = H/(A^+ - H)$ via Proposition~\ref{prop:arith-elem}. This variant remains valid for the exact same output coefficients $(H, a, M)$ because replacing weight $v$ by $e^{-A^+} \le v$ preserves total weight at most $1$ and $J A^+ = (1 + J) H$, while $p^- \le p$ and $\log(1 - p^-) \ge \log R_0$ only strengthen the price tests.
+ \item At Level~$2$, $24$ witness entries at slopes $T = i/20$ ($30 \le i \le 53$) prove $\log R(k, k, l) \le H_T k + T l + O(1)$ by induction on $l$: writing $p_0 = (1 - e^{-T})/2$, each entry combines a high-degree one-column branch ($\max(p_1, p_2) \ge p_0 + 11/100$, where $e^{-b_1} + e^{-b_2} < e^{-B} < 1$ with $B > 0$ forces $b_1, b_2 > 0$) with five two-active-color subintervals covering $(p_0 + d, p_0 - d)$ for $0 \le d \le 11/100$ via Proposition~\ref{prop:schur-two} (applying distinct Level-$1$ permutations to the two columns so each active pivot reduces only its own column's target, with verified $u_3 > 0$).
+ \item At Level~$3$, setting $U = 4409/10000$, $V = 243/1000$, and $s_0 = (1 - V)/2 = 757/2000$ covers the sorted three-color simplex $\alpha \ge \beta \ge \gamma$ by three closed regions: a one-column region $\alpha \ge U$ (Theorem~\ref{thm:one-walk}); a two-column segment from $(s_0, s_0)$ to $(U, 1 - U - V)$ covering $\alpha \le U, \gamma \le V$ ($3$ leaves, Proposition~\ref{prop:schur-two}); and the quadrilateral $\alpha \le U, \gamma \ge V$ with consecutive vertices $(1/3,1/3,1/3)$, $(U, (1-U)/2, (1-U)/2)$, $(U, 1-U-V, V)$, and $(s_0, s_0, V)$, split into two triangles of $7$ and $6$ leaves using three active columns (Proposition~\ref{prop:schur-three}, $16$ leaves in total with maximum depth $4$). As in Lemma~\ref{lem:stack-simplex} and Proposition~\ref{prop:stack-join}, the finite compactness subcover and two-part order threshold $n_0$ (handling both $e^{-T}/(n_0 - 1) < \eps_0$ and the $n - 1$ to $n$ degree shift) are fixed before choosing the induction constants, and on the $13$ three-column leaves the verified quantity $u_* = (1 + \sum_{i=1}^3 J_i) H_3^{\mathrm{alt}} - \sum_{i=1}^3 J_i(T_i + H_{T_i}) > 0$ serves as unused positive slack rather than an inactive-color price.
+\end{enumerate}
+Taking the pointwise minimum over the elementary entropy rate, all permutations of these Level-$1$ and Level-$2$ bounds, and the diagonal bound also yields an explicit off-diagonal upper rate surface on the three-color target simplex (with no claim of optimality). On the diagonal, the base $197/10 = 19.7$ is strictly superseded by the stacked bound $b_3 = 1919/100 = 19.19$ of Theorem~\ref{thm:stack}.
+\end{remark}

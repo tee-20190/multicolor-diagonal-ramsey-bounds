@@ -1,0 +1,515 @@
+\section{One-column and simultaneous-column walk estimates}\label{sec:walks}
+
+This section establishes the two variational walk estimates that drive all upper bounds in the paper: a one-column estimate with an arbitrary number of alternative colors, and a simultaneous-column estimate governed by finite exponential sums and a nonnegative-coefficient polynomial. Throughout the section, all logarithms are natural, and we adopt the convention $0 \log 0 = 0$. For a positive integer $r$, we write $[r] = \{1,\dots,r\}$. Given a finite simple complete graph on a vertex set $W$ with an $r$-coloring of its edges and any vertex $v \in W$, we write $N_c(v)$ for the open neighborhood of $v$ in color $c \in [r]$; in particular, $v \notin N_c(v)$. For a finite nonempty set $S$, we denote by $\Delta(S)$ the compact simplex of probability vectors on $S$, and we write $\mu(f) = \E_\mu[f] = \sum_{x \in S} \mu(x) f(x)$ for the expectation of a function $f$ under a probability measure $\mu$ on $S$.
+
+We begin with the relative-entropy cost function associated with an affine tilt of a Bernoulli distribution. For $p \in (0,1)$ and a real tilt parameter $t$ in the admissible interval $[-p/(1-p), 1]$, we define
+\begin{equation}\label{eq:walks:div-def}
+D(p,t) := p\Bigl(1 - t + \frac{t}{p}\Bigr)\log\Bigl(1 - t + \frac{t}{p}\Bigr) + (1-p)(1-t)\log(1-t),
+\end{equation}
+and we extend $D$ to $p = 1$ by setting $D(1,t) := 0$ for all $t \le 1$. Note that $p(1 - t + t/p) = p + (1-p)t$, so setting $q_* := p + (1-p)t$ expresses $D(p,t)$ equivalently as the binary relative entropy
+\begin{equation}\label{eq:walks:div-kl}
+D(p,t) = q_*\log\frac{q_*}{p} + (1-q_*)\log\frac{1-q_*}{1-p}.
+\end{equation}
+The following lemma collects the properties of $D(p,t)$ used in this section and later sections.
+
+\begin{lemma}\label{lem:walks:div}
+Let $p \in (0,1]$ and let $t \in \R$ satisfy $-p/(1-p) \le t \le 1$ (understood as $t \le 1$ when $p = 1$). The function $D(p,t)$ defined in~\eqref{eq:walks:div-def} has the following properties.
+\begin{enumerate}
+\item For $p \in (0,1)$, both tilt factors $1 - t + t/p$ and $1 - t$ are nonnegative with $p$-weighted mean $1$, and $D(p,t) \ge 0$, with equality if and only if $t = 0$. Moreover, for every fixed $t \le 1$, $\lim_{m \to 1^-} D(m,t) = 0 = D(1,t)$.
+\item If $0 < p \le m \le 1$ and $-p/(1-p) \le t \le 1$, then $D(m,t) \le D(p,t)$.
+\item For every fixed $t \le 1$, the map $p \mapsto D(p,t)$ is convex on the admissible domain $\{p \in (0,1] : -p/(1-p) \le t\}$.
+\item For every $p \in (0,1)$ and $-p/(1-p) \le t \le 1$, we have the quadratic upper bound
+\begin{equation}\label{eq:walks:div-quad}
+D(p,t) \le \frac{t^2(1-p)}{p}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), assume $p \in (0,1)$ and $-p/(1-p) \le t \le 1$. Then $1 - t \ge 0$ and $1 - t + t/p = 1 + t(1-p)/p \ge 0$, with $p(1-t+t/p) + (1-p)(1-t) = 1$. The function $\phi(x) = x\log x$ is continuous and strictly convex on $[0,\infty)$ under the convention $0\log 0 = 0$. Jensen's inequality therefore gives $D(p,t) = p\phi(1-t+t/p) + (1-p)\phi(1-t) \ge \phi(1) = 0$. Since $p, 1-p > 0$, equality holds if and only if $1-t+t/p = 1-t$, which is equivalent to $t = 0$. For fixed $t \le 1$ and $m \in (0,1)$ close enough to $1$ that $-m/(1-m) \le t$, we have $m(1-t+t/m) \to 1$, $1-t+t/m \to 1$, and $(1-m)(1-t)\log(1-t) \to 0$ as $m \to 1^-$ (including at $t = 1$, where $D(m,1) = -\log m \to 0$). Thus $\lim_{m \to 1^-} D(m,t) = 0 = D(1,t)$.
+
+For~(2), let $0 < p \le m \le 1$ and $-p/(1-p) \le t \le 1$. Notice that $-m/(1-m) \le -p/(1-p) \le t$ (when $m < 1$), so $D(m,t)$ is well defined. Let $U$ be uniformly distributed on $[0,1]$, set $W := p^{-1}\ind_{[0,p]}(U)$, and let $\mathcal{F} := \sigma(\ind_{[0,m]}(U))$, which is the trivial $\sigma$-algebra when $m = 1$. Then $\E[W \mid \mathcal{F}] = m^{-1}\ind_{[0,m]}(U)$. Consider the affine tilt map $\psi(w) := 1 - t + tw$. Because $W \in \{0, 1/p\}$ and $\E[W \mid \mathcal{F}] \in \{0, 1/m\}$ with $1/m \le 1/p$, both $\psi(W)$ and $\psi(\E[W \mid \mathcal{F}])$ take values in $[0,\infty)$, and affinity gives $\psi(\E[W \mid \mathcal{F}]) = \E[\psi(W) \mid \mathcal{F}]$. Applying conditional Jensen's inequality to the continuous convex function $\phi(x) = x\log x$ on $[0,\infty)$ yields
+\[
+D(m,t) = \E\bigl[\phi\bigl(\psi(\E[W \mid \mathcal{F}])\bigr)\bigr] \le \E\bigl[\phi(\psi(W))\bigr] = D(p,t).
+\]
+This argument applies uniformly at $m = 1$ and at both endpoint tilts $t = 1$ and $t = -p/(1-p)$.
+
+For~(3), fix $t \le 1$. The admissible domain $I_t := \{p \in (0,1] : -p/(1-p) \le t\}$ equals $(0,1]$ when $t \ge 0$ and equals $[p_0, 1]$ with $p_0 := -t/(1-t) \in (0,1)$ when $t < 0$. If $t = 1$, then $D(p,1) = -\log p$ on $(0,1]$, which is convex because its second derivative is $1/p^2 > 0$. If $t < 1$, then on the interior of $I_t$ both $u(p) := p + (1-p)t$ and $1 - u(p) = (1-p)(1-t)$ are strictly positive, so $D(\cdot, t)$ is twice continuously differentiable there. Differentiating~\eqref{eq:walks:div-kl} using $u'(p) = 1 - t$ yields the first derivative
+\[
+\frac{\partial D}{\partial p}(p,t) = (1-t)\log\Bigl(1 + \frac{t}{p(1-t)}\Bigr) - \frac{t}{p},
+\]
+and differentiating once more yields
+\[
+\frac{\partial^2 D}{\partial p^2}(p,t) = \frac{t^2}{p^2\bigl(p + (1-p)t\bigr)} \ge 0.
+\]
+Because $D(\cdot, t)$ is continuous up to $p = 1$ by~(1), and when $t < 0$ it is also continuous up to $p = p_0$ (where $1 - t + t/p \to 0^+$ and $0\log 0 = 0$), convexity holds on all of $I_t$.
+
+For~(4), let $p \in (0,1)$ and $-p/(1-p) \le t \le 1$, and set $x_1 := 1 - t + t/p = 1 + t(1-p)/p \ge 0$ and $x_2 := 1 - t \ge 0$. For every $x \ge 0$, we have $x\log x \le x(x-1)$ (trivially at $x = 0$, and from $\log x \le x - 1$ for $x > 0$). Applying this bound to $x_1$ and $x_2$ and using $p(x_1 - 1) + (1-p)(x_2 - 1) = 0$ gives
+\[
+D(p,t) \le p x_1(x_1 - 1) + (1-p) x_2(x_2 - 1) = p(x_1 - 1)^2 + (1-p)(x_2 - 1)^2.
+\]
+Substituting $x_1 - 1 = t(1-p)/p$ and $x_2 - 1 = -t$ yields
+\[
+p(x_1 - 1)^2 + (1-p)(x_2 - 1)^2 = t^2\frac{(1-p)^2}{p} + t^2(1-p) = \frac{t^2(1-p)}{p},
+\]
+which proves~\eqref{eq:walks:div-quad}.
+\end{proof}
+
+\subsection{One-column walk estimate}\label{subsec:walks:one}
+
+The one-column walk theorem below uses the weighted book idea of Kim and Liu~\cite{KimLiu2026}; we derive the estimates directly in a form that allows arbitrary overlapping row and page sets and an arbitrary split into alternative colors.
+
+\begin{theorem}\label{thm:one-walk}
+Let $r \ge 2$ be an integer, with color $1$ designated. Fix parameters $p, y, z \in (0,1)$, $J > 0$, and real prices $a$ and $b_2,\dots,b_r$ satisfying
+\begin{equation}\label{eq:walks:o1}
+\begin{aligned}
+a &> -\log p + \frac{-\log(1-y) + y(1-z)/z}{J},\\
+\mu &= \sum_{c=2}^r e^{-b_c} < e^{-B},\\
+B &= -\log y - (1-z)(1-y) + J D(p,z).
+\end{aligned}
+\end{equation}
+Equality in either of the two strict inequalities in~\eqref{eq:walks:o1} is also permitted provided the other inequality remains strict. Fix $f, d > 0$. Then there exists a constant $C_1 > 0$, depending only on $r, p, y, z, J, a, (b_c)_{c=2}^r, f, d$, with the following property.
+
+Let $X$ and $Y$ be nonempty subsets (possibly overlapping) of the vertex set of a finite $r$-edge-colored complete simple graph, and assume that at least $f\abs{X}$ vertices $i \in X$ satisfy $\abs{N_1(i) \cap Y} \ge (p+d)\abs{Y}$. Consider finite walks starting from $(X,Y)$ in which each step chooses a pivot $v$ in the current row set and either
+\begin{itemize}
+\item in color $1$, replaces the current pair $(X_*, Y_*)$ by $(X_* \cap N_1(v),\, Y_* \cap N_1(v))$; or
+\item in some color $c \in \{2,\dots,r\}$, replaces $(X_*, Y_*)$ by $(X_* \cap N_c(v),\, Y_*)$,
+\end{itemize}
+allowing only moves that leave both sets nonempty. Then there exists such a walk (possibly empty) with color step counts $h_1,\dots,h_r \ge 0$ and terminal page set $Y'$ satisfying
+\begin{equation}\label{eq:walks:o2}
+\log\abs{X} + J\log\abs{Y} \le J a h_1 + \sum_{c=2}^r b_c h_c + J\log\abs{Y'} + C_1.
+\end{equation}
+\end{theorem}
+
+Before proving Theorem~\ref{thm:one-walk}, we record three immediate consequences of its hypotheses. First, because $y, z \in (0,1)$, we have $-\log y > 1 - y > (1-z)(1-y)$, and Lemma~\ref{lem:walks:div} gives $D(p,z) > 0$; hence $B > z(1-y) > 0$, so $0 < \mu \le e^{-B} < 1$ and every alternative price satisfies $b_c > 0$. Likewise, $L_0 := -\log(1-y) + y(1-z)/z > 0$, so $a + \log p \ge L_0/J > 0$. Second, if the average color-$1$ edge density from $X$ to $Y$ is at least $p + 2d$, then writing $\gamma$ for the fraction of vertices $i \in X$ with $\abs{N_1(i) \cap Y} \ge (p+d)\abs{Y}$ and bounding all degrees above by $\abs{Y}$ yields $p + 2d \le \gamma + (1-\gamma)(p+d) \le p + d + \gamma$, so $\gamma \ge d$; thus the initial degree hypothesis holds with $f = d$. Third, if the initial row set $X$ avoids monochromatic cliques of orders $k_1,\dots,k_r$, then along any walk the pivots of color $c$ form a monochromatic clique of color $c$ in $X$, forcing $h_c \le k_c - 1$. If in addition $X \cup Y$ avoids a $K_{k_1}$ in color $1$ and $Y$ avoids monochromatic cliques of orders $(k_1, \ell_2, \dots, \ell_r)$, then all $h_1$ pivots of color $1$ are distinct from $Y'$ and joined in color $1$ to every vertex of $Y'$; therefore $Y'$ avoids monochromatic cliques of orders $(k_1 - h_1, \ell_2, \dots, \ell_r)$, and nonemptiness of $Y'$ implies $k_1 - h_1 \ge 2$. Combining any bound of the form $\log\abs{Y'} \le a(k_1 - h_1) + H + O(1)$ with~\eqref{eq:walks:o2} and $b_c > 0$ gives
+\[
+\log\abs{X} + J\log\abs{Y} \le J(a k_1 + H) + \sum_{c=2}^r b_c k_c + O(1).
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:one-walk}]
+We proceed in four steps: reduction to a scalar inequality, variational identities for a scale-invariant score, a pivot-and-split estimate, and a uniform large-power contradiction.
+
+Set $w := 1/J > 0$ and define for $u \in (0,1)$ the quantity
+\[
+A_p(u) := \frac{1-u}{u}\bigl(a + w\log(1-u) + \log p\bigr).
+\]
+We first show that~\eqref{eq:walks:o1} implies the scalar criterion
+\begin{equation}\label{eq:walks:o3}
+p e^{A_p(u)} + (1-p) e^{-p A_p(u)/(1-p)} > \Bigl(\frac{\mu}{u}\Bigr)^w \qquad (0 < u \le \mu).
+\end{equation}
+Let $q_* := p + (1-p)z \in (0,1)$, so $1 - q_* = (1-p)(1-z) \in (0,1)$. For every real number $A$, we divide the two summands inside the logarithm by $q_*$ and $1 - q_*$ and apply concavity of $\log$ with weights $q_*, 1 - q_*$ to obtain
+\[
+\log\bigl(p e^A + (1-p) e^{-pA/(1-p)}\bigr) \ge \Bigl(q_* - (1-q_*)\frac{p}{1-p}\Bigr)A - D(p,z) = z A - D(p,z),
+\]
+where we used~\eqref{eq:walks:div-kl} and $q_* - (1-q_*)\frac{p}{1-p} = p + (1-p)z - p(1-z) = z$. With $L_0 := -\log(1-y) + y(1-z)/z > 0$, define for $u \in (0,1)$ the auxiliary function
+\[
+g(u) := \log u + z\frac{1-u}{u}\bigl(L_0 + \log(1-u)\bigr).
+\]
+Differentiating gives
+\[
+g'(u) = \frac{(1-z)u - z\bigl(L_0 + \log(1-u)\bigr)}{u^2}.
+\]
+The numerator $N(u) := (1-z)u - z(L_0 + \log(1-u))$ satisfies $N'(u) = (1-z) + z/(1-u) > 0$ on $(0,1)$, so $N$ is strictly increasing and vanishes uniquely at $u = y$:
+\[
+N(y) = (1-z)y - z\Bigl(-\log(1-y) + \frac{y(1-z)}{z} + \log(1-y)\Bigr) = 0.
+\]
+Hence $g$ attains its unique global minimum on $(0,1)$ at $u = y$, with minimum value $g(y) = \log y + (1-z)(1-y) = -B + J D(p,z)$. By~\eqref{eq:walks:o1} (with at least one of the two inequalities strict), we have $J(a + \log p) \ge L_0$ and $-B \ge \log\mu$, with at least one strict. Therefore, for every $u \in (0,1)$, the lower bound on $g$ yields
+\[
+\log u + J z A_p(u) - J D(p,z) \ge g(u) - J D(p,z) \ge g(y) - J D(p,z) = -B \ge \log\mu,
+\]
+with strict inequality overall. Dividing by $J = 1/w$ yields $z A_p(u) - D(p,z) > w\log(\mu/u)$, and combining this with the concavity bound gives~\eqref{eq:walks:o3}. Because $a + \log p > 0$, we have $A_p(u) > 0$ for small $u > 0$. If $A_p(u_*) = 0$ held for some $u_* \in (0,\mu]$, then~\eqref{eq:walks:o3} at $u_*$ would give $1 > (\mu/u_*)^w \ge 1$, which is impossible. By continuity, $A_p(u) > 0$ for all $u \in (0,\mu]$. In particular, evaluating at $u = \mu$ yields the positive constant
+\[
+c_0 := a + w\log(1-\mu) + \log p = \frac{\mu}{1-\mu} A_p(\mu) > 0.
+\]
+
+Next we define the score functional and derive its variational properties. Take an integer $m > \max(1, w)$ (so $m \ge 2$), and put $\tau := m/w = m J > 1$ and $q := m/(m-1) \in (1,2]$, so that $1/m + 1/q = 1$. For finite nonempty subsets $X, Y$ of vertices, write $A_{ij} := \ind_{j \in N_1(i)}$ for $i \in X$ and $j \in Y$. For $\nu \in \Delta(Y)$, set
+\[
+x_i(\nu) := \sum_{j \in Y} \nu_j (A_{ij} - p), \qquad T(\nu) := \sum_{i \in X} (x_i(\nu))_+^\tau, \qquad \Psi(X,Y) := \max_{\nu \in \Delta(Y)} T(\nu)\norm{\nu}_q^{-\tau},
+\]
+where $\norm{\nu}_q := (\sum_{j \in Y} \nu_j^q)^{1/q}$ is the counting-measure $\ell^q$-norm; if either $X$ or $Y$ is empty, set $\Psi(X,Y) := 0$. On the compact simplex $\Delta(Y)$, H\"{o}lder's inequality gives $\norm{\nu}_q \ge \abs{Y}^{-1/m} > 0$, so $T(\nu)\norm{\nu}_q^{-\tau}$ is continuous and attains a maximum. Because $p$ is paired with $\nu_j$ inside $x_i(\nu)$, the quotient $T(\nu)\norm{\nu}_q^{-\tau}$ is $0$-homogeneous on $\R_{\ge 0}^Y \setminus \{0\}$: scaling a nonzero nonnegative vector $\tilde\nu$ by any positive constant multiplies both $T(\tilde\nu)$ and $\norm{\tilde\nu}_q^\tau$ by the same power, so normalizing $\tilde\nu$ to $\tilde\nu/\norm{\tilde\nu}_1 \in \Delta(Y)$ leaves the objective unchanged. Furthermore, for fixed $Y$ and any finite family of row sets $X_1,\dots,X_k$, every $\nu \in \Delta(Y)$ satisfies $T_{\bigcup_l X_l}(\nu) \le \sum_l T_{X_l}(\nu)$; dividing by $\norm{\nu}_q^\tau$ and maximizing gives row subadditivity:
+\[
+\Psi\Bigl(\bigcup_{l=1}^k X_l,\, Y\Bigr) \le \sum_{l=1}^k \Psi(X_l, Y).
+\]
+
+Suppose now that $\Psi(X,Y) > 0$, and fix a maximizer $\nu \in \Delta(Y)$, so $T = T(\nu) > 0$. Define the induced row weights and column quantities
+\[
+\alpha_i := \frac{(x_i)_+^\tau}{T} \quad (i \in X), \qquad y_j := \frac{\nu_j^{q-1}}{\sum_{l \in Y} \nu_l^q}, \qquad \rho_j := \nu_j y_j = \frac{\nu_j^q}{\sum_{l \in Y} \nu_l^q} \quad (j \in Y).
+\]
+Then $\alpha$ and $\rho$ are probability distributions on $X$ and $Y$, respectively, with $\supp(\rho) = \supp(\nu)$. For each $j \in \supp(\nu)$, we have $\nu_j > 0$, so $\nu + \eps e_j \in \R_{\ge 0}^Y \setminus \{0\}$ for all sufficiently small $\abs{\eps}$ of both signs. Since $\tau > 1$, the map $t \mapsto (t_+)^\tau$ is continuously differentiable on $\R$ with derivative $\tau (t_+)^{\tau-1}$ (in particular, rows with $x_i \le 0$ have zero derivative). Differentiating $\log(T(\nu)\norm{\nu}_q^{-\tau})$ with respect to $\nu_j$ at the maximum and dividing by $\tau > 0$ yields the first-order optimality identity
+\begin{equation}\label{eq:walks:o4}
+y_j = \sum_{i : \alpha_i > 0} \alpha_i \frac{A_{ij} - p}{x_i} \qquad (j \in \supp(\nu)).
+\end{equation}
+For any subset $C \subseteq X$ with row mass $u_C := \sum_{i \in C} \alpha_i > 0$, we define the normalized discrepancy on $\supp(\nu)$ (where $y_j > 0$) by
+\[
+D_C(j) := \frac{1}{u_C y_j} \sum_{i \in C : \alpha_i > 0} \alpha_i \frac{A_{ij} - p}{x_i} \qquad (j \in \supp(\nu)).
+\]
+Its $\rho$-expectation equals $1$, since
+\[
+\E_\rho[D_C] = \sum_{j \in \supp(\nu)} \nu_j y_j D_C(j) = \frac{1}{u_C}\sum_{i \in C : \alpha_i > 0} \alpha_i \frac{x_i}{x_i} = 1.
+\]
+We claim that for every subset $V \subseteq Y$,
+\begin{equation}\label{eq:walks:o5}
+\frac{\Psi(C,V)}{\Psi(X,Y)} \ge u_C \biggl(\int_V (D_C)_+^m \, d\rho\biggr)^{\tau/m}.
+\end{equation}
+To verify~\eqref{eq:walks:o5}, put $I_m := \int_V (D_C)_+^m \, d\rho$. If $I_m = 0$ (including when $V = \emptyset$), then~\eqref{eq:walks:o5} holds trivially since $\Psi(C,V) \ge 0$. Assume $I_m > 0$. Because $m \ge 2$, we have $m - 1 \ge 1$, so $g_j := \ind_{j \in V}(D_C(j))_+^{m-1}$ equals $0$ whenever $D_C(j) \le 0$ without any $0^0$ ambiguity, and $\tilde\nu_j := \nu_j g_j$ defines a nonzero nonnegative vector supported in $V \cap \supp(\nu)$. By $0$-homogeneity, normalizing $\tilde\nu$ cancels identically. Write $\tilde x_i := \sum_{j \in V} \tilde\nu_j(A_{ij} - p)$ for $i \in C$. Omitting rows in $C$ with $\alpha_i = 0$ (which contribute nonnegative terms) and applying Jensen's inequality to the convex function $t \mapsto (t_+)^\tau$ under the probability weights $\alpha_i / u_C$ on $\{i \in C : \alpha_i > 0\}$ gives
+\[
+T_C(\tilde\nu) \ge T u_C \sum_{i \in C : \alpha_i > 0} \frac{\alpha_i}{u_C}\Bigl(\frac{\tilde x_i}{x_i}\Bigr)_+^\tau \ge T u_C \biggl(\sum_{i \in C : \alpha_i > 0} \frac{\alpha_i}{u_C}\frac{\tilde x_i}{x_i}\biggr)_+^\tau = T u_C \biggl(\int g D_C \, d\rho\biggr)_+^\tau.
+\]
+Meanwhile, $\nu_j^q = \norm{\nu}_q^q \rho_j$ implies $\norm{\tilde\nu}_q^q = \norm{\nu}_q^q \int g^q \, d\rho$, so $\norm{\tilde\nu}_q^{-\tau}/\norm{\nu}_q^{-\tau} = (\int g^q \, d\rho)^{-\tau/q}$. Because $m - 1 \ge 1$ and $(m-1)q = m$, both $\int g D_C \, d\rho$ and $\int g^q \, d\rho$ equal $I_m > 0$. Since $1 - 1/q = 1/m$, we obtain
+\[
+\frac{\Psi(C,V)}{\Psi(X,Y)} \ge u_C I_m^\tau I_m^{-\tau/q} = u_C I_m^{\tau/m},
+\]
+which establishes~\eqref{eq:walks:o5}. Taking $V = Y$ and using $\int_Y (D_C)_+^m \, d\rho \ge (\E_\rho[D_C])_+^m = 1$ by Jensen's inequality gives $\Psi(C,Y)/\Psi(X,Y) \ge u_C$.
+
+We now select a suitable pivot and bound the alternative-color moment. Multiplying~\eqref{eq:walks:o4} by $\rho_j$ and summing over $j \in \supp(\rho)$ gives
+\[
+\sum_{i : \alpha_i > 0} \frac{\alpha_i}{x_i}\bigl(\rho(N_1(i) \cap Y) - p\bigr) = \sum_{j \in \supp(\rho)} \rho_j y_j > 0.
+\]
+Since every coefficient $\alpha_i / x_i$ is positive, there exists a vertex $v \in X$ with $\alpha_v > 0$ and $h := \rho(N_1(v) \cap Y) > p$ (in particular $h \ge p$). We need only the existence of such a pivot, without assuming that every positive row has this property. Set $U := X \cap N_1(v)$, $V := Y \cap N_1(v)$, $C_c := X \cap N_c(v)$ for $c \in \{2,\dots,r\}$, and $C := \bigcup_{c=2}^r C_c$. Because the graph is simple and complete, $X$ is the disjoint union $\{v\} \sqcup U \sqcup \bigsqcup_{c=2}^r C_c$. Define the corresponding $\alpha$-masses and alternative discounts
+\[
+u_c := \alpha(C_c), \qquad u := \sum_{c=2}^r u_c = \alpha(C), \qquad s := \alpha_v > 0, \qquad t := \alpha(U) = 1 - u - s, \qquad \mu_c := e^{-b_c}.
+\]
+Suppose that every allowed alternative-color move fails to retain the fraction $\mu_c$ of $\Psi(X,Y)$, meaning $\Psi(C_c, Y) < \mu_c \Psi(X,Y)$ whenever $C_c \ne \emptyset$. For any empty part $C_c = \emptyset$, the inequality $\Psi(\emptyset, Y) = 0 < \mu_c \Psi(X,Y)$ holds automatically since $\mu_c > 0$ and $\Psi(X,Y) > 0$. For each $c > 1$, if $u_c > 0$ then~\eqref{eq:walks:o5} at $V = Y$ gives $u_c \le \Psi(C_c,Y)/\Psi(X,Y) < \mu_c$, and if $u_c = 0$ then $0 < \mu_c$ trivially; summing over $c > 1$ yields $u < \mu$. When $u > 0$, we claim that
+\begin{equation}\label{eq:walks:o6}
+\int_Y (D_C)_+^m \, d\rho < \Bigl(\frac{\mu}{u}\Bigr)^w.
+\end{equation}
+We note two equivalent derivations of~\eqref{eq:walks:o6}. Directly by row subadditivity of $\Psi(\cdot, Y)$, we have $\Psi(C, Y) \le \sum_{c=2}^r \Psi(C_c, Y) < (\sum_{c=2}^r \mu_c)\Psi(X,Y) = \mu \Psi(X,Y)$, and applying~\eqref{eq:walks:o5} to $(C, Y)$ gives $u(\int_Y (D_C)_+^m \, d\rho)^{\tau/m} < \mu$; since $\tau/m = 1/w$, dividing by $u$ and raising to the power $w$ yields~\eqref{eq:walks:o6}. Alternatively, writing $I_+ := \{c > 1 : u_c > 0\}$ (nonempty since $u > 0$) and $\lambda_c := u_c / u$, we have $\sum_{c \in I_+} \lambda_c = 1$ and $D_C = \sum_{c \in I_+} \lambda_c D_{C_c}$ on $\supp(\rho)$. From the pointwise inequality $(D_C)_+ \le \sum_{c \in I_+} \lambda_c (D_{C_c})_+$, multiplying by $(D_C)_+^{m-1}$, integrating against $\rho$, applying H\"{o}lder's inequality with exponents $(m, q)$ to each term, and dividing by $\norm{(D_C)_+}_{L^m(\rho)}^{m-1} > 0$ (since $\norm{(D_C)_+}_{L^m(\rho)} \ge \E_\rho[D_C] = 1$) gives Minkowski's inequality $\norm{(D_C)_+}_{L^m(\rho)} \le \sum_{c \in I_+} \lambda_c \norm{(D_{C_c})_+}_{L^m(\rho)}$. By~\eqref{eq:walks:o5} on each $(C_c, Y)$ with $c \in I_+$, we have $\norm{(D_{C_c})_+}_{L^m(\rho)} < (\mu_c / u_c)^{1/\tau} = u^{-1/\tau}\lambda_c^{-1/\tau}\mu_c^{1/\tau}$. Applying H\"{o}lder's inequality with conjugate exponents $(\tau/(\tau-1), \tau)$ (valid since $\tau > 1$) and using $\sum_{c \in I_+} \mu_c \le \mu$ yields
+\[
+\norm{(D_C)_+}_{L^m(\rho)} < u^{-1/\tau}\sum_{c \in I_+} \lambda_c^{1-1/\tau}\mu_c^{1/\tau} \le u^{-1/\tau}\Bigl(\sum_{c \in I_+} \lambda_c\Bigr)^{1-1/\tau}\Bigl(\sum_{c \in I_+} \mu_c\Bigr)^{1/\tau} \le \Bigl(\frac{\mu}{u}\Bigr)^{1/\tau}.
+\]
+Raising both sides to the power $m$ uses $m/\tau = w$ and again produces~\eqref{eq:walks:o6}.
+
+We pause to record why the exponent relation $m = w\tau$ is forced by normalization. For any $0$-homogeneous functional of the form $\max_\nu (\norm{(x_i)_+}_\tau / \norm{\nu}_q)^\gamma$ with $1/q + 1/m = 1$, uniform page weights yield $\norm{\nu}_q^{-1} = \abs{Y}^{1/m}$ while positive rows of uniform excess $d$ yield $\norm{(x_i)_+}_\tau = d\abs{X}^{1/\tau}$, so achieving a column-to-row weight ratio $J = 1/w$ uniquely fixes $J = \tau/m$, that is, $m = w\tau$. If one instead wrote the column moment exponent as $\beta\tau$ with an independent parameter $\beta$, then raising an $L^{\beta\tau}(\rho)$-norm bound of the form $(\mu/u)^{w/\tau}$ to the power $\beta\tau$ would produce $(\mu/u)^{\beta w}$, which disagrees with~\eqref{eq:walks:o6} whenever $\beta \ne 1$; the pre-power exponent needed for~\eqref{eq:walks:o6} is $w/(\beta\tau) = w/m$, and scale invariance with column weight $J = 1/w$ fixes $m = w\tau$ directly.
+
+In the final step, we prove that there exists an integer $m_0$, depending only on the fixed data in~\eqref{eq:walks:o1}, such that for every integer $m \ge m_0$, whenever $T \ge m^2$ at a maximizer $\nu$ of $\Psi(X,Y)$, at least one allowed move retains the fraction $e^{-Ja}$ (in color $1$) or $\mu_c = e^{-b_c}$ (in color $c > 1$) of $\Psi(X,Y)$. Suppose to the contrary that counterexamples exist along a sequence $m \to \infty$, where the finite colored graph, nonempty sets $X$ and $Y$, maximizer $\nu$ with $T \ge m^2$, and suitable pivot $v$ (with $\alpha_v > 0$ and $h = \rho(V) \ge p$) may vary arbitrarily with $m$. Because $0 < x_v \le 1 - p < 1$ and $\tau = m/w > 1$, we obtain the pivot-mass bounds
+\[
+0 < s = \frac{x_v^\tau}{T} \le \frac{1}{T} \le \frac{1}{m^2}, \qquad 0 < \frac{s}{x_v} = \frac{x_v^{\tau-1}}{T} \le \frac{1}{T} \le \frac{1}{m^2}.
+\]
+Since $u < \mu$, it follows that $t = 1 - u - s > 1 - \mu - m^{-2} \ge (1-\mu)/2 > 0$ for all sufficiently large $m$. In particular, $U \ne \emptyset$; together with $h \ge p > 0$ (which implies $V \ne \emptyset$), this ensures that the color-$1$ move to $(U, V)$ is always an allowed move. Failure of this move gives $\Psi(U,V) < e^{-Ja}\Psi(X,Y)$, so~\eqref{eq:walks:o5} yields $\int_V (D_U)_+^m \, d\rho < e^{-a} t^{-w}$ (since $\tau/m = J = 1/w$). Applying H\"{o}lder's inequality on $V$ with exponents $(m, q)$ gives
+\[
+\int_V D_U \, d\rho \le \biggl(\int_V (D_U)_+^m \, d\rho\biggr)^{1/m} h^{1-1/m} < h \exp(-L_m / m), \qquad L_m := a + w\log t + \log h.
+\]
+Since $t \ge 1 - \mu - m^{-2}$ and $h \in [p, 1]$, we have $c_0/2 \le L_m \le a$ uniformly for all large $m$. On $\supp(\rho)$, identity~\eqref{eq:walks:o4} decomposes as $1 = s D_{\{v\}} + t D_U + u D_C$, with the convention $u D_C := 0$ when $u = 0$. Integrating over $V$, the pivot term satisfies
+\[
+s \int_V D_{\{v\}} \, d\rho = \frac{s}{x_v}\sum_{j \in V} \nu_j(A_{vj} - p) = \frac{s}{x_v}(1-p)\nu(V) \in \Bigl[0,\, \frac{s}{x_v}\Bigr] \subseteq \Bigl[0,\, \frac{1}{T}\Bigr].
+\]
+Using $1 - t = u + s \ge u$ and $sh \ge 0$, we obtain
+\begin{equation}\label{eq:walks:o7}
+u \int_V D_C \, d\rho \ge h - t h e^{-L_m/m} - \frac{1}{T} \ge u h + h t\bigl(1 - e^{-L_m/m}\bigr) - \frac{1}{T}.
+\end{equation}
+Because $L_m \in [c_0/2, a]$, we have $m(1 - e^{-L_m/m}) = L_m + O(1/m) \ge c_0/4$ uniformly for large $m$. Together with $h \ge p$, $t \ge (1-\mu)/2$, and $T \ge m^2$, this implies
+\[
+h t\bigl(1 - e^{-L_m/m}\bigr) - \frac{1}{T} \ge \frac{p(1-\mu)c_0}{8m} - \frac{1}{m^2} \ge \frac{c_1}{m}
+\]
+for all large $m$, where $c_1 := p(1-\mu)c_0/16 > 0$ is fixed. Thus~\eqref{eq:walks:o7} gives $u \int_V D_C \, d\rho \ge u h + c_1/m$. This rules out both $u = 0$ (which yields $0 \ge c_1/m$) and $h = 1$ (since $\int_V D_C \, d\rho = \int_Y D_C \, d\rho = 1$ would yield $u \ge u + c_1/m$).
+
+Pass to a subsequence along which $u \to u_0 \in [0,\mu]$ and $h \to h_0 \in [p,1]$. Suppose first that $u_0 = 0$. From~\eqref{eq:walks:o7}, the average of $D_C$ on $V$ is at least $1 + c_1/(hmu) \ge 1 + c_1/(mu)$. Applying Jensen's inequality on $(V, \rho/h)$ to $x \mapsto (x_+)^m$ gives
+\[
+\int_Y (D_C)_+^m \, d\rho \ge h\Bigl(1 + \frac{c_1}{mu}\Bigr)^m \ge p\Bigl(1 + \frac{c_1}{mu}\Bigr)^m.
+\]
+Fix an integer $\ell > w$. For all $m \ge 2\ell$, every factor in $\binom{m}{\ell}/m^\ell = \frac{1}{\ell!}\prod_{j=0}^{\ell-1}(1 - j/m)$ is at least $1/2$, so retaining only the degree-$\ell$ binomial term yields $\int_Y (D_C)_+^m \, d\rho \ge p(c_1/2)^\ell / (\ell!\, u^\ell)$. Comparing with~\eqref{eq:walks:o6} gives $u^{\ell - w} > p(c_1/2)^\ell / (\ell!\, \mu^w) > 0$, contradicting $u \to 0$.
+
+Suppose now that $u_0 \in (0, \mu]$. Define the discrepancy increment and its limiting constant
+\[
+d_m := \frac{t}{u}\bigl(1 - e^{-L_m/m}\bigr) - \frac{1}{h u T}, \qquad A := \frac{1-u_0}{u_0}\bigl(a + w\log(1-u_0) + \log h_0\bigr).
+\]
+Since $h_0 \ge p$, we have $A \ge A_p(u_0) > 0$. Because $u \to u_0 > 0$, $t \to 1 - u_0 > 0$, $h \to h_0 \in [p,1]$, and $m/(huT) \le 1/(pum) \to 0$, it follows that $m d_m \to A > 0$, so $d_m > 0$ eventually. By~\eqref{eq:walks:o7}, $\frac{1}{h}\int_V D_C \, d\rho = 1 + \delta$ for some $\delta \ge d_m > 0$. Since $h < 1$ and $\E_\rho[D_C] = 1$, the average of $D_C$ on $Y \setminus V$ equals $1 - h\delta/(1-h)$. Applying Jensen's inequality to $x \mapsto (x_+)^m$ separately on $V$ and on $Y \setminus V$ gives
+\[
+\int_Y (D_C)_+^m \, d\rho \ge \varphi(\delta) := h(1+\delta)^m + (1-h)\Bigl(1 - \frac{h\delta}{1-h}\Bigr)_+^m.
+\]
+For $\delta \ge 0$ and $m \ge 2$, the derivative $\varphi'(\delta) = mh[(1+\delta)^{m-1} - (1 - h\delta/(1-h))_+^{m-1}]$ is nonnegative, so $\varphi(\delta) \ge \varphi(d_m)$. Define $F(h,A) := h e^A + (1-h)e^{-hA/(1-h)}$ for $h \in (0,1)$ and $A > 0$, extended continuously to $F(1,A) := e^A$. If $h_0 < 1$, then $\varphi(d_m) \to F(h_0, A)$ by the logarithm expansion at $1$. If $h_0 = 1$, then the second term satisfies $0 \le (1-h)(1 - h d_m/(1-h))_+^m \le 1 - h \to 0$ regardless of the relative rates of $1-h \to 0$ and $d_m \to 0$, while the first term satisfies $h(1+d_m)^m \to e^A = F(1,A)$. For $h \in (0,1)$ and $A > 0$, $F$ increases strictly in both variables:
+\[
+\frac{\partial F}{\partial A} = h\bigl(e^A - e^{-hA/(1-h)}\bigr) > 0, \qquad \frac{\partial F}{\partial h} = e^{-hA/(1-h)}\biggl[e^{A/(1-h)} - \Bigl(1 + \frac{A}{1-h}\Bigr)\biggr] > 0.
+\]
+Therefore, applying~\eqref{eq:walks:o3} at $u_0$ yields the limiting lower bound
+\[
+\liminf_{m \to \infty} \int_Y (D_C)_+^m \, d\rho \ge F(h_0, A) \ge F(p, A_p(u_0)) > \Bigl(\frac{\mu}{u_0}\Bigr)^w = \lim_{m \to \infty} \Bigl(\frac{\mu}{u}\Bigr)^w,
+\]
+contradicting~\eqref{eq:walks:o6}. This proves the existence of the uniform cutoff $m_0$.
+
+Fix an integer $m \ge m_0$. Whenever nonempty sets $(X, Y)$ satisfy the initial degree hypothesis, we automatically have $f \le 1$ and $d \le 1 - p < 1$, so $C_1 := \log(m^2/(f d^\tau)) > 0$ (if $f > 1$ or $d > 1 - p$, the statement is vacuous and any $C_1 > 0$ suffices). At the initial state $(X,Y)$, testing the uniform probability vector on $Y$ gives $x_i \ge d$ on at least $f\abs{X}$ rows and $\norm{\nu}_q^{-\tau} = \abs{Y}^{\tau/m} = \abs{Y}^J$, hence $\Psi(X,Y) \ge f\abs{X} d^\tau \abs{Y}^J > 0$. Starting from $(X,Y)$, as long as the current maximizer satisfies $T \ge m^2$, we perform an accepted move retaining at least $e^{-Ja}$ (in color $1$) or $e^{-b_c}$ (in color $c > 1$) of the score. Every accepted move keeps the score positive, leaves both sets nonempty, and strictly decreases the size of the row set because the pivot is removed. Thus the walk terminates at some state $(X', Y')$ with $T' < m^2$ at its maximizer $\nu' \in \Delta(Y')$. By H\"{o}lder's inequality on $Y'$, $1 = \sum_{j \in Y'} \nu'_j \le \norm{\nu'}_q \abs{Y'}^{1/m}$, so $\norm{\nu'}_q^{-\tau} \le \abs{Y'}^J$ and $\Psi(X', Y') \le m^2 \abs{Y'}^J$. Combining the initial lower bound, the terminal upper bound, and the step discounts yields~\eqref{eq:walks:o2} with $C_1 = \log(m^2 / (f d^\tau))$.
+\end{proof}
+
+We conclude this subsection with two remarks contrasting the unpenalized suitable-pivot argument of Theorem~\ref{thm:one-walk} with a support-penalized variant and with an adaptive weight-increase recursion.
+
+\begin{remark}[Every-positive-row eligibility via a support penalty]\label{rem:walks:support}
+The proof of Theorem~\ref{thm:one-walk} guarantees only the existence of a suitable positive row $v$ with $h = \rho(N_1(v) \cap Y) \ge p$. To make every positive row ($\alpha_v > 0$) eligible as a pivot above the stopping threshold $T \ge m^2$, one replaces $\Psi$ by the support-penalized functional
+\[
+\widetilde\Psi(X,Y) := \max_{\nu \in \Delta(Y)} T(\nu)\norm{\nu}_q^{-\tau}\abs{\supp(\nu)}^{-\eta},
+\]
+taking $\eta := m^{-1/2}$, $J_m := J + \eta$, $\tau := m J_m$, $w_m := 1/J_m$, $q := m/(m-1)$, and keeping the discounts $e^{-Ja}$ and $\mu_c = e^{-b_c}$ unchanged. Because support size can only drop in a limit on $\Delta(Y)$, the factor $\abs{\supp(\nu)}^{-\eta}$ is upper semicontinuous and a maximizer exists. Small variations on $\supp(\nu)$ preserve the support size $s_0 := \abs{\supp(\nu)}$, so~\eqref{eq:walks:o4} holds unchanged; restricting a support of size $s_0$ to a nonempty subset of size $b \le s_0$ introduces the favorable factor $(s_0/b)^\eta \ge 1$ in~\eqref{eq:walks:o5}. Since $D_X \equiv 1$ on $\supp(\nu)$ by~\eqref{eq:walks:o4} and $\tau/m = J_m$, testing $g = \ind_V$ for any nonempty $V \subseteq \supp(\nu)$ of size $b = \abs{V}$ in the penalized version of~\eqref{eq:walks:o5} at $C = X$ gives $1 \ge \widetilde\Psi(X,V)/\widetilde\Psi(X,Y) \ge (s_0/b)^\eta \rho(V)^{J_m}$. For $Z := \log(s_0 \rho_j)$ under $\rho$ and any $x \ge 0$, the set $\{Z > x\}$ has size at most $s_0 e^{-x}$, while $\{Z < -x\}$ has at most $s_0$ atoms, yielding $\Prob_\rho(Z > x) \le e^{-\eta x / J_m}$ and $\Prob_\rho(Z < -x) \le e^{-x}$. From $\nu/\rho = e^{-Z/m} / \E_\rho[e^{-Z/m}]$, integrating the two tails (using $1 - e^{-Z/m} \le Z/m$ for $Z > 0$ and $e^{-Z/m} - 1 = \frac{1}{m}\int_0^{-Z} e^{x/m}\,dx$ for $Z < 0$) gives
+\[
+\E_\rho\abs{e^{-Z/m} - 1} \le \frac{1}{m}\int_0^\infty e^{-\eta x / J_m}\,dx + \frac{1}{m}\int_0^\infty e^{x/m - x}\,dx = \frac{J_m}{m\eta} + \frac{1}{m-1} = o(1),
+\]
+whence $\sum_j \abs{\nu_j - \rho_j} = o(1)$ uniformly. Consequently, every row $v$ with $\alpha_v > 0$ satisfies $\nu(N_1(v) \cap Y) > p$ and therefore $h = \rho(N_1(v) \cap Y) \ge p - o(1)$. Along a failing sequence $m \to \infty$ with $T \ge m^2$ at an arbitrary positive row,~\eqref{eq:walks:o6} holds with exponent $w_m < w$ (and for $u_0 = 0$, $u < \mu$ implies $\mu/u > 1$ and $(\mu/u)^{w_m} < (\mu/u)^w$, so any fixed integer $\ell > w$ still yields a contradiction once $h \ge p/2$), while~\eqref{eq:walks:o7} holds with $L_m = Ja/J_m + w_m\log t + \log h \to a + w\log(1-u_0) + \log h_0$, giving the same contradiction. Finally, initial uniform weights on $Y$ contribute $\abs{Y}^{J_m - \eta} = \abs{Y}^J$, and at a terminal state $(X', Y')$ with $T' < m^2$ and maximizer $\nu'$ of support size $s' := \abs{\supp(\nu')} \le \abs{Y'}$, applying H\"{o}lder's inequality on $\supp(\nu')$ (rather than on all of $Y'$) gives $1 = \sum_{j \in \supp(\nu')} \nu'_j \le \norm{\nu'}_q (s')^{1/m}$ and hence
+\[
+\norm{\nu'}_q^{-\tau}(s')^{-\eta} \le (s')^{J_m - \eta} = (s')^J \le \abs{Y'}^J,
+\]
+recovering~\eqref{eq:walks:o2} with every positive row eligible above $T \ge m^2$.
+\end{remark}
+
+\begin{remark}[Adaptive weight increases and unpenalized monotonicity]\label{rem:walks:adaptive}
+The separation between the unpenalized score $\Psi$ and the support-penalized score $\widetilde\Psi$ matters when changing weights during descent. Consider a finite menu of parameter tuples satisfying~\eqref{eq:walks:o1}, indexed by $j$, with weights $w_j = 1/J_j$ and thresholds $p_j$, and fix one integer $m$ at least the maximum of their finitely many cutoffs $m_0$ (so $\tau_j = m/w_j > 1$ and $q = m/(m-1)$). Using the unpenalized score $\Psi_j$ with row excesses $x_i^{(j)}(\nu) := \sum_{y \in Y} \nu_y(A_{iy} - p_j)$, define the rescaled score
+\[
+\Phi_j(X,Y) := \Psi_j(X,Y)^{w_j} = \max_{\nu \in \Delta(Y)} \biggl(\frac{\norm{(x_i^{(j)}(\nu))_+}_{\tau_j}}{\norm{\nu}_q}\biggr)^m.
+\]
+Whenever $w_l \ge w_j$ and $p_l \le p_j$, we have $\tau_l \le \tau_j$ and $x_i^{(l)}(\nu) \ge x_i^{(j)}(\nu)$ pointwise; since counting-measure $\ell^\tau$-norms decrease as $\tau$ increases (after scaling a nonzero nonnegative vector to $\norm{v}_{\tau_l} = 1$, every entry lies in $[0,1]$ and satisfies $v_i^{\tau_j} \le v_i^{\tau_l}$), it follows that $\Phi_j(X,Y) \le \Phi_l(X,Y)$. By contrast, adding the support penalty of Remark~\ref{rem:walks:support} multiplies $\Phi_j$ by $\abs{\supp(\nu)}^{-\eta w_{j,m}}$ with $w_{j,m} = (J_j + \eta)^{-1}$, which decreases as $w_j$ increases and breaks monotonicity in $w_j$.
+
+Using the unpenalized score, consider states $(X,Y)$ with residual target vectors $s = (s_1,\dots,s_r) \in \Z_{\ge 1}^r$ such that $X$ avoids monochromatic cliques of orders $s$, $Y$ avoids orders $(s_1, \ell_2, \dots, \ell_r)$, $X \cup Y$ avoids $K_{s_1}$ in color $1$, and $\log\abs{Y} \le P(s_1)$ for a known page bound $P$. Define $U_j(s) := -\infty$ if $\min_c s_c = 1$, and otherwise define recursively in increasing order of $\sum_{c=1}^r s_c$
+\[
+U_j(s) := \min_{l :\, w_l \ge w_j,\, p_l \le p_j} \max\biggl\{P(s_1) + 2 w_l \log m,\; \max_{1 \le c \le r}\bigl(\pi_{l,c} + U_l(s - e_c)\bigr)\biggr\},
+\]
+where $\pi_{l,1} := a_l$ and $\pi_{l,c} := w_l b_{l,c}$ for $c > 1$. Strong induction on $\sum_{c=1}^r s_c$ gives $\log\Phi_j(X,Y) \le U_j(s)$ whenever $\Phi_j(X,Y) > 0$. Indeed, a nonempty set cannot avoid $K_1$, covering the base case $\min_c s_c = 1$. For any candidate $l$ with $w_l \ge w_j$ and $p_l \le p_j$, monotonicity gives $\Phi_j(X,Y) \le \Phi_l(X,Y)$; at a maximizer for $\Psi_l$, either $T_l < m^2$ yields $\log\Phi_l \le P(s_1) + 2 w_l\log m$, or the suitable-pivot step of Theorem~\ref{thm:one-walk} yields an allowed color-$c$ move to nonempty $(X', Y')$ with $\log\Phi_l(X,Y) \le \pi_{l,c} + \log\Phi_l(X', Y')$. Because $X' = X \cap N_c(v)$ is nonempty and avoids $K_{s_c - 1}$ in color $c$, we must have $s_c - 1 \ge 2$. When $c = 1$, the identity $(X \cap N_1(v)) \cup (Y \cap N_1(v)) = (X \cup Y) \cap N_1(v)$ shows that $X' \cup Y'$ avoids $K_{s_1 - 1}$ in color $1$ (since $v \in X \subseteq X \cup Y$ is distinct from and joined in color $1$ to this set); when $c > 1$, $Y' = Y$ and $X' \cup Y' \subseteq X \cup Y$ preserve all avoidances. Together with the initial lower bound $\log\Phi_j(X,Y) \ge w_j\log(f\abs{X}) + \log\abs{Y} + m\log d$ when at least $f\abs{X}$ rows have color-$1$ density at least $p_j + d$ in $Y$, this recursion certifies finite adaptive menus (in particular, when all menu entries share a common $p$, the restriction $p_l \le p_j$ is automatic), without claiming optimality over continuous stopping rules.
+\end{remark}
+
+\subsection{Simultaneous-column walk estimate}\label{subsec:walks:multi}
+
+We now prove the simultaneous-column walk theorem, which tracks a nonempty set $I \subseteq [r]$ of active page sets in parallel. The weighted-column functional, support penalty, and shift maximization are motivated by the simultaneous-neighborhood and pooled-price arguments in the preprints of Tanaka~\cite{Tanaka2026} and Grenfell~\cite{Grenfell2026}, respectively. We control the discrepancy between the two column measures via a second-derivative variation bound and complete the restriction estimate by a large-power limiting argument.
+
+\begin{theorem}\label{thm:multi-walk}
+Let $r \ge 1$ be an integer, let $I \subseteq [r]$ be a nonempty set of active colors, and fix parameters $p_j \in (0,1)$ and $J_j > 0$ for each $j \in I$, together with real prices $u_a \in \R$ for each $a \in [r]$. Define the compact tilt box $\mathcal{T} := \prod_{j \in I} [-p_j/(1-p_j),\, 1]$ and the total relative-entropy cost
+\[
+K(t) := \sum_{j \in I} J_j D(p_j, t_j) \qquad (t = (t_j)_{j \in I} \in \mathcal{T}).
+\]
+Suppose there exist finite sums
+\[
+F_a(x) := \sum_{t \in \mathcal{T}_a} w_{a,t} e^{t \cdot x} \quad (a \in [r]), \qquad B(x) := \sum_{t \in \mathcal{T}_B} b_t e^{t \cdot x}
+\]
+with finite subsets $\mathcal{T}_a, \mathcal{T}_B \subseteq \mathcal{T}$, nonnegative coefficients $w_{a,t}, b_t \ge 0$, and the restriction that every $t \in \mathcal{T}_a$ satisfies $t_a = 1$ whenever $a \in I$ (with no extra constraint for $a \notin I$ or in $B$, and allowing any of the finite sums to be empty). Suppose further that there exist a real constant $C$ and a polynomial $P \in \R[(x_j)_{j \in I}]$ with zero constant term and nonnegative monomial coefficients such that
+\begin{equation}\label{eq:walks:price}
+\begin{aligned}
+F_a(x) + B(x) &\ge C + P(x) \qquad \text{for all } x \in \R^I \text{ and all } a \in [r],\\
+C &> \sum_{a=1}^r \sum_{t \in \mathcal{T}_a} w_{a,t} e^{K(t) - u_a} + \sum_{t \in \mathcal{T}_B} b_t e^{K(t)}.
+\end{aligned}
+\end{equation}
+Fix $f, d > 0$. Then there exists a constant $C_0 > 0$, depending only on the fixed data $r, I, (p_j, J_j)_{j \in I}, (u_a)_{a \in [r]}, (F_a)_{a \in [r]}, B, C, P, f, d$, with the following property.
+
+Let $W$ be a finite nonempty vertex set equipped with an $r$-edge-coloring of the complete simple graph on $W$, and let $X_0 \subseteq W$ satisfy $\abs{X_0} \ge f\abs{W}$ and $\abs{N_j(v) \cap W} \ge (p_j + 2d)\abs{W}$ for every $v \in X_0$ and every $j \in I$. Consider all finite walks starting from $X = X_0$ and $Y_j = W$ ($j \in I$) in which each step selects a pivot $v \in X$ and a color $a \in [r]$, updates $X$ to $X \cap N_a(v)$ and (if $a \in I$) updates $Y_a$ to $Y_a \cap N_a(v)$ while keeping $Y_j$ unchanged for $j \in I \setminus \{a\}$, and allows only states with $X \ne \emptyset$ (which automatically implies $Y_j \ne \emptyset$ for all $j \in I$). Let $h_a$ count the steps of color $a$. If a real number $D_*$ satisfies
+\[
+\sum_{j \in I} J_j \log\abs{Y_j} + \sum_{a=1}^r u_a h_a \le D_*
+\]
+for every such nonempty walk (including the empty walk), then the vertex set satisfies the upper bound
+\begin{equation}\label{eq:walks:multi-out}
+\biggl(1 + \sum_{j \in I} J_j\biggr)\log\abs{W} \le D_* + C_0.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because the sums in~\eqref{eq:walks:price} are finite and the second inequality in~\eqref{eq:walks:price} is strict, continuity in $\eta$ provides a fixed $\eta > 0$, depending only on the fixed data in the theorem, such that with $L_j := J_j + \eta$ and $K_L(t) := \sum_{j \in I} L_j D(p_j, t_j)$, the modified total price satisfies
+\[
+R_L := \sum_{a=1}^r \sum_{t \in \mathcal{T}_a} w_{a,t} e^{K_L(t) - u_a} + \sum_{t \in \mathcal{T}_B} b_t e^{K_L(t)} < C.
+\]
+Note that $C > R_L \ge 0$. Take an integer $n > 2\max_{j \in I} L_j + 2$ (in particular $n \ge 3$), and set $q_j := n / (n - L_j)$ for $j \in I$. Because $n - L_j > L_j + 2 > n/2 > 0$, we have $1 < q_j < 2 < n$ and $n(q_j - 1)/q_j = n(1 - 1/q_j) = L_j$.
+
+Observe first the structure of the set of nonempty walks. Initially $X_0 \subseteq W = Y_j$ for every $j \in I$, and the inclusions $X \subseteq Y_j$ ($j \in I$) are preserved at every step (since $X \cap N_a(v) \subseteq Y_a \cap N_a(v)$ when $a \in I$ and $X \cap N_a(v) \subseteq X \subseteq Y_j$ when $j \ne a$). Thus a walk has all sets nonempty if and only if $X \ne \emptyset$. Because the graph is simple, each step removes the pivot $v \in X$ and strictly reduces $\abs{X}$; hence there are only finitely many nonempty walks (including the empty walk, since $\abs{X_0} \ge f\abs{W} > 0$).
+
+At any nonempty walk with state $(X, (Y_j)_{j \in I})$ and step counts $(h_a)_{a=1}^r$, choose probability vectors $\nu_j \in \Delta(Y_j)$ and shifts $\beta_j \in [0,1]$ for $j \in I$. Write $A_{ij}(y) := \ind_{y \in N_j(i)}$ on $Y_j$, $m_{ij} := \nu_j(A_{ij})$, $z_{ij} := m_{ij} - p_j - \beta_j$, and $s_j := \abs{\supp(\nu_j)} \ge 1$. Define the row-excess sum and the penalized objective
+\[
+V := \sum_{i \in X} \prod_{j \in I} \bigl[\beta_j (z_{ij})_+\bigr]^n, \qquad M := e^{\sum_{a=1}^r u_a h_a} V \prod_{j \in I} \norm{\nu_j}_{q_j}^{-n} s_j^{-\eta}.
+\]
+We maximize $M$ over all nonempty walks and all choices $(\nu_j, \beta_j)_{j \in I} \in \prod_{j \in I}(\Delta(Y_j) \times [0,1])$. For each fixed nonempty walk, the parameter domain is compact and nonempty, and $\norm{\nu_j}_{q_j} \ge \abs{Y_j}^{-L_j/n} > 0$, so $e^{\sum_a u_a h_a} V \prod_{j \in I} \norm{\nu_j}_{q_j}^{-n}$ is nonnegative and continuous. If $\nu_j^{(k)} \to \nu_j$ in $\Delta(Y_j)$, then every $y \in \supp(\nu_j)$ eventually satisfies $\nu_j^{(k)}(y) > 0$, so $s_j(\nu_j) \le \liminf_{k \to \infty} s_j(\nu_j^{(k)})$, making $s_j^{-\eta} \in (0,1]$ upper semicontinuous. As a product of nonnegative upper semicontinuous functions on a finite union of compact sets, $M$ attains a global maximum.
+
+To bound this maximum from below, pick any vertex $v \in X_0$ (which exists because $\abs{X_0} \ge f\abs{W} > 0$). In the simple complete graph on $W$, the degree hypothesis gives $(p_j + 2d)\abs{W} \le \abs{N_j(v) \cap W} \le \abs{W} - 1 < \abs{W}$, which forces $0 < d < (1 - p_j)/2 < 1/2 < 1$ for every $j \in I$. Hence the initial shifts $\beta_j = d \in (0,1)$ are admissible. Evaluating $M$ at the empty walk with uniform probability $\nu_j$ on $W$ (so $s_j = \abs{W}$ and $\norm{\nu_j}_{q_j}^{-n} = \abs{W}^{L_j}$) gives $z_{ij} \ge d$ for every $i \in X_0$ and therefore $V \ge f\abs{W} d^{2n\abs{I}}$, yielding
+\[
+M \ge f d^{2n\abs{I}} \abs{W}^{1 + \sum_{j \in I} J_j} > 0.
+\]
+Consequently, at any global maximizer we have $V > 0$, and therefore $0 < \beta_j < 1 - p_j < 1$ for every $j \in I$ (since $\beta_j = 0$ makes $V = 0$ and $\beta_j \ge 1 - p_j$ makes $z_{ij} \le 0$ everywhere). Applying H\"{o}lder's inequality on $\supp(\nu_j)$ gives $1 = \sum_{y \in \supp(\nu_j)} \nu_j(y) \le \norm{\nu_j}_{q_j} s_j^{1 - 1/q_j} = \norm{\nu_j}_{q_j} s_j^{L_j/n}$, so $\norm{\nu_j}_{q_j}^{-n} s_j^{-\eta} \le s_j^{L_j - \eta} = s_j^{J_j} \le \abs{Y_j}^{J_j}$. Hence the objective is bounded above in terms of $D_*$ and $V$ by
+\[
+\log M \le \sum_{a=1}^r u_a h_a + \sum_{j \in I} J_j \log\abs{Y_j} + \log V \le D_* + \log V.
+\]
+Thus, to prove~\eqref{eq:walks:multi-out}, it suffices to show that there exists a fixed integer $n_0$ (depending only on the fixed data) such that every global maximizer at $n = n_0$ satisfies $V < 1$; indeed, comparing the initial lower bound with $\log M < D_*$ then yields~\eqref{eq:walks:multi-out} with $C_0 = \log(1/f) + 2 n_0 \abs{I}\log(1/d)$ (which is positive whenever a valid pair $(W, X_0)$ exists, since then $f \le 1$ and $d < 1/2$).
+
+Assume for contradiction that there exists a sequence of global maxima with $n \to \infty$ and $V \ge 1$, allowing the finite colored graph, vertex set $W$, subset $X_0$, and maximizing walk to vary arbitrarily with $n$. Normalize the summands of $V$ to a probability measure $\mu$ on $X$:
+\[
+\mu_i := \frac{1}{V}\prod_{j \in I} \bigl[\beta_j (z_{ij})_+\bigr]^n \qquad (i \in X).
+\]
+For every $i \in X$ and $j \in I$, since $m_{ij} \le 1$ and $p_j > 0$, we have $\beta_j (z_{ij})_+ \le \beta_j(1 - \beta_j) \le 1/4$. Because $I$ is nonempty and $V \ge 1$, every row atom satisfies
+\[
+\mu_i \le \frac{4^{-n\abs{I}}}{V} \le 4^{-n} \qquad (i \in X).
+\]
+In each single column $j \in I$, replacing $z_{ij}$ by the homogeneous linear form $\sum_{y \in Y_j} \tilde\nu_j(y)(A_{ij}(y) - p_j - \beta_j)$ makes $M$ invariant under scaling a nonzero nonnegative vector $\tilde\nu_j$ on $Y_j$ by any positive constant, because the scaling factor cancels between $V$ and $\norm{\tilde\nu_j}_{q_j}^{-n}$ while $s_j$ is unchanged. We may therefore test unnormalized nonzero nonnegative column weights directly.
+
+We now perform single-column variations, temporarily fixing a column $j \in I$ and dropping the subscript $j$ (holding the walk, shifts, and all other columns fixed). Define the probability measure $\lambda(y) := \nu(y)^q / \sum_{y' \in Y} \nu(y')^q$ on $\supp(\nu)$, so $\supp(\lambda) = \supp(\nu)$. For any real function $g$ on $\supp(\nu)$ and any row $i \in \supp(\mu)$ (where $z_i > 0$), define the linearized column response
+\[
+R_i(g) := \frac{\nu\bigl(g(A_i - p - \beta)\bigr)}{z_i}.
+\]
+Perturb $\nu$ to $\tilde\nu_\theta := \nu(1 + \theta g)$ on $\supp(\nu)$ (and $0$ outside) for real $\theta$ near $0$. Because $\supp(\nu)$ is finite, $1 + \theta g > 0$ everywhere on $\supp(\nu)$ for small $\abs{\theta}$, leaving the support and $s$ unchanged. Rows with $\mu_i = 0$ contribute $0$ to $V(\nu)$ and nonnegative terms to $V(\tilde\nu_\theta)$; dropping them before differentiating preserves equality at $\theta = 0$, and maximality $M(\tilde\nu_\theta) \le M(\nu)$ implies
+\[
+f(\theta) := \E_\mu\bigl[(1 + \theta R_i(g))_+^n\bigr] \le \frac{V(\tilde\nu_\theta)}{V(\nu)} \le \frac{\norm{\tilde\nu_\theta}_q^n}{\norm{\nu}_q^n} = \bigl(\E_\lambda[(1 + \theta g)^q]\bigr)^{n/q} =: h(\theta).
+\]
+Because $\supp(\mu)$ is finite, $1 + \theta R_i(g) > 0$ on $\supp(\mu)$ for all sufficiently small $\abs{\theta}$, so the positive-part operator drops out and both $f$ and $h$ are smooth in a two-sided neighborhood of $\theta = 0$, with $f(0) = h(0) = 1$ and $f(\theta) \le h(\theta)$. Hence $f'(0) = h'(0)$ and $f''(0) \le h''(0)$. Computing $f'(0) = n\E_\mu[R_i(g)]$, $f''(0) = n(n-1)\E_\mu[R_i(g)^2]$, $h'(0) = n\lambda(g)$, and
+\[
+h''(0) = \frac{n}{q}\Bigl(\frac{n}{q} - 1\Bigr)(q\lambda(g))^2 + \frac{n}{q}\,q(q-1)\lambda(g^2) = n(n-q)\lambda(g)^2 + n(q-1)\lambda(g^2),
+\]
+and dividing by $n > 0$ and $n(n-1) > 0$ (since $n \ge 3$), we obtain the two variation inequalities
+\begin{equation}\label{eq:walks:multi-var}
+\E_\mu[R_i(g)] = \lambda(g), \qquad \E_\mu[R_i(g)^2] \le \frac{q-1}{n-1}\lambda(g^2) + \frac{n-q}{n-1}\lambda(g)^2.
+\end{equation}
+
+Next we derive the support cardinality inequality. Let $T \subseteq \supp(\nu)$ be nonempty; then $\lambda(T) > 0$. Applying the first identity of~\eqref{eq:walks:multi-var} to $g = \ind_T$, bounding $R_i(\ind_T) \le R_i(\ind_T)_+$, and applying H\"{o}lder's inequality gives $\lambda(T) \le (\E_\mu[R_i(\ind_T)_+^n])^{1/n}$. Testing the nonzero restriction $\tilde\nu = \nu\ind_T$ (which has support $T$ of size $\abs{T} \le s$ and $\norm{\tilde\nu}_q^n / \norm{\nu}_q^n = \lambda(T)^{n/q}$) yields by maximality $M(\tilde\nu) \le M(\nu)$ that $\E_\mu[R_i(\ind_T)_+^n] \le (\abs{T}/s)^\eta \lambda(T)^{n/q}$. Taking $n$-th roots and dividing by $\lambda(T)^{1/q} > 0$, using $1 - 1/q = L/n$, gives $\lambda(T)^{L/n} \le (\abs{T}/s)^{\eta/n}$, which yields the support cardinality inequality
+\[
+\lambda(T) \le \Bigl(\frac{\abs{T}}{s}\Bigr)^{\eta/L}.
+\]
+Set $Z(y) := \log(s\lambda(y))$ on $\supp(\nu)$. For any $\xi \ge 0$, let $T_\xi := \{y \in \supp(\nu) : Z(y) > \xi\} = \{\lambda > e^\xi / s\}$. If $T_\xi = \emptyset$, then $\lambda(Z > \xi) = 0 \le e^{-\xi\eta/L}$ trivially; if $T_\xi \ne \emptyset$, then $\abs{T_\xi} e^\xi / s < \lambda(T_\xi) \le 1$, so $\abs{T_\xi} < s e^{-\xi}$ and the support inequality gives $\lambda(Z > \xi) \le (\abs{T_\xi}/s)^{\eta/L} \le e^{-\xi\eta/L}$. On the negative side, the set $\{Z < -\xi\} = \{\lambda < e^{-\xi}/s\}$ has at most $s$ elements, so $\lambda(Z < -\xi) \le e^{-\xi}$. Partitioning $[0,\infty)$ into unit intervals $[k, k+1)$ shows that for every fixed $c_* \in (0, \eta/L)$ (note $\eta/L = \eta/(J+\eta) < 1$), the exponential moment $\E_\lambda[e^{c_*\abs{Z}}]$ is bounded uniformly by a finite constant depending only on $c_*, \eta, L$.
+
+From $\lambda \propto \nu^q$ and $1/q - 1 = -L/n$, we have $\nu/\lambda \propto \lambda^{-L/n} \propto e^{-LZ/n}$; normalizing via $\E_\lambda[\nu/\lambda] = 1$ gives
+\[
+\frac{\nu}{\lambda} = \frac{e^{-LZ/n}}{\sigma_-}, \qquad \frac{\lambda}{\nu} = \sigma_- e^{LZ/n}, \qquad \sigma_- := \E_\lambda[e^{-LZ/n}], \qquad \sigma_+ := \E_\lambda[e^{LZ/n}].
+\]
+Put $c_0 := \eta/(2L) > 0$, and consider $n \ge 8L^2/\eta$, so that $4L/n \le c_0$. Then $2L/n \le c_0/2$, and hence $\E_\lambda[\abs{Z}^k e^{2L\abs{Z}/n}] = O(1)$ uniformly for $k \in \{1,2\}$. Setting $U := LZ/n$ and $\bar u := \E_\lambda[U] = O(1/n)$, the elementary inequalities $\abs{e^u - 1} \le \abs{u} e^{\abs{u}}$ and $\abs{e^u - 1 - u} \le \frac{1}{2} u^2 e^{\abs{u}}$ (for all $u \in \R$) yield $\abs{\sigma_- - 1} \le \E_\lambda[\abs{U}e^{\abs{U}}] = O(1/n)$ (so $\sigma_- \in [1/2, 2]$ for large $n$) and $\norm{e^{\pm U} - 1}_{L^2(\lambda)} \le (\E_\lambda[U^2 e^{2\abs{U}}])^{1/2} = O(1/n)$. By Minkowski's inequality in $L^2(\lambda)$, both ratios stay close to $1$:
+\[
+\begin{aligned}
+\Bigl\lVert\frac{\nu}{\lambda} - 1\Bigr\rVert_{L^2(\lambda)} &\le \frac{\norm{e^{-U} - 1}_{L^2(\lambda)} + \abs{\sigma_- - 1}}{\sigma_-} = O(1/n), \\
+\Bigl\lVert\frac{\lambda}{\nu} - 1\Bigr\rVert_{L^2(\lambda)} &\le \sigma_- \norm{e^U - 1}_{L^2(\lambda)} + \abs{\sigma_- - 1} = O(1/n).
+\end{aligned}
+\]
+In particular, the total variation distance satisfies $\sum_{y \in \supp(\nu)} \abs{\lambda(y) - \nu(y)} = \E_\lambda[\abs{1 - \nu/\lambda}] \le \norm{\nu/\lambda - 1}_{L^2(\lambda)} = O(1/n)$. Moreover, writing $\sigma_+ = 1 + \bar u + r_+$ and $\sigma_- = 1 - \bar u + r_-$ with $\abs{r_\pm} \le \frac{1}{2}\E_\lambda[U^2 e^{\abs{U}}] = O(n^{-2})$, the linear terms cancel:
+\[
+\E_\lambda\Bigl[\frac{\lambda}{\nu}\Bigr] = \sigma_+ \sigma_- = (1 + \bar u + r_+)(1 - \bar u + r_-) = 1 - \bar u^2 + O(n^{-2}) = 1 + O(n^{-2}).
+\]
+Applying the second inequality in~\eqref{eq:walks:multi-var} to $g := n(\lambda/\nu - 1)$ on $\supp(\nu)$ (which satisfies $\lambda(g^2) = n^2\norm{\lambda/\nu - 1}_{L^2(\lambda)}^2 = O(1)$ and $\lambda(g) = n(\E_\lambda[\lambda/\nu] - 1) = O(1/n)$), and noting that the constant $-(p+\beta)$ cancels in $R_i(g) = n(\lambda(A_i) - m_i)/z_i$, we find using $(q-1)/(n-1) = L/((n-L)(n-1)) = O(n^{-2})$ that
+\[
+\E_\mu\biggl[\biggl(\frac{n(\lambda(A_i) - m_i)}{z_i}\biggr)^2\biggr] \le \frac{q-1}{n-1}\lambda(g^2) + \frac{n-q}{n-1}\lambda(g)^2 = O(n^{-2}).
+\]
+Because $0 < z_i = m_i - p - \beta < 1$ for every $i \in \supp(\mu)$, we have $\E_\mu[(n(\lambda(A_i) - m_i))^2] = O(n^{-2})$, so $n(\lambda(A_i) - m_i) \to 0$ in $\mu$-probability.
+
+Next we perturb the shift $\beta$ to $\beta' := (1+\theta)\beta > 0$ for any $\theta \in (-1,1)$, keeping the walk, measures, and all other columns fixed. We claim that
+\[
+\E_\mu\Bigl[\Bigl((1+\theta)\Bigl(1 - \theta\frac{\beta}{z_i}\Bigr)_+\Bigr)^n\Bigr] \le 1 \qquad (\theta \in (-1,1)).
+\]
+Indeed, if $(1+\theta)\beta \le 1$, then $\beta' \in (0,1]$ is an admissible shift; for every $i \in \supp(\mu)$, $z'_i = m_i - p - (1+\theta)\beta = z_i(1 - \theta\beta/z_i)$, so $\beta'(z'_i)_+/(\beta z_i) = (1+\theta)(1 - \theta\beta/z_i)_+$, and maximality (dropping rows with $\mu_i = 0$) gives the claim. On the other hand, if $(1+\theta)\beta > 1$, then for every $i \in \supp(\mu)$ we have $m_i \le 1$ and hence $z_i - \theta\beta = m_i - p - (1+\theta)\beta < 1 - p - 1 = -p < 0$, so $(1 - \theta\beta/z_i)_+ = 0$ identically and the left-hand side equals $0 \le 1$. Now fix $\eps \in (0,1)$ and choose $\theta \in (0, \eps/(1+\eps))$ (so $\theta < 1/2$ and $\pm\theta \in (-1,1)$). On $\{\beta/z_i \le 1-\eps\}$, we have $(1+\theta)(1 - \theta\beta/z_i)_+ \ge (1+\theta)(1 - \theta(1-\eps)) = 1 + \theta(\eps - \theta(1-\eps)) =: 1 + \delta_- > 1$, yielding $\mu(\beta/z_i \le 1-\eps) \le (1 + \delta_-)^{-n} \to 0$. Applying the claim with $-\theta$ in place of $\theta$, on $\{\beta/z_i \ge 1+\eps\}$ we have $(1-\theta)(1 + \theta\beta/z_i)_+ \ge (1-\theta)(1 + \theta(1+\eps)) = 1 + \theta(\eps - \theta(1+\eps)) =: 1 + \delta_+ > 1$, yielding $\mu(\beta/z_i \ge 1+\eps) \le (1 + \delta_+)^{-n} \to 0$. Since $\delta_\pm > 0$ depend only on $(\eps, \theta)$ and not on $\beta$, it follows that $\beta/z_i \to 1$ in $\mu$-probability uniformly in $\beta \in (0,1)$. Define $\rho_i := (m_i/z_i)/(2 + p/\beta)$ on $\supp(\mu)$. From $m_i = z_i + p + \beta$, we have $m_i/z_i = 1 + (1 + p/\beta)(\beta/z_i)$, and hence
+\[
+\abs{\rho_i - 1} = \frac{1 + p/\beta}{2 + p/\beta}\Bigl\lvert\frac{\beta}{z_i} - 1\Bigr\rvert \le \Bigl\lvert\frac{\beta}{z_i} - 1\Bigr\rvert,
+\]
+because $(1 + p/\beta)/(2 + p/\beta) \in (1/2, 1)$ for all $\beta > 0$ and $p > 0$. Thus $\rho_i \to 1$ in $\mu$-probability uniformly even as $\beta \to 0^+$.
+
+Restoring the column index $j \in I$ (which ranges over a finite set), for each integer $\ell \ge 1$ there exists an index $N_\ell$ (with $N_1 < N_2 < \cdots$) such that for all $n \ge N_\ell$ in our sequence, the set of rows $i \in \supp(\mu)$ satisfying $\abs{n(\lambda_j(A_{ij}) - m_{ij})} \le 1/\ell$ and $\abs{\rho_{ij} - 1} \le 1/\ell$ for all $j \in I$ has $\mu$-measure at least $1 - 1/\ell$. Taking $\ell(n) := \max\{\ell : N_\ell \le n\} \to \infty$ produces good row sets $G = G_n \subseteq \supp(\mu)$ with $\mu(G) \to 1$ and
+\[
+\eps_n := \sup_{i \in G,\, j \in I} \max\bigl\{\abs{n(\lambda_j(A_{ij}) - m_{ij})},\, \abs{\rho_{ij} - 1}\bigr\} \longrightarrow 0.
+\]
+
+We now construct tilted test measures and Gram matrices on $G$. Fix a good pivot $v \in G$ and an admissible tilt vector $t = (t_j)_{j \in I} \in \mathcal{T}$. For each $j \in I$, since $v \in \supp(\mu)$, we have $z_{vj} = m_{vj} - p_j - \beta_j > 0$, so $p_j < p_j + \beta_j < m_{vj} \le 1$. Define on $\supp(\nu_j)$ the tilt factor
+\[
+g_{v,j}(y) := 1 + t_j\Bigl(\frac{A_{vj}(y)}{m_{vj}} - 1\Bigr).
+\]
+We check that $g_{v,j}$ is nonnegative and uniformly bounded. When $A_{vj}(y) = 0$, we have $g_{v,j}(y) = 1 - t_j \in [0,\, 1/(1-p_j)]$, vanishing precisely when $t_j = 1$. When $A_{vj}(y) = 1$, we have $g_{v,j}(y) = 1 + t_j(1/m_{vj} - 1)$; because $m_{vj} > p_j$, we have $0 \le 1/m_{vj} - 1 < (1-p_j)/p_j$, so even at the extreme negative tilt $t_j = -p_j/(1-p_j)$ we obtain $g_{v,j}(y) > 1 - \frac{p_j}{1-p_j}\cdot\frac{1-p_j}{p_j} = 0$, while for $t_j \ge 0$ we have $g_{v,j}(y) \le 1/m_{vj} < 1/p_j$. Hence $0 \le g_{v,j}(y) \le \Gamma_j := \max\{1/p_j,\, 1/(1-p_j)\}$ uniformly over all $v \in G$ and $t \in \mathcal{T}$ (note $\Gamma_j \ge 2$). Furthermore, $\nu_j(g_{v,j}) = 1 + t_j(m_{vj}/m_{vj} - 1) = 1$, so $\tilde\nu_j := \nu_j g_{v,j}$ is a probability vector on $Y_j$ with $\supp(\tilde\nu_j) \subseteq \supp(\nu_j)$. Note also that if $m_{vj} = 1$, then $A_{vj} \equiv 1$ on $\supp(\nu_j)$ and therefore $g_{v,j} \equiv 1$ on $\supp(\nu_j)$.
+
+We next bound the $\ell^{q_j}$-norm ratio of $\tilde\nu_j$ to $\nu_j$, raised to the power $n$, which equals $[\lambda_j(g_{v,j}^{q_j})]^{n/q_j}$. For each $j \in I$, recall that $q_j \in (1,2)$ since $n > 2\max_{j'} L_{j'} + 2$. For every $x \in (0, \Gamma_j]$, Taylor's formula in the exponent around $1$ gives
+\[
+x^{q_j} - x - (q_j - 1)x\log x = \int_1^{q_j} (q_j - \sigma) x^\sigma (\log x)^2 \, d\sigma.
+\]
+On $(0, 1] \times [1,2]$, $0 \le x^\sigma (\log x)^2 \le x(\log x)^2 \le 4e^{-2}$, and on $[1, \Gamma_j] \times [1,2]$, $0 \le x^\sigma (\log x)^2 \le \Gamma_j^2 (\log \Gamma_j)^2$. Since both sides vanish at $x = 0$ under $0\log 0 = 0$, setting $\Lambda_j := \max\{4e^{-2},\, \Gamma_j^2(\log \Gamma_j)^2\}$ gives
+\[
+0 \le x^{q_j} - x - (q_j - 1)x\log x \le \frac{\Lambda_j}{2}(q_j - 1)^2 = O(n^{-2}) \qquad (x \in [0, \Gamma_j]).
+\]
+Taking the $\lambda_j$-expectation at $x = g_{v,j}$, we observe three estimates uniform over $v \in G$ and $t \in \mathcal{T}$. First, since $m_{vj} > p_j$ and $n(\lambda_j(A_{vj}) - m_{vj}) = o(1)$ uniformly on $G$, we have $\lambda_j(g_{v,j}) = 1 + (t_j/m_{vj})(\lambda_j(A_{vj}) - m_{vj}) = 1 + o(1/n)$. Second, $\nu_j(g_{v,j}\log g_{v,j}) = D(m_{vj}, t_j)$ for all $m_{vj} \in (p_j, 1]$ (directly from the two values of $g_{v,j}$ when $m_{vj} < 1$, and because $g_{v,j} \equiv 1$ on $\supp(\nu_j)$ gives $0 = D(1, t_j)$ when $m_{vj} = 1$). Third, since $\abs{x\log x} \le \max\{e^{-1},\, \Gamma_j\log \Gamma_j\}$ on $[0, \Gamma_j]$ and $\sum \abs{\lambda_j - \nu_j} = O(1/n)$, we have $\lambda_j(g_{v,j}\log g_{v,j}) = D(m_{vj}, t_j) + O(1/n)$. Because $q_j - 1 = O(1/n)$, it follows that $\lambda_j(g_{v,j}^{q_j}) = 1 + (q_j - 1)D(m_{vj}, t_j) + o(1/n)$ uniformly. Using $1 + u \le e^u$, $n(q_j - 1)/q_j = L_j$, and the monotonicity $D(m_{vj}, t_j) \le D(p_j, t_j)$ of Lemma~\ref{lem:walks:div} (covering $m_{vj} = 1$ as well as boundary tilts), we conclude that
+\[
+[\lambda_j(g_{v,j}^{q_j})]^{n/q_j} \le \exp\bigl(L_j D(m_{vj}, t_j) + o(1)\bigr) \le \exp\bigl(L_j D(p_j, t_j) + o(1)\bigr),
+\]
+uniformly over $v \in G$ and $t \in \mathcal{T}$.
+
+On $G \times G$, define for each $j \in I$ the matrix
+\[
+x_j(v,i) := n\Bigl(2 + \frac{p_j}{\beta_j}\Bigr)\nu_j\biggl[\Bigl(\frac{A_{vj}}{m_{vj}} - 1\Bigr)\Bigl(\frac{A_{ij}}{m_{ij}} - 1\Bigr)\biggr].
+\]
+Each $x_j$ is a positive semidefinite Gram matrix on $G$: setting $H_j := \R^{\supp(\nu_j)}$ and defining $\phi_j(v) \in H_j$ by $\phi_j(v)_y := \sqrt{n(2 + p_j/\beta_j)\nu_j(y)}\,(A_{vj}(y)/m_{vj} - 1)$, we have $x_j(v,i) = \ip{\phi_j(v)}{\phi_j(i)}$ because the positive factor $n(2 + p_j/\beta_j)$ does not depend on $v$ or $i$. For any $v, i \in G$ and column $j \in I$ (dropping $j$ briefly), using $\nu(A_v/m_v - 1) = 0$ and $\nu(A_i - p - \beta) = z_i$ gives
+\[
+\begin{aligned}
+\tilde z_i &= \nu\bigl(g_v(A_i - p - \beta)\bigr) = z_i + t\,\nu\biggl[\Bigl(\frac{A_v}{m_v} - 1\Bigr)(A_i - m_i)\biggr]\\
+&= z_i + t m_i\,\nu\biggl[\Bigl(\frac{A_v}{m_v} - 1\Bigr)\Bigl(\frac{A_i}{m_i} - 1\Bigr)\biggr].
+\end{aligned}
+\]
+Dividing by $z_i > 0$ and recalling $\rho_{ij} = (m_{ij}/z_{ij})/(2 + p_j/\beta_j)$, the factor $n(2 + p_j/\beta_j)$ cancels identically to yield $\tilde z_{ij}/z_{ij} = 1 + t_j x_j(v,i)\rho_{ij}/n$. Holding the shifts $\beta_j$ fixed, the row-product ratio at $(v,i)$ is therefore exactly
+\[
+H_t(v,i) := \prod_{j \in I}\biggl(1 + \frac{t_j x_j(v,i)\rho_{ij}}{n}\biggr)_+^n.
+\]
+
+Let $\tilde s_j := \abs{\supp(\tilde\nu_j)}$. Since $\supp(\tilde\nu_j) \subseteq \supp(\nu_j)$, we have $1 \le \tilde s_j \le s_j$ and thus $(\tilde s_j / s_j)^\eta \le 1$. For any unrestricted test $t \in \mathcal{T}$ (at the same walk), dropping rows outside $G$ and applying maximality $M(\tilde\nu) \le M(\nu)$ gives
+\begin{equation}\label{eq:walks:multi-unrest}
+\sum_{i \in G} \mu_i H_t(v,i) \le \frac{V(\tilde\nu)}{V(\nu)} \le \prod_{j \in I}[\lambda_j(g_{v,j}^{q_j})]^{n/q_j}\Bigl(\frac{\tilde s_j}{s_j}\Bigr)^\eta \le e^{K_L(t) + o(1)}.
+\end{equation}
+For any color $a \in [r]$ and any response test $t \in \mathcal{T}_a$, we similarly obtain
+\begin{equation}\label{eq:walks:multi-resp}
+\sum_{i \in G \cap N_a(v)} \mu_i H_t(v,i) \le e^{K_L(t) - u_a + o(1)}.
+\end{equation}
+To verify~\eqref{eq:walks:multi-resp}, note that if $X \cap N_a(v) = \emptyset$, then $G \cap N_a(v) = \emptyset$ and the left-hand side is $0$. Otherwise $X' := X \cap N_a(v)$ is nonempty. When $a \in I$, we have $m_{va} > p_a > 0$, which ensures that $Y'_a := Y_a \cap N_a(v)$ is nonempty (as also follows from $X' \subseteq Y'_a$), and the requirement $t_a = 1$ forces $g_{v,a} = m_{va}^{-1}\ind_{N_a(v) \cap Y_a}$, so $\tilde\nu_a$ is a valid probability vector supported in $Y'_a$; for $j \in I \setminus \{a\}$, $Y'_j = Y_j$ is unchanged. Appending step $(v,a)$ therefore yields a valid nonempty walk with $h'_a = h_a + 1$, multiplying $e^{\sum_c u_c h_c}$ by $e^{u_a}$. Maximality $M(\text{new}) \le M(\text{old})$, together with $(\tilde s_j / s_j)^\eta \le 1$, establishes~\eqref{eq:walks:multi-resp}. All $o(1)$ errors in~\eqref{eq:walks:multi-unrest} and~\eqref{eq:walks:multi-resp} are uniform over $v \in G$ and over any fixed finite family of tilts $t \in \mathcal{T}$.
+
+We next establish uniform moment bounds for $x_j(v,i)$ using auxiliary coordinate tests. Fix $c := \frac{1}{2}\min\{1,\, \min_{j \in I} p_j/(1-p_j)\} > 0$, and let $e_j \in \R^I$ be the $j$-th standard basis vector. The $2\abs{I}$ vectors $\pm c e_j$ belong to $\mathcal{T}$ and are used solely as auxiliary unrestricted tests in~\eqref{eq:walks:multi-unrest} to derive moment bounds; they are not added to $B(x)$ or to~\eqref{eq:walks:price}. For all sufficiently large $n$, we have $\rho_{ij} \ge 1/2$ uniformly for all $i \in G$ and $j \in I$. Fix any integer $k \ge 1$. For every $n \ge k$ and every $(v,i) \in G \times G$, choosing the sign matching $\sgn(x_j(v,i))$ and applying Bernoulli's inequality $(1 + w)^\alpha \ge 1 + \alpha w$ with real exponent $\alpha = n/k \ge 1$ and $w = c\abs{x_j(v,i)}/(2n) \ge 0$ before raising to the power $k$ gives
+\[
+H_{c e_j}(v,i) + H_{-c e_j}(v,i) \ge \biggl(1 + \frac{c\abs{x_j(v,i)}}{2n}\biggr)^n \ge \biggl(1 + \frac{c\abs{x_j(v,i)}}{2k}\biggr)^k \ge \Bigl(\frac{c}{2k}\Bigr)^k \abs{x_j(v,i)}^k.
+\]
+Multiplying by $\mu_i$, summing over $i \in G$, and applying~\eqref{eq:walks:multi-unrest} to $\pm c e_j$ produces a constant $M_k < \infty$ (depending only on $k$ and the fixed data, independent of $n, W, \beta$) such that for all sufficiently large $n$ (depending on $k$),
+\begin{equation}\label{eq:walks:multi-mom}
+\sup_{v \in G} \sum_{i \in G} \mu_i \abs{x_j(v,i)}^k \le M_k \qquad (j \in I).
+\end{equation}
+
+We now bound both the tail outside a box and the diagonal. Write $P(x) = \sum_{\alpha \ne 0} c_\alpha x^\alpha$ with $c_\alpha \ge 0$, where $\abs{\alpha} := \sum_{j \in I} \alpha_j$, and let $d_P := \deg(P)$ (taking $d_P = 0$ if $P \equiv 0$). Although every $c_\alpha \ge 0$, the variables $x_j(v,i)$ are signed, so $C + P(x(v,i))$ can take negative values; we therefore dominate $\abs{C + P(x(v,i))}$. For any $T \ge 1$, define the bounded box and its complement
+\[
+B_T := \bigl\{(v,i) \in G \times G : \max_{j \in I} \abs{x_j(v,i)} \le T\bigr\}, \qquad B_T^c := (G \times G) \setminus B_T.
+\]
+On $B_T^c$, we have $\max_{j \in I}\abs{x_j(v,i)} > T \ge 1$, so every monomial $x^\alpha$ with $\abs{\alpha} \le d_P$ (including the degree-$0$ constant term $C$) obeys
+\[
+\abs{x(v,i)^\alpha} \le \Bigl(\max_{j \in I} \abs{x_j(v,i)}\Bigr)^{\abs{\alpha}} \le \frac{1}{T}\Bigl(\max_{j \in I} \abs{x_j(v,i)}\Bigr)^{\abs{\alpha}+1} \le \frac{1}{T}\sum_{j \in I} \abs{x_j(v,i)}^{\abs{\alpha}+1}.
+\]
+Summing against $\mu_v \mu_i$ over $B_T^c$, enlarging the sum to $G \times G$, and applying~\eqref{eq:walks:multi-mom} for $1 \le k \le d_P + 1$ yields a constant $C_P < \infty$, independent of both $n$ and $T$, such that for all sufficiently large $n$ (independent of $T$),
+\[
+\sum_{(v,i) \in B_T^c} \mu_v \mu_i \abs{C + P(x(v,i))} \le \frac{C_P}{T}.
+\]
+Next, let $\Delta := \{(v,v) : v \in G\}$ denote the diagonal. Because $x_j(v,v) = n(2 + p_j/\beta_j)(1 - m_{vj})/m_{vj}$ could grow arbitrarily if $\beta_j \to 0$, we do not bound $x_j(v,v)$ pointwise. Instead, applying the Cauchy--Schwarz inequality on $(G \times G, \mu \otimes \mu)$ against $\ind_\Delta$ gives
+\[
+\sum_{v \in G} \mu_v^2 \abs{C + P(x(v,v))} \le \biggl(\sum_{v \in G} \mu_v^2\biggr)^{1/2} \biggl(\sum_{(v,i) \in G \times G} \mu_v \mu_i \bigl(C + P(x(v,i))\bigr)^2\biggr)^{1/2}.
+\]
+Because $\max_{v \in G} \mu_v \le 4^{-n}$, the first factor is at most $(4^{-n}\mu(G))^{1/2} \le 2^{-n}$. For the second factor, every monomial $x^\alpha$ with $1 \le \abs{\alpha} \le d_P$ satisfies $\abs{x(v,i)^\alpha}^2 \le \sum_{j \in I} \abs{x_j(v,i)}^{2\abs{\alpha}}$, so expanding $(C + P(x))^2$ and applying~\eqref{eq:walks:multi-mom} up to order $2 d_P$ (or directly $C$ if $d_P = 0$) shows that the second factor is $O(1)$ uniformly in $n$ and $\beta$. Therefore the diagonal contribution vanishes exponentially in $n$:
+\[
+\sum_{v \in G} \mu_v^2 \abs{C + P(x(v,v))} = O(2^{-n}) \longrightarrow 0 \qquad (n \to \infty).
+\]
+
+On the other hand, on all of $G \times G$ (including the diagonal), tensor-product Gram positivity yields a lower bound. For each nonzero multi-index $\alpha = (\alpha_j)_{j \in I}$, set $\Phi_\alpha(v) := \bigotimes_{j \in I} \phi_j(v)^{\otimes \alpha_j}$ in the tensor-product inner-product space $\mathcal{H}_\alpha := \bigotimes_{j \in I} H_j^{\otimes \alpha_j}$. Then $x(v,i)^\alpha = \ip{\Phi_\alpha(v)}{\Phi_\alpha(i)}_{\mathcal{H}_\alpha}$, so weighting against the symmetric product weights $\mu_v \mu_i$ gives
+\[
+\sum_{(v,i) \in G \times G} \mu_v \mu_i P(x(v,i)) = \sum_{\alpha \ne 0} c_\alpha \biggl\lVert\sum_{v \in G} \mu_v \Phi_\alpha(v)\biggr\rVert_{\mathcal{H}_\alpha}^2 \ge 0,
+\]
+since every $c_\alpha \ge 0$. Adding the constant $C$ gives
+\[
+\sum_{(v,i) \in G \times G} \mu_v \mu_i \bigl(C + P(x(v,i))\bigr) \ge C \mu(G)^2.
+\]
+
+Finally, we combine the bounds and take the limits in the order $n \to \infty$ at fixed $T$, followed by $T \to \infty$. Define the combined weighted response and buffer sum
+\[
+S_n := \sum_{v \in G} \mu_v \biggl[\sum_{a=1}^r \sum_{t \in \mathcal{T}_a} w_{a,t} \sum_{i \in G \cap N_a(v)} \mu_i H_t(v,i) + \sum_{t \in \mathcal{T}_B} b_t \sum_{i \in G} \mu_i H_t(v,i)\biggr].
+\]
+Applying~\eqref{eq:walks:multi-resp} and~\eqref{eq:walks:multi-unrest} together with $\mu(G) \le 1$ yields the upper bound
+\[
+S_n \le \mu(G)\bigl(R_L + o(1)\bigr) \le R_L + o(1) \qquad (n \to \infty),
+\]
+uniformly and independently of $T$. For a lower bound, fix $T \ge 1$. Because all coefficients $w_{a,t}, b_t$ and factors $H_t(v,i)$ are nonnegative, restricting the double sum over $G \times G$ to $B_T \setminus \Delta$ drops only nonnegative terms. Every distinct pair $(v,i) \in B_T \setminus \Delta$ has a unique edge color $c(v,i) \in [r]$ (so $i \in G \cap N_{c(v,i)}(v)$), giving
+\[
+S_n \ge \sum_{(v,i) \in B_T \setminus \Delta} \mu_v \mu_i \biggl(\sum_{t \in \mathcal{T}_{c(v,i)}} w_{c(v,i), t} H_t(v,i) + \sum_{t \in \mathcal{T}_B} b_t H_t(v,i)\biggr).
+\]
+Let $\mathcal{T}_{\mathrm{fin}} := \mathcal{T}_B \cup \bigcup_{a=1}^r \mathcal{T}_a$ (a fixed finite set), and put $M_{\mathcal{T}} := \max_{t \in \mathcal{T}_{\mathrm{fin}},\, j \in I} \abs{t_j}$. On $B_T$, we have $\abs{x_j(v,i)} \le T$ and $\abs{\rho_{ij} - 1} \le \eps_n \to 0$. Thus, for fixed $T$ and all sufficiently large $n$ (depending on $T$), every $u_{ij} := t_j x_j(v,i)\rho_{ij}/n$ satisfies $\abs{u_{ij}} \le 2 M_{\mathcal{T}} T / n \le 1/2$, so the positive part drops out and $\abs{\log(1 + u_{ij}) - u_{ij}} \le u_{ij}^2$ gives $\log H_t(v,i) = t \cdot x(v,i) + o_T(1)$ uniformly on $B_T$ across $t \in \mathcal{T}_{\mathrm{fin}}$. Exponentiating gives $\sup_{(v,i) \in B_T} \abs{H_t(v,i) - e^{t \cdot x(v,i)}} \to 0$ as $n \to \infty$ at fixed $T$. By the first inequality in~\eqref{eq:walks:price}, $F_{c(v,i)}(x) + B(x) \ge C + P(x)$, which yields the lower bound on $B_T \setminus \Delta$
+\[
+S_n \ge \sum_{(v,i) \in B_T \setminus \Delta} \mu_v \mu_i \bigl(C + P(x(v,i))\bigr) - \gamma_n(T),
+\]
+where $\gamma_n(T) \to 0$ as $n \to \infty$ for fixed $T$. Using the disjoint partition $G \times G = (B_T \setminus \Delta) \sqcup B_T^c \sqcup (B_T \cap \Delta)$ together with $B_T \cap \Delta \subseteq \Delta$, we combine the Gram, tail, and diagonal estimates to obtain
+\[
+\begin{aligned}
+\sum_{(v,i) \in B_T \setminus \Delta} \mu_v \mu_i \bigl(C + P(x(v,i))\bigr)
+&\ge \sum_{(v,i) \in G \times G} \mu_v \mu_i \bigl(C + P(x(v,i))\bigr)
+     - \sum_{(v,i) \in B_T^c} \mu_v \mu_i \abs{C + P(x(v,i))}\\
+&\quad - \sum_{v \in G} \mu_v^2 \abs{C + P(x(v,v))}\\
+&\ge C\mu(G)^2 - \frac{C_P}{T} - O(2^{-n}).
+\end{aligned}
+\]
+Putting the upper and lower bounds on $S_n$ together gives
+\[
+R_L + o(1) \ge S_n \ge C\mu(G)^2 - \frac{C_P}{T} - O(2^{-n}) - \gamma_n(T).
+\]
+Fix $T \ge 1$ first and take $\liminf_{n \to \infty}$; since $\mu(G) \to 1$, $O(2^{-n}) \to 0$, and $\gamma_n(T) \to 0$, we obtain
+\[
+R_L \ge C - \frac{C_P}{T}.
+\]
+Now let $T \to \infty$ to deduce $R_L \ge C$, contradicting $R_L < C$. This contradiction proves that $V < 1$ holds at every global maximum for some fixed $n_0$ depending only on the fixed data, completing the proof of~\eqref{eq:walks:multi-out}.
+\end{proof}
+
+\begin{remark}[Clique avoidance along simultaneous walks]\label{rem:walks:multi-clique}
+If the $r$-edge-coloring on $W$ in Theorem~\ref{thm:multi-walk} contains no monochromatic clique of order $k_a$ in color $a$ for each $a \in [r]$, then at any walk state $(X, (Y_j)_{j \in I})$ with step counts $(h_a)_{a=1}^r$, the $h_j$ pivots chosen in an active color $j \in I$ form a monochromatic clique of color $j$ disjoint from $Y_j$ and joined in color $j$ to every vertex of $Y_j$ (because the active row set always satisfies $X \subseteq Y_j$). Hence $Y_j$ avoids a clique of order $k_j - h_j$ in color $j$ and orders $k_a$ in all other colors $a \ne j$. This is why an upper bound on $\log\abs{Y_j}$ that is linear in the remaining order $k_j - h_j$ in color $j$ matches the step price $u_j h_j$ directly.
+\end{remark}

@@ -1,0 +1,88 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Multicolor Ramsey Bounds by Simultaneous Common Neighborhoods},pdfauthor={Thomas Shanahan (ORCID 0009-0002-8914-5603)}}
+\emergencystretch=3em
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Shared mathematical notation across all sections (do not redefine in sections).
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\abs}[1]{\lvert #1 \rvert}
+\newcommand{\norm}[1]{\lVert #1 \rVert}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\newcommand{\floor}[1]{\lfloor #1 \rfloor}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\conv}{conv}
+\DeclareMathOperator{\sgn}{sgn}
+
+\title[Multicolor Ramsey Bounds by Simultaneous Neighborhoods]{Multicolor Ramsey Bounds by Simultaneous Common Neighborhoods}
+
+\author{Thomas Shanahan}
+\address{Independent}
+\thanks{Independent. ORCID: \href{https://orcid.org/0009-0002-8914-5603}{0009-0002-8914-5603}.}
+\date{December 2026}
+
+\subjclass[2020]{05C55, 05D10}
+\keywords{multicolor Ramsey numbers, book algorithm, simultaneous neighborhoods, Schur-positive polynomials, exact rational certificates}
+
+\begin{document}
+
+\begin{abstract}
+Let $R_r(k)$ denote the least integer $N$ such that every $r$-edge-coloring of $K_N$ contains a monochromatic $K_k$. We establish computer-assisted exponential upper bounds for $r \in \{3,4,5\}$, analytic upper bounds for general fixed palettes, and a conditional obstruction for a scalar recursive proof model.
+
+For $r \in \{3,4,5\}$, we prove that $\log R_r(k) \le H_r k + O(1)$ for every positive integer $k$, and hence $R_r(k) \le e^{\gamma_r k} < b_r^k$ for all sufficiently large $k$, with exact rational constants
+$(H_3,\gamma_3,b_3) = (2.9539,\, 295391/100000,\, 19.19)$,
+$(H_4,\gamma_4,b_4) = (5.219339,\, 521934/100000,\, 184.82)$, and
+$(H_5,\gamma_5,b_5) = (7.852,\, 785201/100000,\, 2571)$,
+improving on the Erd\H{o}s--Szekeres bases $27$, $256$, and $3125$. The proof combines one-column and simultaneous-column variational walk estimates, a bootstrapped piecewise-affine profile for one fixed target, a $95$-stage hierarchy of asymmetric column weights and page slopes, and pointwise certificates for symmetric nonnegative-coefficient polynomials of degrees $7$, $9$, and $18$.
+
+For general fixed palettes, an explicit product polynomial with geometrically spaced roots yields $\limsup_{k \to \infty} k^{-1} \log R_r(k) \le r\log r - 2^{-27}/(\log r)^2$ for every fixed integer $r \ge 2^{36}$, while a self-contained elementary argument yields eventual saving $k/(40000000 r)$ for every fixed integer $r \ge 2$. Both general rates are asymptotically weaker in $r$ than the $ck\log r$ saving reported in the December 2026 revision of Yang and Mao.
+
+Finally, we analyze a scalar recursive accounting model that charges each page separately at normalized degree proportions, allowing changing active sets, pooled or integral tilts, and arbitrary finite-Gram-positive remainders. Within this model, every valid diagonal rate satisfies $F(1,\dots,1) \ge r\log r - (2^{36}+2^{15})\log r$, precluding a saving proportional to $rk$. For a single balanced ordinary-entropy projection at $p_i = 1/r$ with $r \ge 2^{36}$, the optimal local saving lies between $2^{-36}/(r^2 \log^4 r)$ and $2^{48}/r^2$. This obstruction is conditional on the accounting model and yields no lower bound on Ramsey numbers. We assert no effective threshold for $k$, no optimality, and no uniform bound of the form $(cr)^{rk}$ with $c < 1$. All finite inequalities are checked in exact integer and rational arithmetic by two independent standard-library Python verifiers sharing no computational code.
+\end{abstract}
+
+\maketitle
+
+\input{sections/01_intro}
+\input{sections/02_walks}
+\input{sections/03_profiles}
+\input{sections/04_stack}
+\input{sections/05_schur}
+\input{sections/06_general}
+\input{sections/07_barrier}
+\input{sections/08_repro}
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

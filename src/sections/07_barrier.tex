@@ -1,0 +1,623 @@
+\section{Obstructions in the scalar recursive model}\label{sec:barrier}
+
+In this section we establish two conditional obstructions for scalar recursive page estimates at the level of leading logarithmic coefficients as $k \to \infty$ for a fixed palette size $r \ge 2$. The first result, Theorem~\ref{thm:barrier-global}, shows that within a recursive scalar accounting model permitting changing active sets, pooled or integral tilts, and arbitrary finite-Gram-positive remainders, every valid diagonal rate satisfies $F(1,\dots,1) \ge r\log r - (2^{36}+2^{15})\log r$. The second result, Theorem~\ref{thm:barrier-local}, bounds the saving of a single projection from ordinary entropy pages at the balanced input $p_i = 1/r$ by $2^{48}/r^2$ whenever $r \ge 2^{36}$. Both proofs rely on dual families of finite Gram matrices. Both results constrain proof methods conforming to the specified scalar recursive accounting rules and yield no unconditional lower bound on Ramsey numbers. Throughout this section we use natural logarithms.
+
+\subsection{The scalar recursive model and preliminary estimates}
+
+We begin by specifying the state space, the generalized class of Gram price certificates, and the recursive accounting rules.
+
+\begin{definition}[Scalar recursive model and generalized Gram certificates]\label{def:barrier-model}
+Fix an integer $r \ge 2$. Normalize clique targets by $k$, so that a state is a vector $x = (x_1,\dots,x_r) \in [0,1]^r$, where zero coordinates represent deleted colors. For each $x \in [0,1]^r$, define the surviving palette and total target mass by
+\begin{equation}\label{eq:barrier:state}
+ S_+(x) = \{i \in \{1,\dots,r\} : x_i > 0\}, \qquad n(x) = \sum_{i \in S_+(x)} x_i.
+\end{equation}
+Whenever $n(x) > 0$, set, for each $i \in S_+(x)$,
+\begin{equation}\label{eq:barrier:entropy}
+ p_i = \frac{x_i}{n(x)}, \qquad \ell_i = \log\frac{1}{p_i}, \qquad E(x) = \sum_{i \in S_+(x)} x_i \ell_i,
+\end{equation}
+and set $E(0) = 0$. Under the convention $0\log 0 = 0$, the entropy function $E(x) = n(x)\log n(x) - \sum_{i \in S_+(x)} x_i \log x_i$ extends continuously to all of $[0,1]^r$.
+
+Fix a state $x \in [0,1]^r$ with $\abs{S_+(x)} \ge 2$, and write $p = (p_i)_{i \in S_+(x)}$; note that $0 < p_i < 1$ and $\ell_i > 0$ for every $i \in S_+(x)$. Recall from Lemma~\ref{lem:walks:div} that for $0 < p_a < 1$ and $t_a \in [-p_a/(1-p_a), 1]$, with $q_a = p_a + (1-p_a)t_a$,
+\begin{equation}\label{eq:barrier:div}
+ D(p_a, t_a) = q_a \log\frac{q_a}{p_a} + (1-q_a)\log\frac{1-q_a}{1-p_a},
+\end{equation}
+with $0\log 0 = 0$. A \emph{generalized Gram price certificate} at $p$ consists of:
+\begin{enumerate}
+ \item a subset $I_{\mathrm{act}} \subseteq S_+(x)$ of active colors, column weights $J_i > 0$ for $i \in I_{\mathrm{act}}$ with $J_i = 0$ for $i \in S_+(x) \setminus I_{\mathrm{act}}$, and real pivot prices $(u_i)_{i \in S_+(x)}$;
+ \item a real constant $C$ and a measurable remainder function $P : \R^{I_{\mathrm{act}}} \to \R$ satisfying $\E[P(X)] \ge 0$ whenever $X = (G^{(a)}_{U,V})_{a \in I_{\mathrm{act}}}$ is formed from any finite family of positive semidefinite Gram matrices $(G^{(a)})_{a \in I_{\mathrm{act}}}$ on a common finite index set $\Omega$, evaluated at two independent uniform random indices $U, V \in \Omega$;
+ \item finite nonnegative exponential sums
+ \begin{equation}\label{eq:barrier:resp}
+  R_i(X) = \sum_{t} w_{i,t} e^{t \cdot X} \quad (i \in S_+(x)), \qquad B(X) = \sum_{t} b_t e^{t \cdot X}
+ \end{equation}
+ with nonnegative weights $w_{i,t}, b_t \ge 0$ over tilt vectors $t = (t_a)_{a \in I_{\mathrm{act}}}$ in the compact box $\prod_{a \in I_{\mathrm{act}}} [-p_a/(1-p_a), 1]$, where every tilt $t$ occurring in $R_i$ satisfies $t_i = 1$ whenever $i \in I_{\mathrm{act}}$ (and no coordinate restriction is imposed on tilts in $R_i$ for $i \in S_+(x) \setminus I_{\mathrm{act}}$ or in $B$).
+\end{enumerate}
+Writing $K(t) = \sum_{a \in I_{\mathrm{act}}} J_a D(p_a, t_a)$ (with $K(t) = 0$ if $I_{\mathrm{act}} = \emptyset$), the certificate must satisfy the pointwise lower bound and strict fee inequality
+\begin{equation}\label{eq:barrier:b2}
+ R_i(X) + B(X) \ge C + P(X) \quad (\forall\, X \in \R^{I_{\mathrm{act}}},\ i \in S_+(x)),
+ \qquad
+ C > \sum_{i \in S_+(x),\, t} w_{i,t} e^{K(t) - u_i} + \sum_{t} b_t e^{K(t)}.
+\end{equation}
+We denote by $\mathcal{C}_{B2}(p)$ the set of all generalized Gram price certificates at $p$, and by $\mathcal{C}_{\mathrm{multi}}(p)$ the set of polynomial price certificates satisfying~\eqref{eq:walks:price} in Theorem~\ref{thm:multi-walk} at $p$. One may also replace the finite sums in~\eqref{eq:barrier:resp} by integrals $R_i(X) = \int e^{t \cdot X}\,d\mu_i(t)$ and $B(X) = \int e^{t \cdot X}\,d\nu(t)$ against nonnegative Borel measures $\mu_i, \nu$ on the compact tilt box $\prod_{a \in I_{\mathrm{act}}} [-p_a/(1-p_a), 1]$ (with $\mu_i$ supported on $\{t_i = 1\}$ when $i \in I_{\mathrm{act}}$) whose total fee $\sum_{i \in S_+(x)} \int e^{K(t) - u_i}\,d\mu_i(t) + \int e^{K(t)}\,d\nu(t)$ is strictly less than $C$.
+
+A finite-valued lower semicontinuous function $F : [0,1]^r \to [0,\infty)$ belongs to the \emph{scalar recursive model} if, at every state $x \in [0,1]^r$ with $\abs{S_+(x)} \ge 2$, at least one of the following three rules holds:
+\begin{enumerate}
+ \item[(R1)] $F(x) \ge E(x)$;
+ \item[(R2)] there exists $i \in S_+(x)$ such that
+ \begin{equation}\label{eq:barrier:r2}
+  \limsup_{s \downarrow 0} \frac{F(x) - F(x - s e_i)}{s} \ge \ell_i,
+ \end{equation}
+ where $e_i$ denotes the $i$-th standard basis vector of $\R^r$ and $0 < s \le x_i$;
+ \item[(R3)] for every tolerance $\omega > 0$, there exists a generalized Gram price certificate in $\mathcal{C}_{B2}(p)$ at $p = p(x)$ such that
+ \begin{equation}\label{eq:barrier:b1}
+  \Bigl(1 + \sum_{i \in S_+(x)} J_i\Bigr)\bigl(F(x) + \omega\bigr)
+  \ge \sup_{0 \le d_i \le x_i\ (i \in S_+(x))}
+      \sum_{i \in S_+(x)} \bigl[u_i d_i + J_i F(x - d_i e_i)\bigr].
+ \end{equation}
+\end{enumerate}
+Throughout this section, at any state $x \in [0,1]^r$, all color indices $i$ in Rules (R1)--(R3) and in~\eqref{eq:barrier:b2}--\eqref{eq:barrier:b1} range over the surviving palette $S_+(x) = \{i \in \{1,\dots,r\} : x_i > 0\}$, so that $0 < p_i < 1$ whenever $\abs{S_+(x)} \ge 2$, and deleted colors with $x_i = 0$ carry no column weight $J_i$ and no response term.
+\end{definition}
+
+We record several structural properties of Definition~\ref{def:barrier-model}. First, any strategy that succeeds for all color-degree distributions must succeed in particular when the color-$i$ degree proportions equal $p_i = x_i / n(x)$. Moreover, by Lemma~\ref{lem:walks:div}, whenever $0 < p'_a \le p_a < 1$ we have $[-p'_a/(1-p'_a), 1] \subseteq [-p_a/(1-p_a), 1]$ and $D(p_a, t_a) \le D(p'_a, t_a)$ for every $t_a \in [-p'_a/(1-p'_a), 1]$. Thus any price certificate valid at smaller thresholds $p'_a \le p_a$ remains valid at $p$. Second, rule~(R2) captures a single-color neighborhood step: a vertex with color-$i$ degree fraction at most $p_i$ satisfies $\log\abs{N_i(v)} \le \log N - \ell_i$, so verifying $\log N \le k F(x)$ from $\log\abs{N_i(v)} \le k F(x - s e_i)$ requires $F(x) - F(x - s e_i) \ge s \ell_i - o(s)$ as $s \downarrow 0$. Third, the walk estimate~\eqref{eq:walks:multi-out} of Theorem~\ref{thm:multi-walk}, when applied by bounding every allowed count vector $(d_i)$ separately with page estimates $\widetilde{F}_i(x - d_i e_i) \ge F(x - d_i e_i)$ depending only on the own-color decrement $d_i$, implies~\eqref{eq:barrier:b1} with $\omega = 0$. Allowing $\omega > 0$ accommodates infima over certificates whose parameters $(I_{\mathrm{act}}, J_i, u_i, R_i, B, C, P)$ vary freely with $(x, \omega)$ without assuming attainment. Fourth, requiring~\eqref{eq:barrier:b1} only on the open box $\prod_{i \in S_+(x)} (0, x_i)$ automatically implies~\eqref{eq:barrier:b1} on the closed box $\prod_{i \in S_+(x)} [0, x_i]$: the supremum separates across coordinates $i \in S_+(x)$, and for any endpoint $d_i^* \in \{0, x_i\}$, choosing $d_i^{(m)} \in (0, x_i)$ with $d_i^{(m)} \to d_i^*$ yields, by lower semicontinuity of $F$ and $J_i \ge 0$,
+\[
+ u_i d_i^* + J_i F(x - d_i^* e_i)
+ \le \liminf_{m \to \infty} \bigl[u_i d_i^{(m)} + J_i F(x - d_i^{(m)} e_i)\bigr]
+ \le \sup_{0 < d_i < x_i} \bigl[u_i d_i + J_i F(x - d_i e_i)\bigr].
+\]
+Likewise, the pointwise minimum of finitely many continuous (or lower semicontinuous) functions obeying Rules~(R1)--(R3) remains lower semicontinuous and obeys Rules~(R1)--(R3), since replacing a function by a smaller lower envelope at $x - s e_i$ or $x - d_i e_i$ can only strengthen~(R2) and relax~\eqref{eq:barrier:b1}. Note also that allowing $[0,\infty]$-valued $F$ would not change Theorem~\ref{thm:barrier-global}, because any negative minimizer of $F - G$ satisfies $F(x) < G(x) < \infty$. Finally, for integral responses against nonnegative Borel measures $\mu_i, \nu$, the nonnegativity $K(t) \ge 0$ implies that finite fee forces $\mu_i$ and $\nu$ to be finite measures; since every dual test variable $X$ constructed in our proofs lives on a finite probability space, Tonelli's theorem exchanges expectation and integration with no further hypotheses.
+
+We next show that $\mathcal{C}_{B2}(p)$ strictly contains both the simultaneous-column polynomial certificates of Theorem~\ref{thm:multi-walk} and the one-column scalar tangent prices of Theorem~\ref{thm:one-walk}.
+
+\begin{proposition}\label{prop:barrier:embed}
+Let $x \in [0,1]^r$ satisfy $\abs{S_+(x)} \ge 2$, and put $p = (p_i)_{i \in S_+(x)}$.
+\begin{enumerate}
+ \item[(a)] Every polynomial price certificate satisfying~\eqref{eq:walks:price} at $p$ lies in $\mathcal{C}_{B2}(p)$, and the inclusion is strict: $\mathcal{C}_{\mathrm{multi}}(p) \subsetneq \mathcal{C}_{B2}(p)$.
+ \item[(b)] Suppose $1 \in S_+(x)$, $0 < y, z < 1$, $J > 0$, and real prices $a$ and $(b_i)_{i \in S_+(x) \setminus \{1\}}$ satisfy~\eqref{eq:walks:o1} of Theorem~\ref{thm:one-walk} at $p_1$ (with at least one of the two price inequalities strict):
+ \begin{equation}\label{eq:barrier:o1-embed}
+  a \ge -\log p_1 + \frac{-\log(1-y) + y(1-z)/z}{J},
+  \qquad
+  \sum_{i \in S_+(x) \setminus \{1\}} e^{-b_i} \le y \exp\bigl((1-z)(1-y) - J D(p_1, z)\bigr).
+ \end{equation}
+ Then setting $I_{\mathrm{act}} = \{1\}$, $J_1 = J$, $J_i = 0$ for $i \ne 1$, $u_1 = Ja$, and $u_i = b_i$ for $i \ne 1$ yields a certificate in $\mathcal{C}_{\mathrm{multi}}(p) \subsetneq \mathcal{C}_{B2}(p)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(a), let a certificate in $\mathcal{C}_{\mathrm{multi}}(p)$ have active set $I_{\mathrm{act}} \subseteq S_+(x)$ and remainder polynomial $P(X) = \sum_{\alpha} c_\alpha \prod_{a \in I_{\mathrm{act}}} X_a^{\alpha_a}$ with $c_\alpha \ge 0$ and $c_0 = 0$. Given any finite family of Gram matrices $G^{(a)}_{u,v} = \ip{\phi_a(u)}{\phi_a(v)}$ ($a \in I_{\mathrm{act}}$) on a common finite index set $\Omega$, each monomial $\prod_{a \in I_{\mathrm{act}}} (G^{(a)}_{u,v})^{\alpha_a}$ equals the inner product of the tensor-product vectors $\psi_\alpha(u) = \bigotimes_{a \in I_{\mathrm{act}}} \phi_a(u)^{\otimes \alpha_a}$ and $\psi_\alpha(v)$. Evaluating at independent uniform indices $U, V \in \Omega$ therefore gives
+\[
+ \E\Bigl[\prod_{a \in I_{\mathrm{act}}} X_a^{\alpha_a}\Bigr]
+ = \Bigl\lVert \frac{1}{\abs{\Omega}} \sum_{u \in \Omega} \psi_\alpha(u) \Bigr\rVert^2 \ge 0.
+\]
+Summing over $\alpha$ with $c_\alpha \ge 0$ shows that $\E[P(X)] \ge 0$, so the certificate belongs to $\mathcal{C}_{B2}(p)$. To verify strict inclusion, choose a fixed color $a_0 \in S_+(x)$ and apply part~(b) below (with $1$ relabeled as $a_0$ and sufficiently large prices $a, b_i$) to obtain a certificate $(R_i, B, C, P) \in \mathcal{C}_{\mathrm{multi}}(p)$ with $I_{\mathrm{act}} = \{a_0\}$. Let $\Delta > 0$ be its strict fee slack in~\eqref{eq:barrier:b2}, and pick $\delta \in (0, \Delta e^{-J_{a_0} \ell_{a_0}})$. Replacing $B(X)$ by $\widetilde{B}(X) = B(X) + \delta e^{X_{a_0}}$ (using the valid tilt $t_{a_0} = 1$, whose charge is $J_{a_0} \ell_{a_0}$) and $P(X)$ by $\widetilde{P}(X) = P(X) + \delta(e^{X_{a_0}} - 1)$ preserves~\eqref{eq:barrier:b2}, since $R_i(X) + \widetilde{B}(X) = R_i(X) + B(X) + \delta + \delta(e^{X_{a_0}} - 1) > C + \widetilde{P}(X)$ and the total fee increases by $\delta e^{J_{a_0} \ell_{a_0}} < \Delta$. For any finite Gram test, $X_{a_0}$ is bounded and $\E[X_{a_0}^m] \ge 0$ for every integer $m \ge 1$ by the tensor-product identity above, so $\E[\widetilde{P}(X)] = \E[P(X)] + \delta \sum_{m=1}^\infty \E[X_{a_0}^m]/m! \ge 0$. Since $\widetilde{P}$ is not a polynomial, this certificate lies in $\mathcal{C}_{B2}(p) \setminus \mathcal{C}_{\mathrm{multi}}(p)$.
+
+For part~(b), put $h^{-1} = 1 - y + y/z = 1 + y(1-z)/z > 1$, so $0 < h < 1$. Take $C = 1$, $P(X) = h X_1$, $B(X) = 0$, and define the responses
+\[
+ R_1(X) = h e^{1/h - 1} e^{X_1}, \qquad R_i(X) = \frac{h}{z} e^{z/h - 1} e^{z X_1} \quad (i \in S_+(x) \setminus \{1\}).
+\]
+The linear polynomial $P(X) = h X_1$ has zero constant term and positive coefficient $h$, and the tilts $1$ and $z \in (0,1)$ lie in $[-p_1/(1-p_1), 1]$. By $e^w \ge 1 + w$, we have $R_1(X) = h e^{1/h - 1 + X_1} \ge h(1/h + X_1) = 1 + h X_1$ and $R_i(X) = (h/z) e^{z/h - 1 + z X_1} \ge (h/z)(z/h + z X_1) = 1 + h X_1$ for every $X_1 \in \R$. Using the identities $1/h - 1 = y(1-z)/z$, $z/h - 1 = -(1-z)(1-y)$, $K(1) = -J\log p_1$, and $K(z) = J D(p_1, z)$, we deduce from~\eqref{eq:barrier:o1-embed} that
+\[
+ h e^{1/h - 1} e^{K(1) - J a} \le h(1-y),
+ \qquad
+ \sum_{i \in S_+(x) \setminus \{1\}} \frac{h}{z} e^{z/h - 1} e^{K(z) - b_i} \le \frac{h y}{z},
+\]
+with at least one inequality strict. Summing gives a total fee strictly below $h(1 - y + y/z) = 1 = C$, which completes the proof.
+\end{proof}
+
+Even testing~\eqref{eq:barrier:b2} at the zero matrix produces a necessary condition at every state and a universal ceiling below $1$ on a single ordinary-entropy projection for every $r \ge 2$.
+
+\begin{proposition}\label{prop:barrier:origin}
+Let $x \in [0,1]^r$ satisfy $\abs{S_+(x)} \ge 2$, and let a certificate in $\mathcal{C}_{B2}(p)$ at $p = p(x)$ be given. Set $v_i = u_i - J_i \ell_i$ for each $i \in S_+(x)$. Then the shifted prices satisfy
+\begin{equation}\label{eq:barrier:origin}
+ \sum_{i \in S_+(x)} e^{-v_i} < 1,
+\end{equation}
+and in particular $v_i > 0$ for every $i \in S_+(x)$. Moreover, for every integer $r \ge 2$, at the balanced diagonal state $x = (1,\dots,1) \in [0,1]^r$ with $p_i = 1/r$ and total active column weight $S = \sum_{i=1}^r J_i$, a single projection with ordinary entropy pages obeys
+\begin{equation}\label{eq:barrier:one}
+ \frac{1}{1+S} \sup_{0 \le d_i \le 1} \sum_{i=1}^r \bigl[u_i d_i + J_i E(x - d_i e_i)\bigr] > r\log r - 1.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Taking $1 \times 1$ zero Gram matrices gives $X = 0$ deterministically and hence $P(0) \ge 0$. By~\eqref{eq:barrier:b2} at $X = 0$, we have $R_i(0) + B(0) \ge C + P(0) \ge C$ for every $i \in S_+(x)$. Since $D(p_a, t_a) \ge 0$ for all allowed tilts (Lemma~\ref{lem:walks:div}), we have $K(t) \ge 0$ for every tilt $t$, so $B(0) = \sum_t b_t \le \sum_t b_t e^{K(t)}$ (and likewise $\int d\nu \le \int e^{K(t)}\,d\nu$ for integral responses). The strict fee bound in~\eqref{eq:barrier:b2} therefore implies $C > B(0)$, and hence $R_i(0) \ge C - B(0) > 0$.
+
+For each $i \in S_+(x)$ and every tilt $t$ occurring in $R_i$, we have $K(t) \ge J_i \ell_i$: when $i \in I_{\mathrm{act}}$, the constraint $t_i = 1$ gives $K(t) \ge J_i D(p_i, 1) = J_i \ell_i$, while when $i \notin I_{\mathrm{act}}$, $J_i = 0$ gives $K(t) \ge 0 = J_i \ell_i$. Hence $K(t) - u_i \ge -v_i$ on every term of $R_i$. Substituting into the fee bound of~\eqref{eq:barrier:b2} gives
+\[
+ C - B(0) > \sum_{i \in S_+(x)} \sum_{t} w_{i,t} e^{K(t) - u_i}
+ \ge \sum_{i \in S_+(x)} R_i(0) e^{-v_i}
+ \ge (C - B(0)) \sum_{i \in S_+(x)} e^{-v_i},
+\]
+with the same inequality for Borel measure integrals. Dividing by $C - B(0) > 0$ proves~\eqref{eq:barrier:origin}, and $e^{-v_i} < 1$ gives $v_i > 0$.
+
+Now let $r \ge 2$ and $x = (1,\dots,1)$, so that $S_+(x) = \{1,\dots,r\}$, $p_i = 1/r \in (0,1)$, and $\ell_i = \log r$. By convexity of $t \mapsto e^{-t}$ applied to~\eqref{eq:barrier:origin}, we have $\exp(-r^{-1}\sum_{i=1}^r v_i) \le r^{-1}\sum_{i=1}^r e^{-v_i} < 1/r$, so $\sum_{i=1}^r v_i > r\log r$. Testing $d_i = 1$ for every $i \in \{1,\dots,r\}$ in the supremum of~\eqref{eq:barrier:one}, we compute
+\[
+ E(x) - E(x - e_i) - \ell_i = r\log r - (r-1)\log(r-1) - \log r = (r-1)\log\frac{r}{r-1} < 1,
+\]
+using $\log(1 + u) < u$ at $u = 1/(r-1) > 0$. Since $u_i + J_i E(x - e_i) = v_i + J_i E(x) - J_i(E(x) - E(x - e_i) - \ell_i)$ and $E(x) = r\log r$, summing over $i$ and dividing by $1 + S$ yields
+\[
+ \frac{1}{1+S}\sum_{i=1}^r \bigl[u_i + J_i E(x - e_i)\bigr]
+ > r\log r - \frac{S}{1+S}(r-1)\log\frac{r}{r-1}
+ > r\log r - 1,
+\]
+which establishes~\eqref{eq:barrier:one}.
+\end{proof}
+
+Note that at $p = 1/r$ and $t = \theta/r$ for fixed $\theta > 0$, expanding $\log(1 - \theta/r)$ and $\log(1 + \theta - \theta/r)$ shows that $D(1/r, \theta/r) = [(1+\theta)\log(1+\theta) - \theta]/r + O_\theta(r^{-2})$. Nevertheless,~\eqref{eq:barrier:one} holds for every active subset, every pooling of tilts, and every choice of weights, and would remain valid even if every off-diagonal tilt incurred zero charge.
+
+We next establish the moment generating function and divergence bounds that govern all coordinate tilts in both main theorems.
+
+\begin{lemma}\label{lem:barrier-tilt}
+The following estimates hold.
+\begin{enumerate}
+ \item[(a)] If a real random variable $X$ satisfies $\E[X] = 0$ and $\abs{X} \le U$ almost surely for some $U \ge 0$, then for every $z \in \R$,
+ \begin{equation}\label{eq:barrier:mgf}
+  \E[e^{z X}] \le \cosh(z U) \le e^{z^2 U^2 / 2}.
+ \end{equation}
+ \item[(b)] For every $p \in (0, 2^{-36}]$ and every tilt $t \in [-p/(1-p), 1]$, with $q = p + (1-p)t$,
+ \begin{equation}\label{eq:barrier:div-lower}
+  D(p,t) \ge \frac{t^2}{10^4 p} \quad \text{if } -\frac{p}{1-p} \le t \le e^6 p,
+  \qquad
+  D(p,t) \ge q\Bigl(\log\frac{q}{p} - 1\Bigr) \ge 5t \ge t \quad \text{if } e^6 p < t \le 1.
+ \end{equation}
+ \item[(c)] Let $p_i \in (0, 2^{-36}]$, $J_i \ge 0$, and let $X_i$ be a centered real random variable with $\abs{X_i} \le U_i$ almost surely, where
+ \begin{equation}\label{eq:barrier:u-cond}
+  U_i \le J_i, \qquad U_i^2 \le \frac{J_i}{10^4 p_i}.
+ \end{equation}
+ Then for every allowed tilt $t \in [-p_i/(1-p_i), 1]$,
+ \begin{equation}\label{eq:barrier:b9}
+  \E[e^{2 t X_i}] \le e^{2 J_i D(p_i, t)}.
+ \end{equation}
+ The same bound~\eqref{eq:barrier:b9} holds whenever $X_i = 0$ identically, for any $J_i \ge 0$ and any $t \in [-p_i/(1-p_i), 1]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For part~(a), the case $U = 0$ is immediate. If $U > 0$, write $X = \frac{U+X}{2U}(U) + \frac{U-X}{2U}(-U)$. For any $z \in \R$ (positive, zero, or negative), convexity of $x \mapsto e^{z x}$ on $[-U, U]$ gives $e^{z X} \le \frac{U+X}{2U} e^{z U} + \frac{U-X}{2U} e^{-z U}$. Taking expectations and using $\E[X] = 0$ yields $\E[e^{z X}] \le \cosh(z U)$. Since $(2m)! \ge 2^m m!$ for every integer $m \ge 0$, termwise comparison of power series gives $\cosh(z U) = \sum_{m=0}^\infty (z U)^{2m}/(2m)! \le \sum_{m=0}^\infty (z^2 U^2 / 2)^m / m! = e^{z^2 U^2 / 2}$.
+
+For part~(b), write $\phi(q) = q\log(q/p) + (1-q)\log((1-q)/(1-p)) = D(p,t)$ for $q = p + (1-p)t \in [0,1]$. Note that $e = 1 + 1 + \sum_{m=2}^\infty 1/m! < 2 + \sum_{m=2}^\infty 2^{1-m} = 3$, so $1 + e^6 < 1 + 3^6 = 730$. Consequently $(1 + e^6)p < 730 \cdot 2^{-36} < 1$. First suppose $-p/(1-p) \le t \le e^6 p$, so that $q \in [0, (1+e^6)p] \subset [0, 1)$. On $(0,1)$, $\phi$ satisfies $\phi(p) = \phi'(p) = 0$ and $\phi''(u) = \frac{1}{u(1-u)}$. Every $u$ strictly between $p$ and $q$ (whether $0 \le q < p$ for negative tilts or $p < q \le (1+e^6)p$ for positive tilts) satisfies $0 < u < (1+e^6)p$ and $1 - u < 1$, whence $\phi''(u) > \frac{1}{(1+e^6)p}$. Integrating twice gives
+\[
+ \phi(q) = \int_p^q (q - u)\phi''(u)\,du \ge \frac{(q - p)^2}{2(1 + e^6)p},
+\]
+since $(q - u)\,du \ge 0$ for both $q > p$ and $q < p$, with equality at $q = p$. By continuity of both sides at $q = 0$ (via $\lim_{u \downarrow 0} u\log u = 0$), the inequality holds at the negative-tilt endpoint $t = -p/(1-p)$ as well. Substituting $q - p = (1-p)t$ and using $1 - p \ge 1/2$ together with $8(1 + e^6) < 8(1 + 3^6) = 5840 < 10^4$, we obtain $D(p,t) \ge \frac{(1-p)^2 t^2}{2(1+e^6)p} \ge \frac{t^2}{10^4 p}$.
+
+Next suppose $e^6 p < t \le 1$. Then $q = t + p(1-t) \ge t > e^6 p$. If $q < 1$, applying $a\log a \ge a - 1$ to $a = (1-q)/(1-p) > 0$ yields $(1-q)\log((1-q)/(1-p)) \ge (1-p)(a-1) = p - q$; if $q = 1$, then $0 \ge p - 1$ holds directly. Therefore
+\[
+ D(p,t) \ge q\log\frac{q}{p} + p - q > q\Bigl(\log\frac{q}{p} - 1\Bigr) > 5q \ge 5t \ge t,
+\]
+because $\log(q/p) > 6$.
+
+For part~(c), if $-p_i/(1-p_i) \le t \le e^6 p_i$, applying part~(a) with $z = 2t$, the second bound in~\eqref{eq:barrier:u-cond}, and the first bound in~\eqref{eq:barrier:div-lower} yields
+\[
+ \E[e^{2 t X_i}] \le e^{2 t^2 U_i^2} \le e^{2 J_i t^2 / (10^4 p_i)} \le e^{2 J_i D(p_i, t)},
+\]
+including at $t = 0$, where both sides equal $1$ (matching the Jensen limit $\E[e^{2t X_i}] \ge e^{2t\E[X_i]} = 1$). If $e^6 p_i < t \le 1$, then $t > 0$ and $X_i \le U_i \le J_i$, so the second bound in~\eqref{eq:barrier:div-lower} gives
+\[
+ \E[e^{2 t X_i}] \le e^{2 t U_i} \le e^{2 J_i t} \le e^{2 J_i D(p_i, t)}.
+\]
+Finally, if $X_i = 0$ identically, then $\E[e^{2t X_i}] = 1 \le e^{2 J_i D(p_i, t)}$ since $D(p_i, t) \ge 0$ by Lemma~\ref{lem:walks:div}.
+\end{proof}
+
+Before proving the two main obstructions, we record the elementary monotonicity and endpoint inequalities for the parameters $N_0 = 2^{36}$ and $c = 2^{14}$. Since $e < 3 < 4 = 2^2$ and $e^{3/4} > 1 + 3/4 + (3/4)^2/2 = 65/32 > 2$, we have $1/2 < \log 2 < 3/4$, and therefore
+\begin{equation}\label{eq:barrier:log-n0}
+ 18 < \log N_0 = 36\log 2 < 27.
+\end{equation}
+For any positive constants $a, b > 0$, the derivative of $z \mapsto e^{a z}/z^b$ equals $e^{a z}(a z - b)/z^{b+1} > 0$ for all $z > b/a$. Every asymptotic comparison in the proofs below has $b/a \le 4 < 18 < \log N_0$ and therefore reduces monotonically to an exact finite check at $N_0 = 2^{36}$ using~\eqref{eq:barrier:log-n0}. All of these finite integer and rational inequalities are elementary and are also certified independently by a finite exact computation described in Section~\ref{sec:repro}:
+\begin{equation}\label{eq:barrier:endpoints}
+ \begin{gathered}
+  N_0 > 8, \qquad 1 + 18 + \frac{8}{N_0^2} \le 54, \qquad (c-2)\cdot 27 < N_0, \qquad \frac{c-2}{2} - 4 > 1000, \\
+  1000 \cdot 27 < N_0, \qquad 2^9 > 17 \cdot 27 > 4, \qquad 80000 \cdot 27 < 2^{27}, \qquad 8(1 + 3^6) < 10^4, \\
+  144 \cdot 27^2 < N_0, \qquad 144 + \frac{64}{18 N_0} < 200, \qquad \frac{3}{32} - \frac{1}{36} \ge \frac{1}{16}, \\
+  2^{18} \ge 256, \qquad c + 1 + N_0 \le 3 N_0, \qquad c \ge 24 \cdot 256,
+ \end{gathered}
+\end{equation}
+together with the additional endpoint inequalities used in Theorem~\ref{thm:barrier-local},
+\begin{equation}\label{eq:barrier:endpoints-local}
+ \begin{gathered}
+  2^{48} = 2^{34} c, \qquad \sqrt{N_0} = 2^{18} \ge 4, \qquad 5^2 > 18, \qquad \frac{3}{2 N_0} + \frac{5}{2^{24}} < \frac{1}{512}, \\
+  \frac{3}{2\sqrt{N_0}} + \frac{5}{2^{17}} < 1, \qquad 192 \cdot 27^2 < \sqrt{N_0}, \qquad \frac{4 \cdot 27}{N_0} < \frac{1}{2}, \\
+  320000 \cdot 4 \cdot 27 < 2^{26}, \qquad 4 \cdot 2^{26} < 2^{48}, \qquad N_0^2 > 2^{29} \cdot 27^2, \\
+  2^{26}\Bigl(\frac{27}{2^{34} N_0} + \frac{27^3}{N_0^2}\Bigr) < \frac{1}{4}, \qquad 2^{48} N_0 > 8, \qquad N_0^4 > 8.
+ \end{gathered}
+\end{equation}
+
+\subsection{The recursive obstruction}
+
+To avoid duplication between Theorem~\ref{thm:barrier-global} and the large-weight branch of Theorem~\ref{thm:barrier-local}, we isolate the dual finite Gram contradiction as a self-contained lemma valid for all $n \ge N_0$ inclusive.
+
+\begin{lemma}\label{lem:barrier:dual}
+Set $N_0 = 2^{36}$ and $c = 2^{14}$. Let $x \in [0,1]^r$ satisfy $n := n(x) \ge N_0$ (so $\abs{S_+(x)} \ge 2$, $p_i = x_i/n \le 1/n$, and $\ell_i = \log(1/p_i) \ge L := \log n > 18$ for all $i \in S_+(x)$). Suppose there exist a generalized Gram price certificate in $\mathcal{C}_{B2}(p)$ at $p = p(x)$ and nonnegative real numbers $(A_i)_{i \in S_+(x)}$ obeying the following three conditions, where $v_i = u_i - J_i \ell_i$ and $b_i = (v_i - A_i)_+$:
+\begin{enumerate}
+ \item[(i)] the averaged excess inequality
+ \begin{equation}\label{eq:barrier:b4}
+  \sum_{i \in S_+(x)} p_i A_i < \sum_{i \in S_+(x)} p_i \ell_i - \frac{c L}{n};
+ \end{equation}
+ \item[(ii)] for every $i \in S_+(x)$,
+ \begin{equation}\label{eq:barrier:b5-core}
+  b_i \le \min\bigl(J_i,\, 2\sqrt{J_i A_i}\bigr);
+ \end{equation}
+ \item[(iii)] letting $I = \{i \in S_+(x) : A_i \le \ell_i + L/2\}$ (which is nonempty by~(i)), $\lambda = \min_{i \in I} \ell_i$, and choosing a near index $j \in I$ minimizing $v_i$ over $\{i \in I : \ell_i \le 2\lambda\}$, if $v_j \ge e^{\lambda/2}$ then $2 v_j \le n \lambda / 256$.
+\end{enumerate}
+Then no such certificate and numbers $(A_i)_{i \in S_+(x)}$ can exist.
+\end{lemma}
+
+\begin{proof}
+Assume for contradiction that such a certificate and numbers $(A_i)_{i \in S_+(x)}$ exist. We construct a finite Gram test vector $X$ on a finite probability space (with $X_i = 0$ for inactive colors) and random allocations $H_i \ge 0$ satisfying $\sum_{i \in S_+(x)} H_i = 1$ such that
+\begin{equation}\label{eq:barrier:b6}
+\begin{aligned}
+ \E[e^{t \cdot X}] &\le e^{K(t)} &&\text{(for every allowed tilt } t\text{)}, \\
+ \E[H_i e^{t \cdot X}] &\le e^{K(t) - u_i} &&\text{(for each } i \in S_+(x) \text{ and tilt } t \text{ of } R_i\text{)}.
+\end{aligned}
+\end{equation}
+Once~\eqref{eq:barrier:b6} is verified, multiplying each pointwise inequality $R_i(X) + B(X) \ge C + P(X)$ of~\eqref{eq:barrier:b2} by $H_i$, summing over $i \in S_+(x)$ (using $\sum_{i \in S_+(x)} H_i = 1$), and taking expectations yields
+\[
+ C \le C + \E[P(X)]
+ \le \sum_{i \in S_+(x),\, t} w_{i,t} \E[H_i e^{t \cdot X}] + \sum_{t} b_t \E[e^{t \cdot X}]
+ \le \sum_{i \in S_+(x),\, t} w_{i,t} e^{K(t) - u_i} + \sum_{t} b_t e^{K(t)}
+ < C,
+\]
+a contradiction. (The same chain holds verbatim for mixed or pooled tilts and for nonnegative Borel measure integrals by Tonelli's theorem on the finite probability space.)
+
+We begin by defining share weights on $I = \{i \in S_+(x) : A_i \le \ell_i + L/2\}$: for every $i \in S_+(x)$, set
+\[
+ w_i^* = p_i(1 + \ell_i - A_i)_+, \qquad \eta_i = p_i\Bigl(1 + \frac{(\ell_i - A_i)_+}{L}\Bigr).
+\]
+For $i \notin I$, we have $1 + \ell_i - A_i < 1 - L/2 < 1 - 9 < 0$, so $w_i^* = 0$. Therefore, by~\eqref{eq:barrier:b4},
+\[
+ \sum_{i \in I} w_i^* = \sum_{i \in S_+(x)} p_i(1 + \ell_i - A_i)_+ \ge 1 + \sum_{i \in S_+(x)} p_i(\ell_i - A_i) > 1 + \frac{c L}{n}.
+\]
+Similarly,~\eqref{eq:barrier:b4} gives $\sum_{i \in I} p_i(\ell_i - A_i)_+ \ge \sum_{i \in I} p_i(\ell_i - A_i) > \sum_{i \notin I} p_i(A_i - \ell_i) \ge \frac{L}{2}\bigl(1 - \sum_{i \in I} p_i\bigr)$, whence
+\[
+ \sum_{i \in I} \eta_i \ge \sum_{i \in I} p_i + \frac{1}{2}\Bigl(1 - \sum_{i \in I} p_i\Bigr) = \frac{1}{2} + \frac{1}{2}\sum_{i \in I} p_i \ge \frac{1}{2}.
+\]
+In particular $I$ is nonempty, so $\lambda = \min_{i \in I} \ell_i \ge L > 18$ exists, and the near subset $\{i \in I : \ell_i \le 2\lambda\}$ is nonempty.
+
+Next we bound $w_i^*$ and $\eta_i$ pointwise for $i \in I$. Since $A_i \ge 0$, $p_i = e^{-\ell_i}$, and the functions $s \mapsto e^{-s}(1 + s)$ and $s \mapsto e^{-s}(1 + s/L)$ decrease for $s \ge L$, we have $w_i^* \le (1 + L)/n$ and $\eta_i \le 2/n$. Using $1 + u \le e^u$ gives $w_i^* \le e^{-\ell_i} e^{\ell_i - A_i} = e^{-A_i}$. For $\eta_i$, if $\ell_i \le A_i \le \ell_i + L/2$ then $\eta_i = e^{-\ell_i} \le e^{L/2 - A_i} = \sqrt{n}\, e^{-A_i}$, while if $\ell_i > A_i$ then $\eta_i \le e^{-\ell_i}(1 + \ell_i - A_i) \le e^{-A_i} \le \sqrt{n}\, e^{-A_i}$. Summarizing, for all $i \in I$,
+\[
+ w_i^* \le \frac{1 + L}{n}, \qquad \eta_i \le \frac{2}{n}, \qquad w_i^* \le e^{-A_i}, \qquad \eta_i \le \sqrt{n}\, e^{-A_i}.
+\]
+Let $j \in I$ be the reserved near index minimizing $v_i$ on $\{i \in I : \ell_i \le 2\lambda\}$, and put $I' = I \setminus \{j\}$, $W = \sum_{i \in I'} w_i^*$, and $Q = \sum_{i \in I'} \eta_i$. Using $L > 18 > 1$ and $n \ge N_0 > 8$ from~\eqref{eq:barrier:endpoints}, we obtain
+\[
+ W > 1 + \frac{c L}{n} - \frac{1 + L}{n} > 1 + \frac{(c - 2)L}{n}, \qquad Q \ge \frac{1}{2} - \frac{2}{n} \ge \frac{1}{4}.
+\]
+In particular $I'$ is nonempty. Set $\eps = n^{-2}$ and define probabilities on $I'$ by
+\[
+ \pi_i = (1 - \eps)\frac{w_i^*}{W} + \eps \frac{\eta_i}{Q} \qquad (i \in I').
+\]
+Every $\pi_i$ is positive and $\sum_{i \in I'} \pi_i = 1$. We claim that for every $i \in I'$,
+\begin{equation}\label{eq:barrier:b7}
+ \max_{i \in I'} \pi_i \le \frac{3L}{n} =: M, \qquad \pi_i \le e^{-A_i}\Bigl(1 - \frac{1000 L}{n}\Bigr).
+\end{equation}
+For the first bound of~\eqref{eq:barrier:b7}, $W > 1$ and $Q \ge 1/4$ give $\pi_i \le (1 + L)/n + 8/n^3 \le 3L/n$, since $2L - 1 - 8/n^2$ increases in $n$ and $1 + 18 + 8/N_0^2 \le 54$ by~\eqref{eq:barrier:endpoints}. For the second bound, set $a = (c - 2)L/n$. Since $L/n$ decreases for $L > 1$ and $(c-2)\cdot 27 < N_0$ by~\eqref{eq:barrier:endpoints}, we have $a < 1$, whence $(1 + a)^{-1} \le 1 - a/2$. Using $w_i^* \le e^{-A_i}$, $\eta_i \le \sqrt{n}\, e^{-A_i}$, and $\eps/Q \le 4 n^{-2}$, we obtain
+\[
+ \pi_i e^{A_i} \le \frac{1}{1 + a} + \frac{4}{n^{3/2}} \le 1 - \frac{c - 2}{2}\frac{L}{n} + \frac{4L}{n} \le 1 - \frac{1000 L}{n},
+\]
+because $n^{-3/2} < L/n$ and $(c-2)/2 - 4 > 1000$ by~\eqref{eq:barrier:endpoints}; note also that $1000 L/n < 1000 \cdot 27 / N_0 < 1$.
+
+We now construct the finite Gram family. Call $i \in I'$ near if $\ell_i \le 2\lambda$ and far if $\ell_i > 2\lambda$. For each $i \in I'$, choose an integer alphabet size $m_i$ by setting $m_i = \ceil{e^{\lambda/8}}$ whenever $v_j \ge e^{\lambda/2}$ and $i \in I'$ is near, and setting $m_i = 2$ otherwise. In all cases $m_i \ge 2$, $s_i := 1/m_i \le 1/2$, and $m_i - 1 < e^{\lambda/8} \le e^{\ell_i/8}$. Form the finite product set $\Omega = \prod_{i \in I'} \{1,\dots,m_i\}$. For each word $\omega = (\omega_k)_{k \in I'} \in \Omega$ and each $i \in S_+(x)$, assign the vector
+\[
+ \phi_i(\omega) = \begin{cases}
+  \sqrt{b_i m_i}\bigl(e_{\omega_i} - m_i^{-1}\mathbf{1}_{m_i}\bigr) \in \R^{m_i} & \text{if } i \in I', \\
+  0 \in \R & \text{if } i \notin I',
+ \end{cases}
+\]
+where $\mathbf{1}_{m_i} = (1,\dots,1) \in \R^{m_i}$. Let $\omega, \omega'$ be independent uniform elements of $\Omega$, and set $Z_i = \ind_{\{\omega_i = \omega'_i\}}$ for $i \in I'$. Then the variables $(Z_i)_{i \in I'}$ are independent Bernoulli random variables with $\Prob(Z_i = 1) = s_i \le 1/2$, and the Gram inner products $X_i = \ip{\phi_i(\omega)}{\phi_i(\omega')}$ equal
+\[
+ X_i = b_i(m_i Z_i - 1) \quad (i \in I'), \qquad X_i = 0 \quad (i \in S_+(x) \setminus I').
+\]
+By~\eqref{eq:barrier:b5-core}, $b_i = 0$ for every inactive color ($J_i = 0$), so $X_i = 0$ for inactive colors as well, and $X$ is a finite Gram test for~\eqref{eq:barrier:b2} with $\E[P(X)] \ge 0$.
+
+For each $i \in I'$, set $U_i = b_i(m_i - 1)$. We verify that
+\begin{equation}\label{eq:barrier:b8}
+ \abs{X_i} \le U_i \le J_i, \qquad U_i^2 \le \frac{J_i}{10^4 p_i}.
+\end{equation}
+Since $X_i \in \{-b_i, b_i(m_i - 1)\}$ and $m_i - 1 \ge 1$, we have $\abs{X_i} \le U_i$. If $m_i = 2$, then $U_i = b_i \le J_i$ by~\eqref{eq:barrier:b5-core}. Otherwise $v_j \ge e^{\lambda/2}$ and $i \in I'$ is near, so $A_i \le \ell_i + L/2 \le 2\ell_i \le 4\lambda$ and $v_i \ge v_j \ge e^{\lambda/2}$ by minimality of $v_j$. Using~\eqref{eq:barrier:b5-core}, $J_i \ge v_i - A_i \ge e^{\lambda/2} - 4\lambda$. Since $e^{z/4}/z$ increases for $z > 4$ and $2^9 > 17 \cdot 27 > 4$ by~\eqref{eq:barrier:endpoints}, we have $e^{\lambda/4} \ge 17\lambda$ and $e^{\lambda/4} \ge 4$ for all $\lambda \ge \log N_0$. Hence $e^{\lambda/2} - 16\lambda e^{\lambda/4} = e^{\lambda/4}(e^{\lambda/4} - 16\lambda) \ge 4\lambda$, which gives $J_i \ge 16\lambda e^{\lambda/4}$. Applying~\eqref{eq:barrier:b5-core} again yields $b_i \le 2\sqrt{J_i A_i} \le 4\sqrt{J_i \lambda}$, and since $m_i - 1 < e^{\lambda/8}$ we obtain
+\[
+ U_i = b_i(m_i - 1) \le 4\sqrt{J_i \lambda}\, e^{\lambda/8} = \sqrt{16\lambda e^{\lambda/4} J_i} \le J_i.
+\]
+For the quadratic bound of~\eqref{eq:barrier:b8}, in both cases $m_i - 1 \le e^{\ell_i/8}$ and $A_i \le 2\ell_i$, so~\eqref{eq:barrier:b5-core} yields $U_i^2 \le 4 J_i A_i e^{\ell_i/4} \le 8 J_i \ell_i e^{\ell_i/4}$. Since $e^{3z/4}/z$ increases for $z > 4/3$ and $80000 \cdot 27 < 2^{27}$ by~\eqref{eq:barrier:endpoints}, we have $80000 \ell_i e^{-3\ell_i/4} \le 1$, so $U_i^2 \le J_i e^{\ell_i}/10^4 = J_i/(10^4 p_i)$.
+
+Since $\E[X_i] = b_i(m_i s_i - 1) = 0$ and $p_i \le 1/n \le 2^{-36}$, Lemma~\ref{lem:barrier-tilt}(c) yields~\eqref{eq:barrier:b9} for every $i \in S_+(x)$ and every allowed tilt $t_i$. By independence of the coordinates $(X_a)$ and the Cauchy--Schwarz inequality $\E[e^{t_a X_a}] \le (\E[e^{2 t_a X_a}])^{1/2}$, we obtain the unrestricted moment bound $\E[e^{t \cdot X}] \le \prod_{a \in I_{\mathrm{act}}} e^{J_a D(p_a, t_a)} = e^{K(t)}$ in~\eqref{eq:barrier:b6}.
+
+We next define the random allocations $(H_i)_{i \in S_+(x)}$ and verify~\eqref{eq:barrier:b6} for $i \in I'$. Put
+\[
+ Y_i = \frac{1 - Z_i}{1 - s_i} \quad (i \in I'), \qquad T = \sum_{i \in I'} \pi_i Y_i, \qquad \mathcal{F} = \{T < \eps / 8\}.
+\]
+Then $Y_i \in \{0, 1/(1-s_i)\} \subseteq [0, 2]$, $\E[Y_i] = 1$, $\Var(Y_i) = s_i/(1-s_i) \le 1$, and $1 - Y_i \in [-s_i/(1-s_i), 1] \subseteq [-1, 1]$ since $s_i \le 1/2$. Consequently $\E[T] = 1$ and $\Var(T) \le \sum_{i \in I'} \pi_i^2 \le M \sum_{i \in I'} \pi_i = M$. Define $H_i = \ind_{\mathcal{F}^c} \pi_i Y_i / T$ for $i \in I'$, $H_j = \ind_{\mathcal{F}}$, and $H_i = 0$ for $i \in S_+(x) \setminus (I' \cup \{j\})$; then $H_i \ge 0$ and $\sum_{i \in S_+(x)} H_i = 1$.
+
+Set $f(T) = \max(T, \eps/8)^{-2}$. Because $\pi_i(1 - Y_i)$ is centered and bounded in absolute value by $\pi_i$, Lemma~\ref{lem:barrier-tilt}(a) and independence give $\log \E[e^{a(1-T)}] \le \frac{a^2}{2}\sum_{i \in I'} \pi_i^2 \le a^2 M / 2$ for every $a > 0$. Applying Markov's inequality at $a = 1/(2M)$ yields
+\[
+ \Prob(T < 1/2) \le e^{-a/2 + a^2 M / 2} = e^{-1/(8M)} = e^{-n/(24 L)} \le n^{-6},
+\]
+because $e^L / L^2$ increases for $L > 2$ and $144 \cdot 27^2 < N_0$ by~\eqref{eq:barrier:endpoints}, so $n \ge 144 L^2$. On $\{T \ge 1/2\}$ we have $f(T) = T^{-2}$ (since $\eps/8 < 1/2$) with second derivative $6/T^4 \le 6 \cdot 2^4 = 96$, so Taylor's theorem around $T = 1$ yields $f(T) \le q(T) := 1 - 2(T - 1) + 48(T - 1)^2$. Since $q(T) = 48(T - 1 - 1/48)^2 + 47/48 > 0$ for all $T \in \R$, while $f(T) \le (\eps/8)^{-2} = 64 n^4$ everywhere, we have $f(T) \le q(T) + 64 n^4 \ind_{\{T < 1/2\}}$ globally. Taking expectations and using $144 + 64/(18 N_0) < 200$ from~\eqref{eq:barrier:endpoints} gives
+\[
+ \E[f(T)] \le 1 + 48\Var(T) + 64 n^4 \cdot n^{-6} \le 1 + 48 M + \frac{64}{n^2} = 1 + \Bigl(144 + \frac{64}{n L}\Bigr)\frac{L}{n} \le 1 + \frac{200 L}{n}.
+\]
+For any $i \in I'$, conditioning on $\{Z_i = 0\}$ (which has probability $1 - s_i \ge 1/2$) fixes $Y_i$ at its maximum value $1/(1 - s_i)$ while leaving $(Y_a)_{a \in I' \setminus \{i\}}$ independent with their unconditional laws. Since $f$ is nonincreasing, it follows that $\E[f(T) \mid Z_i = 0] \le \E[f(T)]$.
+
+Now fix $i \in I'$ and a tilt vector $t$ of response $R_i$ (taking $t_a = 0$ for inactive $a$). On $\{Z_i = 0\}$ we have $t_i X_i = -b_i$: if $i$ is active then $t_i = 1$ and $X_i = -b_i$, while if $i$ is inactive then $b_i = 0$ and $X_i = 0$. Since $H_i \le \pi_i Y_i \sqrt{f(T)} = \pi_i \frac{\ind_{\{Z_i = 0\}}}{1 - s_i}\sqrt{f(T)}$, the factor $1/(1 - s_i)$ cancels $\Prob(Z_i = 0) = 1 - s_i$. Applying Cauchy--Schwarz under $\{Z_i = 0\}$, independence of $(X_a)_{a \ne i}$ from $Z_i$ and from each other, and~\eqref{eq:barrier:b9} yields
+\[
+ \E[H_i e^{t \cdot X}]
+ \le \pi_i e^{-b_i} \sqrt{\E[f(T) \mid Z_i = 0]} \prod_{a \ne i} \bigl(\E[e^{2 t_a X_a}]\bigr)^{1/2}
+ \le \pi_i e^{-b_i} \sqrt{1 + \frac{200 L}{n}} \exp\Bigl(\sum_{a \ne i} J_a D(p_a, t_a)\Bigr).
+\]
+For $x_0 = L/n \in (0, 10^{-3})$, we have $(1 - 1000 x_0)\sqrt{1 + 200 x_0} \le e^{-1000 x_0} e^{100 x_0} = e^{-900 x_0} < 1$. Combining this with~\eqref{eq:barrier:b7}, $\sum_{a \ne i} J_a D(p_a, t_a) = K(t) - J_i \ell_i$, and $A_i + b_i = A_i + (v_i - A_i)_+ \ge v_i = u_i - J_i \ell_i$ proves $\E[H_i e^{t \cdot X}] \le e^{K(t) - u_i}$.
+
+Finally, we verify~\eqref{eq:barrier:b6} for the reserve index $j$ (the bound holds trivially for $i \notin I' \cup \{j\}$, where $H_i = 0$). Since $j \notin I'$, we have $X_j = 0$ and $H_j = \ind_{\mathcal{F}}$. By Cauchy--Schwarz and~\eqref{eq:barrier:b9} on $a \ne j$,
+\[
+ \E[H_j e^{t \cdot X}] \le \sqrt{\Prob(\mathcal{F})}\, e^{K(t) - J_j \ell_j},
+\]
+so it suffices to show that $\Prob(\mathcal{F}) \le e^{-2 v_j}$. On $\mathcal{F} = \{T < \eps/8\}$, since $\pi_i \ge \eps \eta_i / Q$ and $Y_i \ge 1 - Z_i$, we have $\sum_{i \in I'} \eta_i(1 - Z_i) \le \sum_{i \in I'} \eta_i Y_i < Q/8$. Partition $I' = I'_{\mathrm{near}} \sqcup I'_{\mathrm{far}}$ into its near and far subsets, and let $I'_*$ be the subset with larger $\eta$-weight $V = \sum_{i \in I'_*} \eta_i \ge Q/2 \ge 1/8$ (if either $I'_{\mathrm{near}}$ or $I'_{\mathrm{far}}$ is empty, $I'_*$ is automatically the other with $V = Q \ge 1/4$). On $\mathcal{F}$, we have
+\[
+ \sum_{i \in I'_*} \eta_i Z_i = V - \sum_{i \in I'_*} \eta_i(1 - Z_i) > V - \frac{Q}{8} \ge \frac{3V}{4}.
+\]
+Every index $i \in I'_*$ shares a common success probability $s$ (either $1/2$ or $1/\ceil{e^{\lambda/8}}$). Let $h > 0$ satisfy $\eta_i \le h$ for all $i \in I'_*$, and write $y_i = \eta_i / h \in [0, 1]$. For any $a > 0$, the function $\psi(y) = \log(1 - s + s e^{a y})$ satisfies $\psi(0) = 0$ and $\psi''(y) = a^2 s(1-s) e^{a y}/(1 - s + s e^{a y})^2 \ge 0$, so convexity yields $\psi(y_i) \le y_i \psi(1)$. Applying Markov's inequality to $\exp\bigl((a/h)\sum_{i \in I'_*} \eta_i Z_i\bigr)$ and multiplying over the independent variables $(Z_i)_{i \in I'_*}$ gives
+\begin{equation}\label{eq:barrier:chernoff}
+ \Prob(\mathcal{F}) \le \exp\Bigl[-\frac{V}{h}\Bigl(\frac{3a}{4} - \log(1 - s + s e^a)\Bigr)\Bigr].
+\end{equation}
+Because $z \mapsto e^{-z}(1 + z/L)$ decreases for $z \ge 0$ and $\lambda \ge L$, we have $\eta_i \le e^{-\lambda}(1 + \lambda/L) \le 2\lambda e^{-\lambda}/L$ on all of $I'$, and $\eta_i \le e^{-2\lambda}(1 + 2\lambda/L) \le 4\lambda e^{-2\lambda}/L$ on $I'_{\mathrm{far}}$.
+
+If $v_j < e^{\lambda/2}$, then $s = 1/2$ on all of $I'$. Taking $a = 1$ and $h = 2\lambda e^{-\lambda}/L$ in~\eqref{eq:barrier:chernoff}, we note that $\log((1 + e)/2) = 1/2 + \log\cosh(1/2) \le 1/2 + 1/8$ by~\eqref{eq:barrier:mgf}, so the parenthesis in~\eqref{eq:barrier:chernoff} is at least $3/4 - 5/8 = 1/8$. The magnitude of the negative exponent is therefore at least
+\[
+ \frac{1/8}{2\lambda e^{-\lambda}/L}\cdot \frac{1}{8} = \frac{L e^{\lambda}}{128 \lambda}
+ = 2 e^{\lambda/2} \cdot \frac{L e^{\lambda/2}}{256 \lambda}
+ \ge 2 e^{\lambda/2} \cdot \frac{e^{L/2}}{256}
+ \ge 2 e^{\lambda/2} > 2 v_j,
+\]
+using the increase of $e^{z/2}/z$ for $z \ge L > 2$ and $e^{L/2} = \sqrt{n} \ge 2^{18} \ge 256$ from~\eqref{eq:barrier:endpoints}.
+
+If $v_j \ge e^{\lambda/2}$ and $I'_* = I'_{\mathrm{near}}$, then $s = 1/\ceil{e^{\lambda/8}} \le e^{-\lambda/8}$. Taking $a = \lambda/8$ and $h = 2\lambda e^{-\lambda}/L$, we have $1 - s + s e^a < 2$, so the parenthesis in~\eqref{eq:barrier:chernoff} is at least $3\lambda/32 - \log 2 = \lambda(3/32 - (\log 2)/\lambda) \ge \lambda(3/32 - 1/36) \ge \lambda/16$ by $\lambda \ge 36\log 2$ and~\eqref{eq:barrier:endpoints}. The negative exponent magnitude is at least $\frac{1/8}{2\lambda e^{-\lambda}/L}\cdot \frac{\lambda}{16} = \frac{L e^{\lambda}}{256}$.
+
+If $v_j \ge e^{\lambda/2}$ and $I'_* = I'_{\mathrm{far}}$, then $s = 1/2$. Taking $a = 1$ and $h = 4\lambda e^{-2\lambda}/L$ gives negative exponent magnitude at least $\frac{1/8}{4\lambda e^{-2\lambda}/L}\cdot \frac{1}{8} = \frac{L e^{2\lambda}}{256 \lambda} \ge \frac{L e^{\lambda}}{256}$ (since $e^\lambda > \lambda$).
+
+In both subcases of $v_j \ge e^{\lambda/2}$, the increase of $e^z/z$ for $z \ge L > 1$ yields $\frac{L e^\lambda}{256} \ge \frac{n \lambda}{256} \ge 2 v_j$ by hypothesis~(iii). Thus $\Prob(\mathcal{F}) \le e^{-2 v_j}$ in all cases, establishing~\eqref{eq:barrier:b6} and completing the contradiction.
+\end{proof}
+
+We now deduce the global recursive obstruction for the model of Definition~\ref{def:barrier-model}.
+
+\begin{theorem}\label{thm:barrier-global}
+Let $r \ge 2$, and set $N_0 = 2^{36}$ and $c = 2^{14}$. Every function $F : [0,1]^r \to [0,\infty)$ in the scalar recursive model of Definition~\ref{def:barrier-model} satisfies
+\begin{equation}\label{eq:barrier:b3}
+ F(x) \ge G(x) := E(x) - N_0 \log r - c \log\bigl(1 + n(x)\bigr) \qquad (\forall\, x \in [0,1]^r).
+\end{equation}
+In particular,
+\begin{equation}\label{eq:barrier:diag}
+ F(1,\dots,1) \ge r\log r - (N_0 + 2c)\log r = r\log r - (2^{36} + 2^{15})\log r.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $F(y) < G(y)$ for some $y \in [0,1]^r$. Because $F$ is lower semicontinuous and $G$ is continuous on the compact cube $[0,1]^r$, the difference $F - G$ attains a global negative minimum at some point $x \in [0,1]^r$. Put $n = n(x)$. By concavity of the logarithm, $E(x) = n\sum_{i \in S_+(x)} p_i \log(1/p_i) \le n\log\abs{S_+(x)} \le n\log r$. Since $F(x) \ge 0$, we obtain
+\[
+ 0 \le F(x) < G(x) < E(x) - N_0 \log r \le (n - N_0)\log r,
+\]
+which forces $n > N_0 = 2^{36}$. Because $x_i \le 1$ for every $i$, we have $\abs{S_+(x)} \ge n > N_0 \ge 2$, $r > N_0$, $n - x_i > 0$, $L := \log n > \log N_0 > 18$, and $\ell_i = \log(n/x_i) \ge L$ for all $i \in S_+(x)$. Define $\delta = c/(1 + n)$, and observe that $0 < \delta < 2^{14}/2^{36} = 2^{-22} < 2$.
+
+We check that Rules~(R1) and~(R2) fail at $x$. Rule~(R1) fails immediately because $F(x) < G(x) < E(x)$. For Rule~(R2), fix any $i \in S_+(x)$. Since $x_i > 0$ and $n - x_i > 0$, the map $s \mapsto E(x - s e_i) = (n-s)\log(n-s) - (x_i-s)\log(x_i-s) - \sum_{a \in S_+(x) \setminus \{i\}} x_a\log x_a$ is smooth on $[0, x_i)$ with derivative $-\log\frac{n-s}{x_i-s}$, while $s \mapsto -c\log(1 + n - s)$ has derivative $\frac{c}{1 + n - s}$. Evaluating the right derivative at $s = 0^+$ gives $G(x) - G(x - s e_i) = s(\ell_i - \delta) + o(s)$ as $s \downarrow 0$. Global minimality of $F - G$ at $x$ gives $F(x) - F(x - s e_i) \le G(x) - G(x - s e_i) = s(\ell_i - \delta) + o(s)$ for all $0 < s \le x_i$, so $\limsup_{s \downarrow 0}(F(x) - F(x - s e_i))/s \le \ell_i - \delta < \ell_i$, ruling out~(R2).
+
+Consequently Rule~(R3) holds at $x$: for every $\omega > 0$, there is a certificate in $\mathcal{C}_{B2}(p)$ at $p = p(x)$ satisfying~\eqref{eq:barrier:b1}. For any such certificate and each $i \in S_+(x)$, define
+\[
+ A_i = \max_{0 \le d \le x_i} \frac{u_i d + J_i\bigl[G(x - d e_i) - G(x)\bigr]}{x_i}.
+\]
+The maximum is attained by continuity on $[0, x_i]$, and testing $d = 0$ shows $A_i \ge 0$. Substituting the global-minimum lower bound $F(x - d_i e_i) \ge G(x - d_i e_i) + F(x) - G(x)$ into~\eqref{eq:barrier:b1} (which preserves the inequality direction since $J_i \ge 0$) and subtracting $\bigl(\sum_{i \in S_+(x)} J_i\bigr)F(x)$ yields
+\begin{equation}\label{eq:barrier:b4a}
+ \sum_{i \in S_+(x)} x_i A_i \le F(x) + \omega\Bigl(1 + \sum_{i \in S_+(x)} J_i\Bigr).
+\end{equation}
+
+We next bound $G(x) - G(x - d e_i)$ for $d = \rho x_i$ with $\rho \in [0, 1]$. For $0 \le d < x_i$, integrating the derivative of $E(x - s e_i)$ gives $E(x) - E(x - d e_i) = \int_0^d \log\frac{n-s}{x_i-s}\,ds$. Because $n - x_i > 0$, $\log(n - s)$ is bounded on $[0, x_i]$ and $-\log(x_i - s)$ is integrable up to $s = x_i$; by continuity of $E(x - d e_i)$ as $d \uparrow x_i$, the integral identity extends to $d = x_i$. Using $(n - s)/n \le 1$ and substituting $s = x_i t$, we obtain
+\[
+ E(x) - E(x - d e_i)
+ \le d \ell_i + x_i \int_0^\rho \bigl(-\log(1 - t)\bigr)\,dt
+ = d \ell_i + x_i\bigl(\rho + (1 - \rho)\log(1 - \rho)\bigr)
+ \le d \ell_i + x_i \rho^2,
+\]
+where the last bound follows from $\log(1 - \rho) \le -\rho$ for $\rho \in [0, 1)$ and continuity at $\rho = 1$. For the logarithmic term in $G$, we have $c[\log(1 + n) - \log(1 + n - d)] = c \int_0^d \frac{ds}{1 + n - s} \ge \frac{c d}{1 + n} = \delta d$. Combining these two bounds yields
+\[
+ G(x) - G(x - d e_i) \le d(\ell_i - \delta) + x_i \rho^2 \qquad (0 \le \rho \le 1).
+\]
+Testing $d = \rho x_i$ in the definition of $A_i$ for $\rho \in (0, 1]$ and recalling $v_i = u_i - J_i \ell_i$ gives
+\begin{equation}\label{eq:barrier:rho}
+ v_i + \delta J_i \le \frac{A_i}{\rho} + J_i \rho \qquad (\forall\, \rho \in (0, 1]).
+\end{equation}
+Taking $\rho = 1$ in~\eqref{eq:barrier:rho} gives $v_i - A_i \le (1 - \delta)J_i \le J_i$. If $A_i > 0$, taking $\rho = (1 + \sqrt{J_i/A_i})^{-1} \in (0, 1]$ gives
+\[
+ v_i + \delta J_i - A_i \le \sqrt{J_i A_i} + \frac{J_i\sqrt{A_i}}{\sqrt{A_i} + \sqrt{J_i}} \le 2\sqrt{J_i A_i},
+\]
+and completing the square yields $2\sqrt{J_i A_i} - \delta J_i = A_i/\delta - (\sqrt{\delta J_i} - \sqrt{A_i/\delta})^2 \le A_i/\delta$; if $A_i = 0$, letting $\rho \downarrow 0$ in~\eqref{eq:barrier:rho} gives $v_i + \delta J_i \le 0$. Thus, for every $i \in S_+(x)$,
+\begin{equation}\label{eq:barrier:b5}
+ v_i - A_i \le J_i, \qquad v_i - A_i \le 2\sqrt{J_i A_i} - \delta J_i \le \frac{A_i}{\delta}.
+\end{equation}
+
+We now bound $\sum_{i \in S_+(x)} J_i$ uniformly before sending $\omega \downarrow 0$. By Proposition~\ref{prop:barrier:origin} (which uses only~\eqref{eq:barrier:b2}, not $\omega$), we have $v_i > 0$ for every $i \in S_+(x)$. Since $\delta < 2^{-22} < 2$, the value $\rho = \delta/2$ lies in $(0, 1)$, and~\eqref{eq:barrier:rho} gives $\frac{\delta}{2} J_i < v_i + \frac{\delta}{2} J_i \le \frac{2 A_i}{\delta}$, whence $A_i \ge \frac{\delta^2}{4} J_i$. Define $\tau = \frac{\delta^2}{4}\min_{i \in S_+(x)} x_i > 0$. This positive number depends only on the fixed minimizer $x$ and not on $\omega$ or the certificate. Summing $x_i A_i \ge \tau J_i$ over $i \in S_+(x)$ and substituting into~\eqref{eq:barrier:b4a} yields
+\[
+ (\tau - \omega)\sum_{i \in S_+(x)} J_i \le F(x) + \omega,
+\]
+so $\sum_{i \in S_+(x)} J_i \le (2 F(x) + \tau)/\tau$ uniformly for all $\omega \in (0, \tau/2)$. Because $F(x) < G(x) < E(x) - c L$, choosing a concrete $\omega \in (0, \tau/2)$ with $\omega(2 + 2 F(x)/\tau) < E(x) - c L - F(x)$ produces a single certificate obeying $\sum_{i \in S_+(x)} x_i A_i < E(x) - c L$. Dividing by $n$ yields~\eqref{eq:barrier:b4}, and~\eqref{eq:barrier:b5} implies~\eqref{eq:barrier:b5-core}.
+
+Finally, for the reserved near index $j \in I$ in Lemma~\ref{lem:barrier:dual}, we have $A_j \le \ell_j + L/2 \le 2\ell_j \le 4\lambda$. By~\eqref{eq:barrier:b5} and the inequalities $c + 1 + N_0 \le 3 N_0$ and $c \ge 24 \cdot 256$ from~\eqref{eq:barrier:endpoints},
+\[
+ v_j \le A_j\Bigl(1 + \frac{1}{\delta}\Bigr) \le 4\lambda\frac{c + 1 + n}{c} \le \frac{12 \lambda n}{c},
+\]
+and hence $2 v_j \le 24\lambda n / c \le n \lambda / 256$. All hypotheses of Lemma~\ref{lem:barrier:dual} are satisfied, giving the desired contradiction and proving~\eqref{eq:barrier:b3}. Setting $x = (1,\dots,1)$ in~\eqref{eq:barrier:b3} and using $1 + r \le r^2$ (so $\log(1 + r) \le 2\log r$) for all $r \ge 2$ yields~\eqref{eq:barrier:diag}.
+\end{proof}
+
+Note that for $2 \le r \le 2^{36}$, the lower bound~\eqref{eq:barrier:b3} is vacuous because $G(x) \le (n(x) - N_0)\log r \le 0 \le F(x)$ everywhere on $[0,1]^r$. The large constants $N_0 = 2^{36}$ and $c = 2^{14}$ simplify the analysis and carry no claim of optimality.
+
+\subsection{A sharper ceiling with ordinary entropy pages}
+
+When ordinary entropy $E$ is used directly as the page bound in a single projection at the balanced diagonal input, the saving cannot exceed $2^{48}/r^2$ for $r \ge 2^{36}$.
+
+\begin{theorem}\label{thm:barrier-local}
+Let $r \ge 2^{36}$, and let $x = (1,\dots,1) \in [0,1]^r$, so that $p_i = 1/r$ for every $i \in \{1,\dots,r\}$. For every generalized Gram price certificate in $\mathcal{C}_{B2}(p)$ with total active column weight $S = \sum_{i=1}^r J_i$,
+\begin{equation}\label{eq:barrier:b10}
+ \frac{1}{1+S} \sup_{0 \le d_i \le 1} \sum_{i=1}^r \bigl[u_i d_i + J_i E(x - d_i e_i)\bigr]
+ \ge r\log r - \frac{2^{48}}{r^2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $n = r \ge N_0 = 2^{36}$, $L = \log n \ge \log N_0 > 18$, $G = E$, and $\delta = 0$. For each $i \in \{1,\dots,n\}$, define
+\[
+ A_i = \max_{0 \le d \le 1} \bigl\{u_i d + J_i\bigl[E(x - d e_i) - E(x)\bigr]\bigr\},
+ \qquad v_i = u_i - J_i L, \qquad b_i = (v_i - A_i)_+.
+\]
+Then $A_i \ge 0$ (by $d = 0$), $v_i > 0$ (by Proposition~\ref{prop:barrier:origin}), and the derivation of~\eqref{eq:barrier:rho}--\eqref{eq:barrier:b5} with $x_i = 1$ and $\delta = 0$ yields $b_i \le \min(J_i, 2\sqrt{J_i A_i})$ for every $i \in \{1,\dots,n\}$.
+
+Suppose for contradiction that~\eqref{eq:barrier:b10} fails. Then $\sum_{i=1}^n A_i + S n L < (1+S)(n L - 2^{48}/n^2)$, which rearranges to
+\begin{equation}\label{eq:barrier:b11}
+ D_0 := n L - \sum_{i=1}^n A_i > \frac{2^{48}(1 + S)}{n^2}, \qquad S < 2^{-48} n^3 L,
+\end{equation}
+where the second inequality follows from $A_i \ge 0$ (so $D_0 \le n L$). Let $I = \{i \in \{1,\dots,n\} : A_i \le 3L/2\}$. Since $A_i \ge 0$ and $\sum_{i=1}^n A_i < n L$, fewer than $2n/3$ indices can satisfy $A_i > 3L/2$, so $\abs{I} > n/3$. Hence some $i \in I$ satisfies $J_i \le 3S/n$, which gives
+\begin{equation}\label{eq:barrier:b12}
+ \min_{i \in I} v_i \le \frac{3L}{2} + 2\sqrt{\frac{3S}{n}\cdot \frac{3L}{2}} = \frac{3L}{2} + \sqrt{\frac{18 S L}{n}}.
+\end{equation}
+
+First suppose that $S \ge 2^{-34} n^2 L$. Since $2^{48} = 2^{34} c$ with $c = 2^{14}$,~\eqref{eq:barrier:b11} gives $D_0 > 2^{14} L = c L$, which is~\eqref{eq:barrier:b4} at $p_i = 1/n$ and $\ell_i = L$. All indices of $I$ are near with $\lambda = L$. Choose $j \in I$ minimizing $v_i$. Combining~\eqref{eq:barrier:b11} and~\eqref{eq:barrier:b12} with $\sqrt{18} < 5$ and $\frac{3}{2 N_0} + \frac{5}{2^{24}} < \frac{1}{512}$ from~\eqref{eq:barrier:endpoints-local} yields
+\[
+ v_j \le \frac{3L}{2} + \sqrt{18}\, 2^{-24} n L \le n L\Bigl(\frac{3}{2 N_0} + \frac{5}{2^{24}}\Bigr) < \frac{n L}{512},
+\]
+so $2 v_j < n L / 256$. Because Lemma~\ref{lem:barrier:dual} holds for all $n \ge N_0$ inclusive (every endpoint inequality in~\eqref{eq:barrier:endpoints} holds strictly at $n = N_0$), invoking Lemma~\ref{lem:barrier:dual} yields a contradiction.
+
+Assume henceforth that $S < 2^{-34} n^2 L$. Again let $j \in I$ minimize $v_i$ over $I$. By~\eqref{eq:barrier:b12}, $\sqrt{18} < 5$, and $\frac{3}{2\sqrt{N_0}} + \frac{5}{2^{17}} < 1$ from~\eqref{eq:barrier:endpoints-local}, we have
+\[
+ v_j \le \frac{3L}{2} + \sqrt{18}\, 2^{-17}\sqrt{n}\, L \le \sqrt{n}\, L\Bigl(\frac{3}{2\sqrt{N_0}} + \frac{5}{2^{17}}\Bigr) < \sqrt{n}\, L.
+\]
+We reserve $j$ for an emergency allocation, while allowing $j$ to receive an ordinary allocation as well. For each $i \in \{1,\dots,n\}$, define
+\[
+ d'_i = L - A_i, \qquad w_i = (1 + d'_i)_+ + \frac{(d'_i)_+^2}{2L}, \qquad W = \sum_{i=1}^n w_i, \qquad Q_2 = \sum_{i=1}^n (d'_i)_+^2.
+\]
+We verify three elementary bounds on these weights. First, $w_i \le e^{d'_i}$: if $d'_i \ge 0$, then $L > 18 > 1$ gives $w_i \le 1 + d'_i + (d'_i)^2/2 \le e^{d'_i}$; if $d'_i < 0$, then $w_i = (1 + d'_i)_+ \le e^{d'_i}$ by $1 + u \le e^u$. Second, since $A_i \ge 0$ implies $(d'_i)_+ \le L$, we have $(d'_i)_+^2/(2L) \le \frac{1}{2}(d'_i)_+$ and $1 + \frac{3}{2}L \le 2L$ (as $L > 18 > 2$), so $w_i \le 1 + \frac{3}{2}(d'_i)_+ \le 2L$. Third, summing $w_i \ge 1 + L - A_i + (d'_i)_+^2/(2L)$ gives
+\[
+ W \ge n + D_0 + \frac{Q_2}{2L} > n.
+\]
+Set $\pi_i = w_i / W$ and $I_0 = \{i \in \{1,\dots,n\} : w_i > 0\}$. Because $w_i > 0$ implies $A_i < L + 1 < 3L/2$, we have $I_0 \subseteq I$; since $W > n$, $I_0$ is nonempty.
+
+Let $(\sigma_i)_{i \in I_0}$ be independent uniform $\{-1, +1\}$-valued random variables, and set $X_i = b_i \sigma_i$ for $i \in I_0$ and $X_i = 0$ for $i \notin I_0$. Realizing $\sigma_i = \omega_i \omega'_i$ on $\Omega = \{-1, +1\}^{I_0}$ via the one-dimensional vectors $\phi_i(\omega) = \sqrt{b_i}\,\omega_i \in \R$ ($i \in I_0$) and $0$ ($i \notin I_0$) exhibits $X$ as a finite Gram test for~\eqref{eq:barrier:b2} (with $X_i = 0$ whenever $J_i = 0$). For every $i \in I_0 \subseteq I$, we have $\abs{X_i} \le b_i \le J_i$ and $b_i^2 \le 4 J_i A_i \le 6 J_i L < n J_i / 10^4$ (since $60000 L < 80000 L e^{L/4} \le e^L = n$ by~\eqref{eq:barrier:endpoints}). Therefore Lemma~\ref{lem:barrier-tilt}(c) yields~\eqref{eq:barrier:b9} for every $i \in \{1,\dots,n\}$, and independence with Cauchy--Schwarz gives $\E[e^{t \cdot X}] \le e^{K(t)}$ for every allowed tilt $t$.
+
+Define $Y_i = 1 - \sigma_i \in \{0, 2\}$ for $i \in I_0$, and extend $f(t) = 1/\max(t, 1/2)$ continuously to all of $\R$. Let $\phi(t) = \int_0^t f(s)\,ds$; because $f$ is continuous on $\R$, $\phi$ is $C^1(\R)$ everywhere with $\phi' = f$. On the open probability simplex $\Delta^\circ = \{\alpha \in (0,1)^{I_0} : \sum_{i \in I_0} \alpha_i = 1\}$, put
+\[
+ T(\alpha) = \sum_{i \in I_0} \alpha_i Y_i \in [0, 2], \qquad H_i^* = \alpha_i Y_i f\bigl(T(\alpha)\bigr) \quad (i \in I_0),
+\]
+extending $\alpha_i$ and $H_i^*$ by $0$ outside $I_0$, and consider the $C^1$ objective
+\[
+ \Phi(\alpha) = \E\bigl[\phi(T(\alpha))\bigr] - \sum_{i \in I_0} \pi_i \log \alpha_i.
+\]
+Since $T(\alpha) \in [0, 2]$ on the closed simplex $\overline{\Delta}$, the finite expectation $\E[\phi(T(\alpha))]$ is bounded on $\overline{\Delta}$, whereas every $\pi_i > 0$ forces $\Phi(\alpha) \to +\infty$ as $\alpha$ approaches $\partial\Delta$. Hence $\Phi$ attains a global minimum at an interior point $\alpha \in \Delta^\circ$. At this minimizer, varying two coordinates $\alpha_i \mapsto \alpha_i + s$ and $\alpha_k \mapsto \alpha_k - s$ shows that all partial derivatives $\E[Y_i f(T)] - \pi_i/\alpha_i$ equal a common constant $a \in \R$. Multiplying by $\alpha_i$ gives $\E[H_i^*] - \pi_i = a \alpha_i$ for every $i \in I_0$. Summing over $i \in I_0$ gives $a = \E[T f(T)] - 1 \le 0$ because $t f(t) = t/\max(t, 1/2) \le 1$ for all $t \ge 0$, so $\E[H_i^*] \le \pi_i$. Since $T \le 2$ implies $f(T) \ge 1/2$ pointwise, we also obtain $\frac{1}{2}\alpha_i = \frac{1}{2}\alpha_i \E[Y_i] \le \E[H_i^*] \le \pi_i$, and hence
+\begin{equation}\label{eq:barrier:b13}
+ \E[H_i^*] \le \pi_i, \qquad \alpha_i \le 2\pi_i = \frac{2 w_i}{W} \le \frac{4L}{n} \qquad (i \in I_0).
+\end{equation}
+
+Assign the remaining mass $1 - T f(T)$ to $j$, defining $H_i = H_i^* + \ind_{\{i=j\}}(1 - T f(T))$ for $i \in \{1,\dots,n\}$. Then $H_i \ge 0$, $\sum_{i=1}^n H_i = 1$, and $0 \le 1 - T f(T) \le \ind_{\{T < 1/2\}}$. Since $1 - T = \sum_{i \in I_0} \alpha_i \sigma_i$ and $\sum_{i \in I_0} \alpha_i^2 \le (\max \alpha_i)\sum \alpha_i \le 4L/n$, Lemma~\ref{lem:barrier-tilt}(a) gives $\log\E[e^{a(1-T)}] \le 2 a^2 L/n$ for all $a > 0$; Markov's inequality at $a = n/(8L)$ yields
+\[
+ \Prob(T < 1/2) \le e^{-n/(32 L)}.
+\]
+Let $t$ be any tilt vector of response $R_j$. Whether $j \in I_0$ or $j \notin I_0$, and whether $j$ is active ($t_j = 1$, $X_j \in \{0, \pm b_j\} \le b_j$) or inactive ($J_j = b_j = 0$, $X_j = 0$), we have $t_j X_j \le b_j$ pointwise and $\sum_{a \ne j} J_a D(1/n, t_a) = K(t) - J_j L$. Applying Cauchy--Schwarz and~\eqref{eq:barrier:b9} on $a \ne j$ yields
+\[
+ \E\bigl[(1 - T f(T)) e^{t \cdot X}\bigr]
+ \le e^{b_j} \sqrt{\Prob(T < 1/2)} \prod_{a \ne j} \bigl(\E[e^{2 t_a X_a}]\bigr)^{1/2}
+ \le e^{K(t) - J_j L} e^{b_j - n/(64 L)}.
+\]
+Since $v_j > 0$ and $A_j \ge 0$, we have $b_j \le v_j < \sqrt{n}\, L$, so $v_j + b_j < 2\sqrt{n}\, L$. By the monotonicity of $e^{L/2}/L^2$ for $L > 4$ and the endpoint bounds $192 \cdot 27^2 < \sqrt{N_0}$ and $\sqrt{N_0} \ge 4$ from~\eqref{eq:barrier:endpoints-local}, we have $\sqrt{n} \ge 192 L^2$ and $\sqrt{n} \ge 4$, whence $2\sqrt{n}\, L + 4L \le 3\sqrt{n}\, L \le n/(64 L)$. Thus $b_j - n/(64 L) \le -v_j - 4L$, giving
+\begin{equation}\label{eq:barrier:b14}
+ \E\bigl[(1 - T f(T)) e^{t \cdot X}\bigr] \le e^{K(t) - u_j} n^{-4}.
+\end{equation}
+
+Next fix $i \in I_0$ and a tilt vector $t$ of response $R_i$, and write $T = \alpha_i Y_i + T_{-i}$ with $T_{-i} = \sum_{l \in I_0 \setminus \{i\}} \alpha_l (1 - \sigma_l)$. Since $H_i^* = 2\alpha_i \ind_{\{\sigma_i = -1\}} f(2\alpha_i + T_{-i})$, $\Prob(\sigma_i = -1) = 1/2$, $X_l = 0$ for $l \notin I_0$, and $\sigma_i = -1$ forces $t_i X_i = -b_i$ (whether $i$ is active or inactive), putting $z_l = t_l b_l$ for $l \in I_0 \setminus \{i\}$ gives
+\[
+ \E[H_i^* e^{t \cdot X}]
+ = \alpha_i e^{-b_i} \E\Bigl[f(2\alpha_i + T_{-i}) \prod_{l \in I_0 \setminus \{i\}} e^{z_l \sigma_l}\Bigr]
+ = \alpha_i e^{-b_i} \Bigl(\prod_{l \in I_0 \setminus \{i\}} \cosh z_l\Bigr) \E\bigl[f(2\alpha_i + \tilde{T}_{-i})\bigr],
+\]
+where $\tilde{T}_{-i} = \sum_{l \in I_0 \setminus \{i\}} \alpha_l (1 - \tilde{\sigma}_l)$ is formed from independent signs $\tilde{\sigma}_l \in \{-1, +1\}$ satisfying $\Prob(\tilde{\sigma}_l = +1) = (1 + \tanh z_l)/2$. Couple $(\sigma_l)$ and $(\tilde{\sigma}_l)$ by using the same independent random variables $U_l$ uniform on $[0,1]$ for both threshold tests ($\sigma_l = +1 \iff U_l < 1/2$ and $\tilde{\sigma}_l = +1 \iff U_l < (1 + \tanh z_l)/2$). Because $\frac{d}{dz}\tanh z = 1/\cosh^2 z \in (0, 1]$, we have $\Prob(\tilde{\sigma}_l \ne \sigma_l) = \abs{\tanh z_l}/2 \le \abs{z_l}/2$ for every real $z_l$ regardless of sign. Changing sign $l$ alters $T$ by $2\alpha_l$, and $f(t) = 1/\max(t, 1/2)$ is globally $4$-Lipschitz on $\R$ (its derivative is $0$ for $t < 1/2$ and $-t^{-2} \in [-4, 0)$ for $t > 1/2$, with continuity at $t = 1/2$). Putting $\mu_0 = \E[f(2\alpha_i + T_{-i})]$, we deduce
+\[
+ \E\bigl[f(2\alpha_i + \tilde{T}_{-i})\bigr] - \mu_0
+ \le 4 \sum_{l \in I_0 \setminus \{i\}} (2\alpha_l)\frac{\abs{z_l}}{2}
+ = 4 \sum_{l \in I_0 \setminus \{i\}} \alpha_l \abs{z_l}.
+\]
+Because $2\alpha_i + T_{-i} \le 2$ everywhere, $\mu_0 \ge 1/2$, so $\E[f(2\alpha_i + \tilde{T}_{-i})] \le \mu_0\bigl(1 + 8\sum_l \alpha_l \abs{z_l}\bigr) \le \mu_0 \exp\bigl(8\sum_l \alpha_l \abs{z_l}\bigr)$. Moreover $\alpha_i \mu_0 = \E[2\alpha_i \ind_{\{\sigma_i = -1\}} f(T)] = \E[H_i^*] \le \pi_i$ by~\eqref{eq:barrier:b13}. Combining these bounds gives
+\begin{equation}\label{eq:barrier:b15}
+ \E[H_i^* e^{t \cdot X}]
+ \le \pi_i e^{-b_i} \exp\Bigl(\sum_{l \in I_0 \setminus \{i\}} \bigl[\log\cosh z_l + 8\alpha_l \abs{z_l}\bigr]\Bigr).
+\end{equation}
+
+We claim that for every $l \in I_0 \setminus \{i\}$,
+\begin{equation}\label{eq:barrier:b16}
+ \log\cosh z_l + 8\alpha_l \abs{z_l}
+ \le J_l D(1/n, t_l) + \frac{320000\,\alpha_l^2 b_l^2}{n J_l},
+\end{equation}
+with the fraction interpreted as $0$ when $J_l = 0$. If $J_l = 0$, then $b_l = z_l = 0$ and both sides vanish. If $J_l > 0$ and $-1/(n-1) \le t_l \le e^6/n$, Lemma~\ref{lem:barrier-tilt}(b) gives $J_l D(1/n, t_l) \ge n J_l t_l^2 / 10^4$, while $b_l^2 \le n J_l / 10^4$ and~\eqref{eq:barrier:mgf} imply $\log\cosh z_l \le z_l^2/2 = b_l^2 t_l^2 / 2 \le \frac{n J_l t_l^2}{2 \cdot 10^4}$, consuming at most half of the quadratic lower bound. Completing the square on the remaining half yields
+\[
+ 8\alpha_l b_l \abs{t_l} - \frac{n J_l}{2 \cdot 10^4} t_l^2
+ \le \frac{(8\alpha_l b_l)^2}{4 \cdot \frac{n J_l}{2 \cdot 10^4}}
+ = \frac{320000\,\alpha_l^2 b_l^2}{n J_l},
+\]
+using $8^2 \cdot 10^4 = 2 \cdot 320000$. If $J_l > 0$ and $e^6/n < t_l \le 1$, then Lemma~\ref{lem:barrier-tilt}(b) gives $D(1/n, t_l) \ge 5 t_l$, while $\log\cosh z_l \le \abs{z_l} = b_l t_l \le J_l t_l$ (as $\cosh z \le e^{\abs{z}}$) and $\alpha_l \le 4L/n \le 4 \cdot 27 / N_0 < 1/2$ by~\eqref{eq:barrier:endpoints-local}; hence $\log\cosh z_l + 8\alpha_l \abs{z_l} \le (1 + 8\alpha_l) J_l t_l \le 5 J_l t_l \le J_l D(1/n, t_l)$. This proves~\eqref{eq:barrier:b16}.
+
+Let $R_0 = \sum_{l \in I_0} \frac{320000\,\alpha_l^2 b_l^2}{n J_l}$ (omitting $J_l = 0$ terms). Using $\alpha_l \le 2 w_l / W \le 2 w_l / n$, $w_l \le 1 + \frac{3}{2}(d'_l)_+$, and $(a + b)^2 \le 2(a^2 + b^2)$ gives $\alpha_l^2 \le \frac{4}{n^2}\bigl(2 + \frac{9}{2}(d'_l)_+^2\bigr)$. Since $l \in I_0 \subseteq I$, we have $A_l \le 3L/2$ and thus $b_l^2 / J_l \le \min(J_l, 4 A_l) \le \min(J_l, 6L)$. Bounding $b_l^2 / J_l$ by $J_l$ on the constant term $2$ and by $6L$ on $\frac{9}{2}(d'_l)_+^2$, and using $(9/2)\cdot 6 = 27$ together with $320000 \cdot 4 \cdot 27 < 2^{26}$ from~\eqref{eq:barrier:endpoints-local}, we obtain
+\[
+ R_0 \le \frac{320000 \cdot 4}{n^3} \sum_{l \in I_0} \bigl(2 J_l + 27 L (d'_l)_+^2\bigr)
+ \le \frac{2^{26}(S + L Q_2)}{n^3}.
+\]
+Define $P_0 = \frac{2^{48}(1 + S)}{n^3} + \frac{Q_2}{2 n L}$, so that $W/n \ge 1 + P_0$. Using $4 \cdot 2^{26} < 2^{48}$ and $n^2 > 2^{29} L^2$ (by monotonicity of $e^{2L}/L^2$ for $L > 1$ and $N_0^2 > 2^{29} \cdot 27^2$ in~\eqref{eq:barrier:endpoints-local}), we have $R_0 \le P_0 / 4$. Using $S < 2^{-34} n^2 L$, $Q_2 \le n L^2$ (since $0 \le (d'_i)_+ \le L$), monotonicity of $L/n$ and $L^3/n^2$ for $L > 3/2$, and $2^{26}(27/(2^{34} N_0) + 27^3/N_0^2) < 1/4$ in~\eqref{eq:barrier:endpoints-local}, we also have $R_0 < 1/4$. Putting $y = \min(P_0, 1) \in (0, 1]$, we have $R_0 \le y/4$ and $W/n \ge 1 + y \ge e^{y/2}$ (since $\log(1 + y) = \int_0^y \frac{ds}{1 + s} \ge y/2$ on $[0, 1]$). Consequently,
+\[
+ \frac{n}{W} e^{R_0}
+ \le \frac{e^{y/4}}{1 + y}
+ \le e^{-y/4}
+ \le \frac{1}{1 + y/4}
+ \le 1 - \frac{y}{8}
+ \le 1 - n^{-4},
+\]
+where the last inequality follows from $y/8 \ge \min(2^{48}/(8 n^3), 1/8) \ge n^{-4}$ via $2^{48} N_0 > 8$ and $N_0^4 > 8$ in~\eqref{eq:barrier:endpoints-local}.
+
+Finally, for $i \in I_0$, we have $\pi_i e^{-b_i} = \frac{w_i}{W} e^{-b_i} \le \frac{1}{W} e^{L - A_i - b_i} \le \frac{n}{W} e^{-v_i}$. Substituting~\eqref{eq:barrier:b16} into~\eqref{eq:barrier:b15} and using $\sum_{l \in I_0 \setminus \{i\}} J_l D(1/n, t_l) \le K(t) - J_i L$ (by nonnegativity of $D$ on $l \notin I_0$) yields
+\[
+ \E[H_i^* e^{t \cdot X}] \le \frac{n}{W} e^{R_0} e^{K(t) - J_i L - v_i} \le (1 - n^{-4}) e^{K(t) - u_i},
+\]
+which also holds trivially for $i \notin I_0$, where $H_i^* = 0$. Adding~\eqref{eq:barrier:b14} for $i = j$ proves $\E[H_i e^{t \cdot X}] \le e^{K(t) - u_i}$ for every $i \in \{1,\dots,n\}$ and every tilt $t$ of response $R_i$. Multiplying~\eqref{eq:barrier:b2} by $H_i$, summing over $i$, and taking expectations yields $C \le C + \E[P(X)] < C$, a contradiction.
+\end{proof}
+
+Combining Proposition~\ref{prop:const-local}, Proposition~\ref{prop:barrier:embed}(a), and Theorem~\ref{thm:barrier-local} immediately brackets the optimal balanced single-projection saving over both certificate classes and completes the proof of Theorem~\ref{thm:main-barrier}.
+
+\begin{corollary}\label{cor:barrier:sandwich}
+For every integer $r \ge 2^{36}$, at the balanced state $x = (1,\dots,1) \in [0,1]^r$ with $p = (1/r,\dots,1/r)$, denote the single-projection saving of a certificate $c$ with ordinary entropy pages by
+\[
+ \operatorname{Sav}(c) = r\log r - \frac{1}{1 + \sum_{i=1}^r J_i} \sup_{0 \le d_i \le 1} \sum_{i=1}^r \bigl[u_i d_i + J_i E(x - d_i e_i)\bigr].
+\]
+Then the strict inclusion $\mathcal{C}_{\mathrm{multi}}(p) \subsetneq \mathcal{C}_{B2}(p)$ holds, and
+\begin{equation}\label{eq:barrier:sandwich}
+ \frac{2^{-36}}{r^2 (\log r)^4}
+ \le \sup_{c \in \mathcal{C}_{\mathrm{multi}}(p)} \operatorname{Sav}(c)
+ \le \sup_{c \in \mathcal{C}_{B2}(p)} \operatorname{Sav}(c)
+ \le \frac{2^{48}}{r^2}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The first inequality is Proposition~\ref{prop:const-local}, the middle inequality follows from the inclusion $\mathcal{C}_{\mathrm{multi}}(p) \subsetneq \mathcal{C}_{B2}(p)$ proved in Proposition~\ref{prop:barrier:embed}(a), and the last inequality is Theorem~\ref{thm:barrier-local}. Together with Theorem~\ref{thm:barrier-global}, this completes the proof of Theorem~\ref{thm:main-barrier}.
+\end{proof}
+
+We note that, as shown in Proposition~\ref{prop:const-local}, the same bracket~\eqref{eq:barrier:sandwich} persists if one imposes a small positive degree margin $2d > 0$ (certifying at thresholds $p'_i = 1/r - 2d$ as in Theorem~\ref{thm:multi-walk}): the explicit witness of Proposition~\ref{prop:const-local} uses strictly interior tilts $\pm r^{-5}$ and therefore retains its lower bound for sufficiently small $d > 0$, while the upper bound $2^{48}/r^2$ remains valid at every smaller threshold $p'_i \le 1/r$ by the threshold monotonicity of Lemma~\ref{lem:walks:div}. Note also that because Theorem~\ref{thm:barrier-local} fixes ordinary entropy $E$ on each page, it does not restrict methods that feed back improved page bounds or alter the potential with the state; for example, the asymptotic saving $1/(40000000 r)$ of Theorem~\ref{thm:general-all-r} exceeds $2^{48}/r^2$ whenever $r > 40000000 \cdot 2^{48}$, because that proof uses a minimal counterexample, restricted lengths, and a state-dependent potential lying outside a single ordinary-entropy projection.
+
+\subsection{Scope, grouping, and non-implication for Ramsey numbers}
+
+We conclude with a remark clarifying the precise boundaries of Theorems~\ref{thm:barrier-global} and~\ref{thm:barrier-local} and recording the behavior of black-box color grouping.
+
+\begin{remark}\label{rem:barrier-scope}
+Theorems~\ref{thm:barrier-global} and~\ref{thm:barrier-local} are conditional on the scalar recursive accounting rules of Definition~\ref{def:barrier-model} and yield \emph{no unconditional lower bound on Ramsey numbers}. In particular, neither theorem excludes a uniform exponential saving $R_r(k) \le (c r)^{r k}$ with an absolute constant $c < 1$, nor does either theorem assert optimality of its constants.
+
+The main restriction in Definition~\ref{def:barrier-model} is the product supremum~\eqref{eq:barrier:b1}, which charges every step-count vector $(d_i)_{i \in S_+(x)}$ separately using only single-color page estimates $F(x - d_i e_i)$ at the fixed degree distribution $p(x)$. Proof strategies that exploit which step-count vectors are jointly attainable across colors, retain structural information about intersections among page sets, stop on an adaptive or changing boundary during a walk, or switch column weights during a single walk can fall outside~\eqref{eq:barrier:b1}. For the same reason, Theorems~\ref{thm:barrier-global} and~\ref{thm:barrier-local} do not apply without further argument to full stopping-tree or cumulant methods.
+
+While changing the active subset of colors from one recursive step to the next is already permitted by Definition~\ref{def:barrier-model}, a different mechanism is to partition $r = m s$ colors (with integers $m, s \ge 2$) into $m$ equal groups of $s$ colors. Applying a black-box Ramsey bound to the $m$ groups and then internally to the resulting monochromatic group clique yields the upper bound
+\begin{equation}\label{eq:barrier:group}
+ R_{m s}(k) \le R_m\bigl(R_s(k)\bigr).
+\end{equation}
+As an upper-bound expression, however, the right-hand side of~\eqref{eq:barrier:group} grows at least doubly exponentially in $k$. Indeed, by the probabilistic argument of Erd\H{o}s~\cite{Erdos1947}, for any integer $k \ge 3$ and $N = \floor{2^{(k-1)/2}}$, a uniform independent $2$-coloring of the edges of $K_N$ has expected number of monochromatic copies of $K_k$ equal to
+\[
+ \binom{N}{k} 2^{1 - \binom{k}{2}} < \frac{N^k}{k!} 2^{1 - k(k-1)/2} \le \frac{2}{k!} \le \frac{1}{3} < 1.
+\]
+Hence there exists a $K_k$-free $2$-coloring on $N$ vertices, which gives, for every $s \ge 2$ and $k \ge 3$,
+\[
+ R_s(k) \ge R_2(k) \ge \floor{2^{(k-1)/2}} + 1 > 2^{(k-1)/2}.
+\]
+In particular, since $2^{(3-1)/2} = 2$, the integer $R_s(k)$ satisfies $R_s(k) \ge 3$ for all $k \ge 3$. Applying the same lower bound to $R_m(R_s(k))$ yields
+\[
+ R_m\bigl(R_s(k)\bigr) > 2^{(R_s(k) - 1)/2} > 2^{(2^{(k-1)/2} - 1)/2}.
+\]
+Thus black-box color grouping yields a doubly exponential upper-bound expression rather than an exponential improvement over $r^{rk}$; this reflects a limitation of black-box composition, not a lower bound on $R_{ms}(k)$. Grouped procedures that retain surviving intra-group structure lie outside~\eqref{eq:barrier:group} and require separate analysis.
+\end{remark}

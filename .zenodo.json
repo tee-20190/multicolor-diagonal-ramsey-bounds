@@ -1,0 +1,25 @@
+{
+  "title": "Multicolor Ramsey bounds by simultaneous common neighborhoods",
+  "upload_type": "software",
+  "publication_date": "2026-12-23",
+  "creators": [
+    {
+      "name": "Shanahan, Thomas",
+      "affiliation": "Independent",
+      "orcid": "0009-0002-8914-5603"
+    }
+  ],
+  "description": "Manuscript sources, integer-only witness certificates, and standalone pure-Python exact rational verification suite for multicolor diagonal Ramsey upper bounds by simultaneous common neighborhoods. The verified finite certificates and accompanying analytic proofs establish log R_3(k) <= 2.9539 k + O(1) (eventually R_3(k) < 19.19^k), log R_4(k) <= 5.219339 k + O(1) (eventually R_4(k) < 184.82^k), and log R_5(k) <= 7.852 k + O(1) (eventually R_5(k) < 2571^k), together with general-palette upper bounds for fixed r >= 2^36 (rate at most r log r - 2^-27/(log r)^2) and all fixed r >= 2 (rate at most r log r - 1/(40000000 r)), as well as conditional obstructions for scalar recursive page estimates (normalized diagonal rate at least r log r - (2^36 + 2^15) log r for r >= 2, and single-projection balanced saving in [2^-36/(r^2 log^4 r), 2^48/r^2] for r >= 2^36). No effective threshold for k, optimality claim, priority claim, or lower bound on Ramsey numbers is asserted. Thomas Shanahan directed the research and verification workflow, ran and checked the exact-arithmetic verification programs and the outputs of the audits by several AI models, and takes responsibility for the content. The constructions, analytic proofs, programs and text were produced with AI systems (GPT-6.3 Astra Pro, Gemini, Claude), and separate AI sessions examined the proofs for errors. The analytic proofs have not yet been checked line by line by a human mathematician, and the paper has not been peer reviewed. The finite inequalities are checked by programs that use only the Python standard library and exact integer and rational arithmetic.",
+  "access_right": "open",
+  "license": "MIT",
+  "language": "eng",
+  "keywords": [
+    "Ramsey theory",
+    "multicolor Ramsey numbers",
+    "diagonal Ramsey numbers",
+    "graph theory",
+    "extremal combinatorics",
+    "exact rational verification"
+  ],
+  "notes": "Multi-part licensing: verification code, scripts and build helpers are licensed under the MIT License (LICENSE); certificates, witness data, tables and documentation are licensed under CC BY 4.0 (LICENSE-DATA); the manuscript (LaTeX, PDF and its Markdown copy) is Copyright (c) 2026 Thomas Shanahan, All rights reserved (LICENSE-MANUSCRIPT). Repository: https://github.com/tee-20190/multicolor-diagonal-ramsey-bounds"
+}

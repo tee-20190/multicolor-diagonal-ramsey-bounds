@@ -1,0 +1,341 @@
+\section{Elementary bounds, retained profiles, and the bootstrapped profile}\label{sec:profiles}
+
+In this section we derive the base-level asymmetric profile estimates that feed the stacked hierarchy of Section~\ref{sec:stack}. All logarithms are natural. Throughout, for an integer $r \ge 2$ and positive integer targets $a_1, \dots, a_r$, an avoiding $r$-coloring (or avoiding graph) of order $n \ge 0$ is an $r$-edge-coloring of the complete graph $K_n$ that contains no monochromatic clique $K_{a_c}$ in color $c$ for any $1 \le c \le r$. We adopt the convention that a single vertex forms a monochromatic clique $K_1$ in every color. Under this convention, whenever any target $a_c$ equals $1$, no nonempty avoiding graph exists, and every nonempty avoiding graph necessarily satisfies $a_c \ge 2$ for every color $c$.
+
+\subsection{Elementary neighborhood induction}
+
+We begin with the elementary entropy bound obtained by iterating single-vertex neighborhood partitions, together with its specializations to the initial segments and unbounded tails needed below.
+
+\begin{lemma}\label{lem:elem-entropy}
+Let $r \ge 2$ be an integer, let $\beta_1, \dots, \beta_r$ be positive real numbers with $\sum_{c=1}^r \beta_c \le 1$, and let $a_1, \dots, a_r$ be positive integers.
+\begin{enumerate}
+\item Every avoiding $r$-coloring of order $m \ge 0$ with targets $(a_1, \dots, a_r)$ satisfies
+\begin{equation}\label{eq:profiles:elem}
+m + 1 \le \prod_{c=1}^r \beta_c^{-a_c}.
+\end{equation}
+In particular, if $m \ge 1$, then $\log m < \sum_{c=1}^r a_c \log(1/\beta_c)$.
+\item Let $1 \le h < r$, assign target $k \ge 1$ to $h$ fixed colors and positive integer targets $\ell_i$ to the remaining $r - h$ free colors, and fix positive real weights $\lambda_i$ on the free colors with $\sum_i \lambda_i \le 1$. Write $t = \sum_i \ell_i / k$ and $W = \sum_i \ell_i \log(1/\lambda_i)$. If $P, K > 0$ satisfy $h e^{-P/h} + e^{-K} \le 1$, then every nonempty avoiding $r$-coloring of order $m$ satisfies
+\begin{equation}\label{eq:profiles:elem-lin}
+\log m < P k + K \sum_i \ell_i + W = k(P + K t) + W.
+\end{equation}
+In particular, for $h = 1$ and $e^{-P} + e^{-K} < 1$, the bound \eqref{eq:profiles:elem-lin} holds for all $t > 0$, including the initial segment $t \le 1/50$.
+\item When $h = 1$ in the setting of item~(2), if $P, K > 0$ satisfy $K > \log(11/10)$ and $P + 10K > \log 11 + 10\log(11/10)$, then every nonempty avoiding $r$-coloring of order $m$ with $t \ge 10$ satisfies \eqref{eq:profiles:elem-lin}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove \eqref{eq:profiles:elem} by induction on $\sum_{c=1}^r a_c$. Since $r \ge 2$, the condition $\sum_{c=1}^r \beta_c \le 1$ with $\beta_c > 0$ implies $\beta_c < 1$ for every $c$. If $m = 0$, which includes every case in which some $a_c = 1$ by the $K_1$ convention, then $m + 1 = 1 < \prod_{c=1}^r \beta_c^{-a_c}$. Now assume $m \ge 1$, so that $a_c \ge 2$ for every $c$. Fix a vertex $v$ and let $N_c(v)$ be its open neighborhood in color $c$. The sets $N_1(v), \dots, N_r(v)$ partition the remaining $m - 1$ vertices. Because any monochromatic clique $K_{a_c - 1}$ of color $c$ inside $N_c(v)$ extends with $v$ to a monochromatic $K_{a_c}$, the induced coloring on $N_c(v)$ avoids the target vector obtained by decreasing $a_c$ to $a_c - 1 \ge 1$. Applying the induction hypothesis to each $N_c(v)$ and using $r \ge 2$, we obtain the sum estimate
+\[
+m + 1 \le m - 1 + r = \sum_{c=1}^r \bigl(\abs{N_c(v)} + 1\bigr) \le \Bigl(\sum_{c=1}^r \beta_c\Bigr) \prod_{j=1}^r \beta_j^{-a_j} \le \prod_{j=1}^r \beta_j^{-a_j}.
+\]
+Taking natural logarithms when $m \ge 1$ gives $\log m < \log(m + 1) \le \sum_{c=1}^r a_c \log(1/\beta_c)$, establishing item~(1).
+
+For item~(2), assign weight $\beta = e^{-P/h}$ to each of the $h$ fixed colors and weight $\beta_i = \lambda_i e^{-K}$ to each free color $i$. These weights are positive and satisfy
+\[
+h e^{-P/h} + \sum_i \lambda_i e^{-K} \le h e^{-P/h} + e^{-K} \le 1.
+\]
+Applying item~(1) yields $\log m < h k (P/h) + \sum_i \ell_i (K + \log(1/\lambda_i)) = P k + K \sum_i \ell_i + W$, which is \eqref{eq:profiles:elem-lin}.
+
+For item~(3), set $L = \sum_i \ell_i \ge 10 k$, and apply item~(1) with weight $1/11$ on the single fixed color and weights $(10/11)\lambda_i$ on the free colors. These weights are positive and sum to at most $1/11 + 10/11 = 1$, so we obtain
+\[
+\log m < k \log 11 + L \log(11/10) + W.
+\]
+Comparing the right-hand side with \eqref{eq:profiles:elem-lin} gives the identity
+\[
+\begin{aligned}
+(P k + K L) - \bigl(k \log 11 + L \log(11/10)\bigr)
+ &= k\bigl(P + 10K - \log 11 - 10\log(11/10)\bigr) \\
+ &\quad + (L - 10k)\bigl(K - \log(11/10)\bigr).
+\end{aligned}
+\]
+Since $k \ge 1$ and $L - 10k \ge 0$, both hypotheses on $P$ and $K$ ensure that this difference is strictly positive, proving \eqref{eq:profiles:elem-lin}.
+\end{proof}
+
+\subsection{The retained four-level piecewise-affine hierarchy}
+
+We next construct a four-level family of continuous piecewise-affine profiles $F_1, F_2, F_3, F_4$ by iterating the one-column walk estimate of Theorem~\ref{thm:one-walk}. This construction builds on the weighted book induction of Kim and Liu~\cite{KimLiu2026} and the scalar descent in the unrefereed note~\cite{Luca43Codex2026}, while our proof below is self-contained.
+
+Set $N = 180$ and $M = 10^{15}$. For each level $h \in \{1, 2, 3, 4\}$, we specify a continuous piecewise-affine function $F_h : [0, 5 - h] \to (0, \infty)$ using integer multiples of $1/M$ lying in $[0, 12]$. An initial pair $(A_h, T_h)$ defines $F_h(t) = A_h + T_h t$ on the initial segment $[0, 9/N]$, and $(5 - h)N - 9$ cell rows continue $F_h$ across the cells $[(j - 1)/N, j/N]$ for $j = 10, 11, \dots, (5 - h)N$. Across the four levels $h = 1, 2, 3, 4$, there are $711$, $531$, $351$, and $171$ cell rows respectively, totaling $1{,}764$ cell rows in addition to the four initial pairs.
+
+The finite certificate inequalities verified at level $h$ are as follows. On the initial segment $[0, 9/N]$, the parameters $(A_h, T_h)$ satisfy
+\begin{equation}\label{eq:profiles:r0}
+h e^{-A_h / h} + e^{-T_h} < 1.
+\end{equation}
+Each cell row $(s, x, P, L, p, y, z, K, W, Q)$ for the cell $[(j - 1)/N, j/N]$ prescribes the slope $s$ of $F_h$ on that cell together with local parameters satisfying
+\begin{equation}\label{eq:profiles:r1}
+0 < x, p, y, z < 1, \qquad h p + e^{-s} < 1, \qquad e^{-P} + e^{-K} < e^{-L},
+\end{equation}
+together with $W = L = 0$ when $h = 1$. Setting $J = x/(1 - x) > 0$ and letting $D(p, z)$ be the divergence of Lemma~\ref{lem:walks:div}, each cell row also satisfies the strict one-column price inequalities
+\begin{equation}\label{eq:profiles:r2}
+P > -\log p + \frac{-\log(1 - y) + y(1 - z)/z}{J}, \qquad (h - 1)e^{-W} + e^{-Q} < e^{-B},
+\end{equation}
+where $B = -\log y - (1 - y)(1 - z) + J D(p, z)$. Define the prior support intercept $H = 0$ when $h = 1$, and for $h \in \{2, 3, 4\}$ define
+\begin{equation}\label{eq:profiles:r-max}
+H = \max_{0 \le u \le 6 - h} \{F_{h - 1}(u) - L u\}.
+\end{equation}
+Because $F_{h - 1}$ is affine on $[0, 9/N]$ and on each cell $[(i - 1)/N, i/N]$ for $10 \le i \le (6 - h)N$, the function $u \mapsto F_{h - 1}(u) - L u$ attains its maximum over $[0, 6 - h]$ at one of the tabulated nodes $\{0, 9/N, 10/N, \dots, (6 - h)N/N\}$. Finally, at both endpoints $t \in \{(j - 1)/N, j/N\}$ of the cell, each row satisfies
+\begin{equation}\label{eq:profiles:r3}
+F_h(t) > x(H + P + K t) + (1 - x)\bigl((h - 1)W + Q t\bigr).
+\end{equation}
+Since both sides of \eqref{eq:profiles:r3} are affine in $t$ on $[(j - 1)/N, j/N]$, the strict inequality holds throughout the closed cell.
+
+Observe three elementary consequences of \eqref{eq:profiles:r0}--\eqref{eq:profiles:r2}. First, \eqref{eq:profiles:r0} forces $A_h > 0$ and $T_h > 0$, while $h p + e^{-s} < 1$ with $p > 0$ in \eqref{eq:profiles:r1} forces $s > 0$; combined with the table cap $12$, every slope of $F_h$ on $[0, 5 - h]$ lies in $(0, 12]$, so $F_h$ is positive and strictly increasing on $[0, 5 - h]$. Second, since $y, z \in (0, 1)$, we have $-\log y > 1 - y > (1 - y)(1 - z)$, and $D(p, z) \ge 0$ by Lemma~\ref{lem:walks:div}, so $B > 0$. Consequently \eqref{eq:profiles:r2} forces $Q > B > 0$ at all levels $h \in \{1, 2, 3, 4\}$, and $W > B > 0$ whenever $h > 1$. Third, \eqref{eq:profiles:r1} implies $P > L \ge 0$ and $K > L \ge 0$.
+
+By a finite exact computation described in Section~\ref{sec:repro}, there exists a four-level table of $1{,}764$ cell rows (together with four initial pairs) satisfying \eqref{eq:profiles:r0}--\eqref{eq:profiles:r3} for all $h \in \{1, 2, 3, 4\}$ and $10 \le j \le (5 - h)N$, whose exact values at $t = 1$ for $h = 3$ and $h = 4$ satisfy
+\begin{equation}\label{eq:profiles:r-vals}
+\begin{aligned}
+F_3(1) &= \frac{985502622919100188}{180 \cdot 10^{15}} < \frac{54751}{10000} < \log\Bigl(\frac{2387}{10}\Bigr), \\
+F_4(1) &= \frac{1446030039856607826}{180 \cdot 10^{15}} < \frac{80336}{10000} < \log 3083.
+\end{aligned}
+\end{equation}
+
+\begin{theorem}\label{thm:retained}
+Let $r \in \{3, 4, 5\}$ and let $h$ be an integer satisfying $1 \le h \le 4$ and $h < r$. Designate $h$ colors as fixed colors and the remaining $r - h$ colors as free colors, and fix positive real weights $\lambda_i$ on the free colors with $\sum_i \lambda_i \le 1$. Let $F_h : [0, 5 - h] \to (0, \infty)$ be the verified continuous piecewise-affine profile described above. Then there exists a constant $C = C(h, r, (\lambda_i)) \ge 0$, independent of all targets, such that for every integer $k \ge 1$ and all positive integer targets $\ell_i$ on the free colors satisfying $t = \sum_i \ell_i / k \le 5 - h$, every nonempty avoiding $r$-coloring of order $m$ (avoiding $K_k$ in each fixed color and $K_{\ell_i}$ in each free color $i$) satisfies
+\begin{equation}\label{eq:profiles:r4}
+\log m \le E_h + C, \qquad E_h = k F_h(t) + \sum_i \ell_i \log(1/\lambda_i).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $h$ for $1 \le h \le \min(4, r - 1)$. Fix $h$, $r > h$, and positive free-color weights $\lambda_i$ with $\sum_i \lambda_i \le 1$. (Notice that the proof uses only $r > h$ and $1 \le h \le 4$.) For positive integer targets, the ratio $t = \sum_i \ell_i / k$ is strictly positive.
+
+If $t \le 9/N$, then \eqref{eq:profiles:r0} and Lemma~\ref{lem:elem-entropy}(2) with $P = A_h$ and $K = T_h$ yield $\log m < k(A_h + T_h t) + \sum_i \ell_i \log(1/\lambda_i) = E_h$, so \eqref{eq:profiles:r4} holds on $(0, 9/N]$ with constant $0$.
+
+Before considering cells with $t > 9/N$, we fix uniform parameters across the $(5 - h)N - 9$ cells $[(j - 1)/N, j/N]$ ($10 \le j \le (5 - h)N$). For each cell, by the strict inequality $h p + e^{-s} < 1$ in \eqref{eq:profiles:r1}, choose $d > p$ such that $h d + e^{-s} < 1$, and set $c = (d - p)/4 > 0$. Notice that $p + 2c = (p + d)/2 < d < 1/h \le 1$ and $p + 3c = d - c$. Choose a uniform integer threshold $m_0 \ge 2$ over the finite table at level $h$ such that every cell satisfies
+\[
+m_0 > \max\Bigl\{\frac{d}{c},\; \frac{1 - h d}{1 - h d - e^{-s}}\Bigr\}.
+\]
+For every nonempty avoiding graph of order $1 \le m < m_0$, since $F_h(t) \ge A_h > 0$ and $\sum_i \ell_i \log(1/\lambda_i) \ge 0$, we have $\log m - E_h < \log m_0$, uniformly in all targets. Because $m_0 \ge 2$, every graph with $m \ge m_0$ has $m - 1 \ge 1$, so dividing by $m - 1$ is well-defined in the density analysis below.
+
+Next we establish a uniform page bound for every cell $((j - 1)/N, j/N]$ ($10 \le j \le (5 - h)N$) and every choice of one of the $h$ fixed colors, which we call red. Let $1 \le a \le k$ be an integer, and let $Y$ be a nonempty avoiding $r$-coloring avoiding $K_a$ in red, $K_k$ in each of the other $h - 1$ fixed colors, and $K_{\ell_i}$ in each free color $i$. We claim that there is a constant $C_{\mathrm{page}} \ge 0$, depending only on $h$, $r$, and $(\lambda_i)$ (and uniform over all cells, choices of red, and targets), such that
+\begin{equation}\label{eq:profiles:r5}
+\log\abs{Y} \le H k + P a + K t k + \sum_i \ell_i \log(1/\lambda_i) + C_{\mathrm{page}}.
+\end{equation}
+To prove \eqref{eq:profiles:r5}, consider the two cases $h = 1$ and $h > 1$. When $h = 1$, we have $W = L = 0$, $H = 0$, and $e^{-P} + e^{-K} < 1$ by \eqref{eq:profiles:r1}. Applying Lemma~\ref{lem:elem-entropy}(2) with red as the single fixed color of target $a$ and free weights $\lambda_i$ gives $\log\abs{Y} < P a + K \sum_i \ell_i + \sum_i \ell_i \log(1/\lambda_i)$, which is \eqref{eq:profiles:r5} with constant $0$. When $h > 1$, regard red as an additional free color with weight $e^{L - P} > 0$, and assign each original free color $i$ the rescaled weight $\lambda_i e^{L - K} > 0$. By \eqref{eq:profiles:r1}, these $r - (h - 1)$ positive weights sum to
+\[
+e^{L - P} + \sum_i \lambda_i e^{L - K} \le e^L(e^{-P} + e^{-K}) < 1.
+\]
+The new free-target ratio is $u = (a + \sum_i \ell_i)/k = t + a/k$, which satisfies $0 < u \le (5 - h) + 1 = 6 - h = 5 - (h - 1)$. Applying the induction hypothesis \eqref{eq:profiles:r4} at level $h - 1$ to $Y$ gives a constant $C'$ (depending on $h - 1$, $r$, and the rescaled weights) such that
+\[
+\log\abs{Y} \le k F_{h - 1}(u) + a(P - L) + \sum_i \ell_i \bigl(K - L + \log(1/\lambda_i)\bigr) + C'.
+\]
+By \eqref{eq:profiles:r-max}, we have $F_{h - 1}(u) \le H + L u = H + L(t + a/k)$, so all terms involving $L$ cancel identically and yield
+\[
+k F_{h - 1}(u) - L a - L \sum_i \ell_i \le k(H + L u) - L k u = H k.
+\]
+Since there are finitely many cells at level $h$ and $h$ choices of red, only finitely many rescaled weight tuples arise for fixed $(\lambda_i)$. Taking $C_{\mathrm{page}}$ to be the maximum of $0$ and the resulting level-$(h - 1)$ constants proves \eqref{eq:profiles:r5}.
+
+Now take a nonempty avoiding graph $G$ of order $m \ge m_0$ with $t \in (9/N, 5 - h]$, and select the unique left-open, right-closed cell $((j - 1)/N, j/N]$ containing $t$ (at a shared endpoint $j/N$, we choose the cell to its left). Suppose first that some fixed color, called red, has average red degree divided by $m - 1$ at least $d$. Let $X = \{v \in V(G) : d_{\mathrm{red}}(v) \ge (p + 2c)m\}$, where $d_{\mathrm{red}}(v)$ is the red degree of $v$. If $\abs{X} < c m$, then bounding $d_{\mathrm{red}}(v) \le m$ on $X$ and $d_{\mathrm{red}}(v) < (p + 2c)m$ outside $X$, and using $1 - p - 2c > 0$, we obtain the degree-sum bound
+\[
+\sum_{v \in V(G)} d_{\mathrm{red}}(v) \le \abs{X} m + (m - \abs{X})(p + 2c)m = (p + 2c)m^2 + (1 - p - 2c)\abs{X} m < (p + 3c)m^2.
+\]
+Because $m \ge m_0 > d/c$, we have $(p + 3c)m = (d - c)m < d(m - 1)$, contradicting that the average red degree is at least $d(m - 1)$. Hence $\abs{X} \ge c m > 0$, so $X$ is nonempty and $\log\abs{X} \ge \log m + \log c$.
+
+Set $Y = V(G)$, so every vertex in $X$ has at least $(p + 2c)\abs{Y}$ red neighbors in $Y$. We invoke Theorem~\ref{thm:one-walk} with designated color red, threshold $p$, density margins $f = 1$ and $2c > 0$, column weight $J = x/(1 - x)$, designated price $P$, and alternative prices $W$ for the remaining $h - 1$ fixed colors (empty when $h = 1$) and $Q + \log(1/\lambda_i)$ for each free color $i$. As observed above, $Q + \log(1/\lambda_i) \ge Q > B > 0$ (since $\lambda_i \le 1$) and $W > B > 0$ when $h > 1$. The inverse-exponential sum of all alternative prices is at most $(h - 1)e^{-W} + e^{-Q} < e^{-B}$ by \eqref{eq:profiles:r2} (at $h = 1$, the term $(h - 1)e^{-W}$ is absent). Thus all hypotheses \eqref{eq:walks:o1} of Theorem~\ref{thm:one-walk} hold, and \eqref{eq:walks:o2} yields a walk with $b \ge 0$ red pivots, $h_c \ge 0$ pivots in the remaining fixed colors, $h_i \ge 0$ pivots in the free colors, and a nonempty terminal page set $Y' \subseteq V(G)$ such that
+\[
+\log\abs{X} + J \log\abs{Y} \le J P b + W \sum_{c} h_c + \sum_i \bigl(Q + \log(1/\lambda_i)\bigr) h_i + J \log\abs{Y'} + C_{\mathrm{walk}},
+\]
+where $C_{\mathrm{walk}}$ depends only on the cell data, $r$, and $(\lambda_i)$. Because the $b$ red pivots form a red clique completely joined in red to the nonempty set $Y'$, the set $Y'$ avoids $K_a$ in red with $a = k - b \ge 2 \ge 1$ (by the $K_1$ convention) while preserving all other targets. Likewise, the pivots of each alternative color form a monochromatic clique, so $h_c \le k - 1 < k$ and $h_i \le \ell_i - 1 < \ell_i$. Since all alternative prices are positive, the alternative pivot charges total at most
+\[
+k\bigl((h - 1)W + Q t\bigr) + \sum_i \ell_i \log(1/\lambda_i).
+\]
+Substituting \eqref{eq:profiles:r5} with $a = k - b$ cancels $+J P b$ and $-J P b$ identically. Using $\log\abs{X} \ge \log m + \log c$ and $\log\abs{Y} = \log m$, we obtain
+\[
+\begin{aligned}
+(1 + J)\log m &\le J\Bigl(H k + P k + K t k + \sum_i \ell_i \log(1/\lambda_i) + C_{\mathrm{page}}\Bigr) \\
+&\quad + k\bigl((h - 1)W + Q t\bigr) + \sum_i \ell_i \log(1/\lambda_i) + C_{\mathrm{walk}} - \log c.
+\end{aligned}
+\]
+Since $J/(1 + J) = x$ and $1/(1 + J) = 1 - x$, dividing by $1 + J$ gives
+\[
+\log m \le k\Bigl(x(H + P + K t) + (1 - x)\bigl((h - 1)W + Q t\bigr)\Bigr) + \sum_i \ell_i \log(1/\lambda_i) + C_{\mathrm{exit}},
+\]
+where $C_{\mathrm{exit}} = \max_{\mathrm{cells}}\bigl(x C_{\mathrm{page}} + (1 - x)(C_{\mathrm{walk}} - \log c)\bigr)$ is uniform across all cells and targets. By \eqref{eq:profiles:r3} on $[(j - 1)/N, j/N]$, the first term is strictly less than $k F_h(t)$, so $\log m - E_h \le C_{\mathrm{exit}}$.
+
+It remains to treat the low-density case in which $m \ge m_0$, $t \in ((j - 1)/N, j/N] \subseteq (9/N, 5 - h]$, and all $h$ fixed colors have average degree divided by $m - 1$ strictly less than $d$. Then the average number of free-color neighbors per vertex strictly exceeds $(1 - h d)(m - 1)$. By our choice $m \ge m_0 > (1 - h d)/(1 - h d - e^{-s})$, we have $(1 - h d)(m - 1) > e^{-s} m$. Hence some vertex $v \in V(G)$ has strictly more than $e^{-s} m \ge (\sum_i \lambda_i) e^{-s} m$ free-color neighbors, so some free color $i$ has open neighborhood $N_i(v)$ of integer order
+\[
+m' = \abs{N_i(v)} > \lambda_i e^{-s} m > 0.
+\]
+Thus $1 \le m' < m$ with no rounding loss. Replacing $G$ by $G' = G[N_i(v)]$ reduces the target $\ell_i$ to $\ell_i - 1$ while keeping all other targets fixed. Because $G'$ is nonempty, the $K_1$ convention forces $\ell_i - 1 \ge 2 \ge 1$, so all targets remain positive integers. Setting $t' = t - 1/k \in (0, t)$ and writing $\Delta(G) = \log m - E_h$, we have $\log m - \log m' < s + \log(1/\lambda_i)$ and $E_h - E_h' = k(F_h(t) - F_h(t')) + \log(1/\lambda_i)$, so the excess difference satisfies
+\[
+\Delta(G) - \Delta(G') < s - k\bigl(F_h(t) - F_h(t')\bigr).
+\]
+If $t' \ge (j - 1)/N$, then both $t'$ and $t$ lie in the closed cell $[(j - 1)/N, j/N]$, where $F_h$ has exact slope $s$; thus $k(F_h(t) - F_h(t')) = s$ and $\Delta(G) - \Delta(G') < 0$. In particular, landing on the left endpoint $(j - 1)/N$ of the current cell without strictly crossing an interior node introduces no loss. If instead $t' < (j - 1)/N$, then the open interval $(t', t)$ strictly contains the interior node $(j - 1)/N$ (and possibly additional interior nodes when $1/k > 1/N$ spans multiple cells). Since every slope of $F_h$ on $[0, 5 - h]$ lies in $(0, 12]$, the function $F_h$ is strictly increasing, so $F_h(t) - F_h(t') > 0$ and $\Delta(G) - \Delta(G') < s \le 12$.
+
+Iterating this low-density step as long as $m \ge m_0$, $t > 9/N$, and all $h$ fixed densities stay below $d$ produces a sequence of nonempty avoiding graphs $G = G_0, G_1, \dots, G_q$ with strictly decreasing free-target sums and strictly decreasing ratios $t = t_0 > t_1 > \dots > t_q > 0$. Because the sum of free targets drops by $1$ at each step, the chain terminates at a graph $G_q$ with either $m_q < m_0$ (excess $< \log m_0$), $t_q \le 9/N$ (excess $< 0$), or a high-density exit (excess $\le C_{\mathrm{exit}}$). The open intervals $(t_{u + 1}, t_u)$ ($0 \le u < q$) are pairwise disjoint, and every step incurring a positive loss strictly contains at least one of the $(5 - h)N - 9$ interior nodes $\{9/N, 10/N, \dots, ((5 - h)N - 1)/N\}$ in $(0, 5 - h)$. Hence at most $(5 - h)N - 9$ steps incur any loss, even when individual steps cross multiple cells. Summing the excess differences yields
+\[
+\Delta(G) \le \max(0, \log m_0, C_{\mathrm{exit}}) + 12\bigl((5 - h)N - 9\bigr),
+\]
+completing the induction and proving \eqref{eq:profiles:r4}.
+\end{proof}
+
+\begin{remark}\label{rem:profiles:baseline}
+For $r \in \{4, 5\}$, applying Theorem~\ref{thm:retained} at $h = r - 1$ with a single free color of target $k$ and weight $\lambda = 1$ (so $t = 1$) to an avoiding $r$-coloring of order $m = R_r(k) - 1 \ge 1$ ($k \ge 2$) yields
+\[
+\log R_r(k) \le \log\bigl(R_r(k) - 1\bigr) + \log 2 \le k F_{r - 1}(1) + C + \log 2.
+\]
+By \eqref{eq:profiles:r-vals}, absorbing the additive constant for sufficiently large $k$ gives the baseline bounds $R_4(k) \le e^{(54751/10000)k} < (2387/10)^k$ and $R_5(k) \le e^{(80336/10000)k} < 3083^k$ (with no effective threshold for $k$). Both bounds are improved by the stacked hierarchy of Section~\ref{sec:stack}, which uses the full four-level family $F_1, F_2, F_3, F_4$ for $r \in \{3, 4, 5\}$ as part of its page catalog.
+\end{remark}
+
+\subsection{The bootstrapped one-column profile}
+
+At level $h = 1$, a stronger profile on $[0, 10]$ can be established by allowing a piecewise-affine function $F$ to bound its own residual pages. Because the residual page of a one-column walk retains the exact same designated color, free colors, free targets, and free weights, no weight drift occurs, and truncating at bounded graph order $N$ yields a uniform contraction even when a walk makes zero designated progress and leaves the entire graph as its terminal page.
+
+\begin{lemma}\label{lem:boot-contraction}
+Fix an integer $r \ge 2$ and positive real weights $\lambda_2, \dots, \lambda_r$ with $\sum_{i=2}^r \lambda_i \le 1$. Let $F : [0, 10] \to (0, \infty)$ be a continuous piecewise-affine function given by $F(t) = A + S t$ on $[0, 1/50]$ with $A, S > 0$, and continued with positive slopes $s_j > 0$ on $R \ge 1$ cells $[u_{j - 1}, u_j]$ ($1 \le j \le R$) whose endpoints satisfy $1/50 = u_0 < u_1 < \dots < u_R = 10$. Suppose that:
+\begin{enumerate}
+\item $e^{-A} + e^{-S} < 1$;
+\item for every row $j \in \{1, \dots, R\}$, there exist positive real parameters $(J_j, P_j, K_j, y_j, z_j)$ with $y_j, z_j \in (0, 1)$ such that, setting $p_j = 1 - e^{-s_j} \in (0, 1)$ and $B_j = -\log y_j - (1 - y_j)(1 - z_j) + J_j D(p_j, z_j)$, we have the strict price inequality
+\begin{equation}\label{eq:profiles:boot-o1}
+J_j(P_j + \log p_j) > -\log(1 - y_j) + \frac{y_j(1 - z_j)}{z_j},
+\end{equation}
+the strict cell inequality at both endpoints $u \in \{u_{j - 1}, u_j\}$,
+\begin{equation}\label{eq:profiles:boot-c}
+(1 + J_j)F(u) > J_j(P_j + K_j u) + B_j u,
+\end{equation}
+and either $e^{-P_j} + e^{-K_j} < 1$ or all three conditions
+\begin{equation}\label{eq:profiles:boot-l}
+\begin{aligned}
+F(u) &\le P_j + K_j u \qquad \text{for every node } u \in \{0, 1/50, u_1, \dots, u_R\}, \\
+K_j &> \log(11/10), \qquad P_j + 10 K_j > \log 11 + 10\log(11/10).
+\end{aligned}
+\end{equation}
+\end{enumerate}
+For each integer $N \ge 1$, let $\mathcal{G}_N$ denote the family of pairs $(G, (k, \ell_2, \dots, \ell_r))$ where $k, \ell_2, \dots, \ell_r$ are positive integers satisfying $t = \sum_{i=2}^r \ell_i / k \le 10$ and $G$ is a nonempty avoiding $r$-coloring of order $n \in \{1, \dots, N\}$ (avoiding $K_k$ in color $1$ and $K_{\ell_i}$ in color $i$ for $2 \le i \le r$). Write $W = \sum_{i=2}^r \ell_i \log(1/\lambda_i)$ and define
+\begin{equation}\label{eq:profiles:boot-cn}
+C_N = \sup\bigl(\{0\} \cup \{\log n - k F(t) - W : (G, (k, \ell_2, \dots, \ell_r)) \in \mathcal{G}_N\}\bigr).
+\end{equation}
+Then $C_N$ is finite and attained as a maximum, and there exists a constant $C' \ge 0$, independent of $N$ and of all targets, such that
+\begin{equation}\label{eq:profiles:boot-contract}
+C_N \le c C_N + C', \qquad c = \max_{1 \le j \le R} \frac{J_j}{1 + J_j} < 1.
+\end{equation}
+In particular, $C_N \le C' / (1 - c)$ uniformly for every integer $N \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Because $A > 0$ and all slopes $S, s_1, \dots, s_R$ are strictly positive, $F$ is strictly increasing on $[0, 10]$ and satisfies $F(t) \ge F(0) = A > 0$. Since $\lambda_i \in (0, 1]$, we also have $W \ge 0$. For every element of $\mathcal{G}_N$, the excess satisfies
+\[
+\log n - k F(t) - W \le \log N - k A.
+\]
+Hence $0 \le C_N \le \log N < \infty$. Moreover, any pair in $\mathcal{G}_N$ with positive excess must satisfy $1 \le k < (\log N)/A$ and $\sum_{i=2}^r \ell_i \le 10 k$, leaving only finitely many admissible target tuples and orders $n \le N$. Thus the supremum in \eqref{eq:profiles:boot-cn} is attained as a maximum.
+
+We first set the row margins in explicit quantifier order. Fix a row $j \in \{1, \dots, R\}$ with cell $[u_{j - 1}, u_j]$, where $0 < 1/50 \le u_{j - 1} < u_j \le 10$. First define the positive cell margin
+\[
+\delta_j = \min_{u \in \{u_{j - 1}, u_j\}} \bigl((1 + J_j)F(u) - J_j(P_j + K_j u) - B_j u\bigr) > 0,
+\]
+which is strictly positive by \eqref{eq:profiles:boot-c}, and choose $\eps_j \in (0, \delta_j / u_j)$. Then the perturbed cell inequality
+\begin{equation}\label{eq:profiles:boot-cell-eps}
+(1 + J_j)F(u) > J_j(P_j + K_j u) + (B_j + \eps_j)u
+\end{equation}
+holds strictly at both endpoints $u_{j - 1}$ and $u_j$, and hence throughout $[u_{j - 1}, u_j]$ by affinity. Next choose $\rho_j \in (0, p_j / 3)$ depending on $\eps_j$: since $p_j \in (0, 1)$ and the functions $p \mapsto \log p$ and $p \mapsto D(p, z_j)$ are continuous at $p_j$, we may pick $\rho_j \in (0, p_j / 3)$ small enough that $p_j' = p_j - 3\rho_j \in (0, p_j)$ satisfies both the perturbed price inequality
+\[
+J_j(P_j + \log p_j') > -\log(1 - y_j) + \frac{y_j(1 - z_j)}{z_j}
+\]
+and the perturbed divergence bound
+\[
+B_j' := -\log y_j - (1 - y_j)(1 - z_j) + J_j D(p_j', z_j) < B_j + \eps_j.
+\]
+Since $y_j, z_j \in (0, 1)$, we have $-\log y_j > 1 - y_j > (1 - y_j)(1 - z_j)$ and $D(p_j, z_j) \ge 0$ by Lemma~\ref{lem:walks:div}, so $B_j > 0$. Define the free-color prices $b_i = B_j + \eps_j + \log(1/\lambda_i)$ for $2 \le i \le r$. Each $b_i$ is strictly positive, and their inverse-exponential sum satisfies
+\[
+\sum_{i=2}^r e^{-b_i} = \Bigl(\sum_{i=2}^r \lambda_i\Bigr) e^{-(B_j + \eps_j)} \le e^{-(B_j + \eps_j)} < e^{-B_j'}.
+\]
+Thus all hypotheses \eqref{eq:walks:o1} of Theorem~\ref{thm:one-walk} hold strictly at threshold $p_j'$ with parameters $(y_j, z_j, J_j, P_j, (b_i))$. Both $\eps_j$ and $\rho_j$ depend only on row $j$.
+
+Now fix a uniform integer threshold $n_0 \ge 2$ over the finite set of $R$ rows by setting
+\[
+n_0 = \max\Bigl\{2,\; \max_{1 \le j \le R} \bigl(\floor{p_j / \rho_j} + 1\bigr),\; \max_{1 \le j \le R} \bigl(\floor{1 + e^{-s_j}/\rho_j} + 1\bigr)\Bigr\}.
+\]
+This small-order threshold is placed before any division by $n - 1$: for every element of $\mathcal{G}_N$ with order $1 \le n < n_0$ (including $n = 1$), since $F(t) \ge A > 0$ and $W \ge 0$, the excess satisfies $\log n - k F(t) - W < \log n_0$. Similarly, whenever $t \le 1/50$, condition~(1) and Lemma~\ref{lem:elem-entropy}(2) with $h = 1$, $P = A$, and $K = S$ yield $\log n < k(A + S t) + W = k F(t) + W$, so the excess is negative.
+
+Fix an arbitrary element $(G, (k, \ell_2, \dots, \ell_r)) \in \mathcal{G}_N$ with $n \ge n_0$ (hence $n - 1 \ge 1$) and $t \in (1/50, 10]$. Let $j \in \{1, \dots, R\}$ be the unique row whose left-open, right-closed cell $(u_{j - 1}, u_j]$ contains $t$. For readability, drop the subscript $j$ on the parameters of row $j$, writing $p' = p - 3\rho$.
+
+Suppose first that the average color-$1$ degree divided by $n - 1$ is at least $p - \rho$. Since $n \ge n_0 > p / \rho > (p - \rho)/\rho$, dividing by $n$ instead of $n - 1$ gives
+\[
+\frac{1}{n} \sum_{v \in V(G)} \frac{d_1(v)}{n} \ge (p - \rho)\frac{n - 1}{n} = p - \rho - \frac{p - \rho}{n} > p - 2\rho.
+\]
+Let $\theta$ be the fraction of vertices $v \in V(G)$ with $d_1(v) \ge (p - \frac{5}{2}\rho)n = (p' + \frac{\rho}{2})n$. Because $d_1(v) < n$ for all $v$ and $p - \frac{5}{2}\rho > p - 3\rho > 0$, we obtain
+\[
+p - 2\rho < \theta + (1 - \theta)\Bigl(p - \frac{5}{2}\rho\Bigr) \le \theta + p - \frac{5}{2}\rho,
+\]
+and hence $\theta > \rho / 2$. Applying Theorem~\ref{thm:one-walk} with overlapping sets $X = Y = V(G)$, threshold $p' = p - 3\rho$, and density parameters $f = d = \rho/2 > 0$, equation \eqref{eq:walks:o2} yields a walk with $b \ge 0$ designated color-$1$ pivots, $h_i \ge 0$ pivots in each free color $i \in \{2, \dots, r\}$, and a nonempty terminal page set $Y' \subseteq V(G)$ such that
+\begin{equation}\label{eq:profiles:boot-walk}
+(1 + J)\log n = \log\abs{X} + J \log\abs{Y} \le J P b + \sum_{i=2}^r \bigl(B + \eps + \log(1/\lambda_i)\bigr) h_i + J \log\abs{Y'} + C_{\mathrm{walk}}(j),
+\end{equation}
+where $C_{\mathrm{walk}}(j)$ depends only on row $j$, $r$, and $(\lambda_i)$, and is independent of $G$, $n$, $N$, and all targets. By the clique extension property in Theorem~\ref{thm:one-walk}, the $b$ color-$1$ pivots form a color-$1$ clique completely joined in color $1$ to $Y'$, so nonemptiness of $Y'$ forces $a = k - b \ge 2 \ge 1$ (by the $K_1$ convention), and $Y'$ avoids $K_a$ in color $1$ and $K_{\ell_i}$ in each free color $i$. Likewise, $h_i \le \ell_i - 1 < \ell_i$ for every $i \in \{2, \dots, r\}$. Notice that $1 \le \abs{Y'} \le n \le N$ holds even if $b = 0$ and $Y' = V(G)$ has full order $\abs{Y'} = n = N$. Moreover, the residual page $Y'$ has the exact same free colors $\{2, \dots, r\}$, the same free targets $\ell_2, \dots, \ell_r$, and the same fixed free weights $\lambda_2, \dots, \lambda_r$, so $W$ is unchanged and no weight drift occurs.
+
+Set $t' = \sum_{i=2}^r \ell_i / a > 0$. We verify that the residual page bound
+\begin{equation}\label{eq:profiles:boot-page}
+\log\abs{Y'} \le P a + K k t + W + C_N
+\end{equation}
+holds in all three cases of condition~(2), including when $b = 0$ and $\abs{Y'} = n = N$:
+\begin{itemize}
+\item If $e^{-P} + e^{-K} < 1$, then Lemma~\ref{lem:elem-entropy}(2) gives $\log\abs{Y'} < P a + K \sum_{i=2}^r \ell_i + W$, which implies \eqref{eq:profiles:boot-page} since $C_N \ge 0$.
+\item If \eqref{eq:profiles:boot-l} holds and $t' \ge 10$, then Lemma~\ref{lem:elem-entropy}(3) gives $\log\abs{Y'} < P a + K \sum_{i=2}^r \ell_i + W$, which again implies \eqref{eq:profiles:boot-page} since $C_N \ge 0$.
+\item If \eqref{eq:profiles:boot-l} holds and $t' < 10$, then $(Y', (a, \ell_2, \dots, \ell_r))$ belongs to $\mathcal{G}_N$ with the same fixed weights $\lambda_2, \dots, \lambda_r$. Because both $F$ and $u \mapsto P + K u$ are affine on $[0, 1/50]$ and on every cell $[u_{m - 1}, u_m]$, the node inequalities in \eqref{eq:profiles:boot-l} (including the node $u = 0$, which covers $(0, 1/50]$) imply $F(t') \le P + K t'$. Applying the definition \eqref{eq:profiles:boot-cn} of $C_N$ to $Y'$ therefore yields
+\[
+\log\abs{Y'} \le a F(t') + W + C_N \le a(P + K t') + W + C_N = P a + K k t + W + C_N.
+\]
+\end{itemize}
+Substituting \eqref{eq:profiles:boot-page} (with $a = k - b$) and $h_i < \ell_i$ into \eqref{eq:profiles:boot-walk} cancels $+J P b$ and $-J P b$ identically, yielding
+\[
+(1 + J)\log n \le k\bigl(J(P + K t) + (B + \eps)t\bigr) + (1 + J)W + J C_N + C_{\mathrm{walk}}(j).
+\]
+Using \eqref{eq:profiles:boot-cell-eps} on $[u_{j - 1}, u_j]$ and dividing by $1 + J > 0$ (using $C_N \ge 0$), we obtain the contracted excess bound
+\[
+\log n - k F(t) - W \le \frac{J}{1 + J} C_N + \frac{C_{\mathrm{walk}}(j)}{1 + J} \le c C_N + C_{\mathrm{walk}},
+\]
+where $C_{\mathrm{walk}} = \max_{1 \le m \le R} C_{\mathrm{walk}}(m)/(1 + J_m)$ is independent of $N$ and of all targets. This contraction requires no strict decrease in page size because $\log\abs{X} = \log n$ contributes $+1$ to $(1 + J)$ without carrying $C_N$.
+
+Suppose instead that $(G, (k, \ell_2, \dots, \ell_r)) \in \mathcal{G}_N$ has $n \ge n_0$, $t \in (u_{j - 1}, u_j] \subseteq (1/50, 10]$, and average color-$1$ degree divided by $n - 1$ strictly less than $p - \rho$. Then the average number of free-color neighbors per vertex strictly exceeds $(1 - p + \rho)(n - 1) = (e^{-s} + \rho)(n - 1) > e^{-s} n$, where the last inequality follows from $n \ge n_0 > 1 + e^{-s}/\rho$. Hence some vertex $v \in V(G)$ has strictly more than $e^{-s} n \ge (\sum_{i=2}^r \lambda_i) e^{-s} n$ free-color neighbors, so some free color $i \in \{2, \dots, r\}$ has open neighborhood of integer order
+\[
+n' = \abs{N_i(v)} > \lambda_i e^{-s} n > 0.
+\]
+Thus $1 \le n' < n \le N$ with no rounding loss, and $G' = G[N_i(v)]$ avoids the targets with $\ell_i$ reduced to $\ell_i - 1$. By the $K_1$ convention, nonemptiness of $G'$ ensures $\ell_i - 1 \ge 2 \ge 1$, so $G'$ with the reduced targets lies in $\mathcal{G}_N$. Writing $t' = t - 1/k \in (0, t)$ and $E(G) = \log n - k F(t) - W$, we have $\log n - \log n' < s + \log(1/\lambda_i)$ and $W - W' = \log(1/\lambda_i)$, giving
+\[
+E(G) - E(G') < s - k\bigl(F(t) - F(t')\bigr).
+\]
+If $t' \ge u_{j - 1}$, then both $t'$ and $t$ lie in the closed cell $[u_{j - 1}, u_j]$ where $F$ has exact slope $s$, so $k(F(t) - F(t')) = s$ and $E(G) - E(G') < 0$. In particular, landing on the left endpoint $u_{j - 1}$ of the current cell without strictly crossing an interior node introduces no loss. If $t' < u_{j - 1}$, then $t' < u_{j - 1} < t$, so the open interval $(t', t)$ strictly contains at least one of the $R$ interior nodes $\{1/50, u_1, \dots, u_{R - 1}\} \subset (0, 10)$ (including the interior knot $u_0 = 1/50$, and possibly several nodes when $1/k$ spans multiple cells). Since $F$ is strictly increasing on $[0, 10]$, we have $F(t) - F(t') > 0$ and hence
+\[
+E(G) - E(G') < s \le s_{\max} := \max_{1 \le m \le R} s_m.
+\]
+
+Iterating this low-density step while $n \ge n_0$, $t > 1/50$, and the color-$1$ density stays below the current cell threshold $p_j - \rho_j$ produces a chain in $\mathcal{G}_N$ whose free-target sum $\sum_{i=2}^r \ell_i$ decreases by $1$ at each step and whose ratios strictly decrease. The chain terminates at a graph with either $n < n_0$ (excess $< \log n_0$), $t \le 1/50$ (excess $< 0$), or high color-$1$ density (excess $\le c C_N + C_{\mathrm{walk}}$). Because $c C_N \ge 0$, the terminal excess is at most $c C_N + \max(0, \log n_0, C_{\mathrm{walk}})$ in all three cases. The open intervals $(t', t)$ along the chain are pairwise disjoint, and each loss-incurring step strictly contains at least one of the $R$ interior nodes $\{1/50, u_1, \dots, u_{R - 1}\}$ in $(0, 10)$, so at most $R$ steps incur any loss, even when single steps cross multiple cells. Setting
+\[
+C' = R s_{\max} + \max(0, \log n_0, C_{\mathrm{walk}}),
+\]
+which is nonnegative and independent of $N$ and of all targets, we obtain $E(G) \le c C_N + C'$ for every element of $\mathcal{G}_N$. Taking the supremum over $\mathcal{G}_N$ together with $0$ yields \eqref{eq:profiles:boot-contract}. Since $C_N < \infty$ and $c < 1$, rearranging gives $C_N \le C' / (1 - c)$ uniformly for every $N \ge 1$.
+\end{proof}
+
+Before stating the verified bootstrapped profile, we record the exact monotonicity governing the directed rational verification of \eqref{eq:profiles:boot-o1} and \eqref{eq:profiles:boot-c} in Section~\ref{sec:repro}. For $0 < p, z < 1$, put $q = p + (1 - p)z = 1 - (1 - p)(1 - z) \in (p, 1)$, so that $D(p, z) = q \log(q/p) + (1 - q)\log(1 - z)$. Differentiating in $p$ gives the exact derivative
+\begin{equation}\label{eq:profiles:div-dp}
+\frac{\partial D}{\partial p}(p, z) = (1 - z)\log\Bigl(\frac{q}{p(1 - z)}\Bigr) - \frac{z}{p} = (1 - z)\bigl(\log(1 + \xi) - \xi\bigr) < 0, \qquad \xi = \frac{z}{(1 - z)p} > 0,
+\end{equation}
+consistent with Lemma~\ref{lem:walks:div}. Therefore, replacing $p = 1 - e^{-s}$ by a valid rational lower bound $p^- \in (0, p]$ (formed from a rational upper bound on $e^{-s}$) decreases $\log p$ and increases $D(p, z)$, which makes both \eqref{eq:profiles:boot-o1} and \eqref{eq:profiles:boot-c} (for $u > 0$) strictly harder to satisfy. Moreover, because both weights $q$ and $1 - q$ in $D(p, z)$ are positive, substituting rational upper bounds for both $\log(q/p)$ and the negative logarithm $\log(1 - z)$ yields a valid rational upper bound on $D(p, z)$, and combining this with a rational upper bound on $-\log y$ gives a valid rational upper bound on $B$.
+
+\begin{theorem}\label{thm:boot}
+Fix an integer $r \ge 2$ (in particular, $r \in \{3, 4, 5\}$) and positive real weights $\lambda_2, \dots, \lambda_r$ satisfying $\sum_{i=2}^r \lambda_i \le 1$. There exists a continuous, strictly increasing piecewise-affine function $F : [0, 10] \to (0, \infty)$ defined at scale $M = 10^{10}$ by $F(t) = A + S t$ on $[0, 1/50]$ with
+\[
+A = \frac{198026373}{10^{10}} = 0.0198026373, \qquad S = \frac{39318256327}{10^{10}} = 3.9318256327,
+\]
+and $163$ cell rows on $(1/50, 10]$ generating $165$ exact rational nodes (including $0$, $1/50$, the exact knot $4$, and $10$) with exact node heights
+\[
+\begin{aligned}
+F(0) &= 0.0198026373, & F(1/50) &= 0.098439149954, \\
+F(4) &= 2.503637927164, & F(10) &= 3.427905901404,
+\end{aligned}
+\]
+together with a constant $C = C(r, (\lambda_i)) \ge 0$, independent of all targets, such that for every tuple of positive integers $(k, \ell_2, \dots, \ell_r)$ with $t = \sum_{i=2}^r \ell_i / k \le 10$, every nonempty avoiding $r$-coloring of order $n$ (avoiding $K_k$ in color $1$ and $K_{\ell_i}$ in color $i$ for $2 \le i \le r$) satisfies
+\begin{equation}\label{eq:profiles:boot-p}
+\log n \le k F(t) + \sum_{i=2}^r \ell_i \log(1/\lambda_i) + C.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By a finite exact computation described in Section~\ref{sec:repro} (using the conservative rounding directions justified by \eqref{eq:profiles:div-dp}), there is a $163$-row table at scale $M = 10^{10}$ with strictly increasing endpoints from $u_0 = 1/50$ to $u_{163} = 10$ and strictly positive slopes that defines a continuous piecewise-affine function $F : [0, 10] \to (0, \infty)$ with $165$ exact rational nodes, attains the exact values stated above at the nodes $0$, $1/50$, $4$, and $10$, satisfies $e^{-A} + e^{-S} < 1$, and satisfies all inequalities \eqref{eq:profiles:boot-o1}--\eqref{eq:profiles:boot-l} of Lemma~\ref{lem:boot-contraction}: $85$ rows pass the direct entropy test $e^{-P_j} + e^{-K_j} < 1$, and the remaining $78$ rows pass \eqref{eq:profiles:boot-l} across all $165$ nodes and at the tail cutoff $10$. Its contraction factor is
+\[
+c = \max_{1 \le j \le 163} \frac{J_j}{1 + J_j} = \frac{137857142857}{142857142857} < 0.965 < 1.
+\]
+Applying Lemma~\ref{lem:boot-contraction} yields a constant $C = C' / (1 - c) \ge 0$, independent of $N$ and of all targets, such that $C_N \le C$ for every integer $N \ge 1$. For any nonempty avoiding $r$-coloring of order $n \ge 1$ with $t \le 10$, setting $N = n$ gives $\log n - k F(t) - W \le C_n \le C$, which establishes \eqref{eq:profiles:boot-p}.
+\end{proof}
+
+In Section~\ref{sec:stack}, the bootstrapped profile $F$ of Theorem~\ref{thm:boot} is restricted to $[0, 4]$ (where $t = 4$ is already an exact node of the table) and combined with the level-$1$ profile $F_1$ of Theorem~\ref{thm:retained} to supply tighter page lines at the base of the stacked hierarchy.
