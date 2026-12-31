@@ -1,5 +1,11 @@
 # Multicolor Ramsey bounds by simultaneous common neighborhoods
 
+**Smaller exponential bases for multicolor diagonal Ramsey bounds.** For sufficiently large clique size k, the manuscript gives bases 19.19, 184.82 and 2,571 for three, four and five colors, respectively, against the classical Erdős–Szekeres bases 27, 256 and 3,125. The fixed-color construction is backed by a 95-stage hierarchy and 2,576-leaf exact witness.
+
+**Taken forward by other researchers.** [Tao's open-problem ledger, constant 17c](https://teorth.github.io/optimizationproblems/constants/17c.html) records the three-color result and subsequent improvements: G. Du adapted the framework to 19.15, and A. Lebedev cites the 19.19 result and obtained a base below 18.75. Those later bounds are their work; ledger entries are provisional.
+
+The AI-assisted manuscript is unrefereed. The included standalone suite checks finite inequality obligations in exact arithmetic with primary and separate recount implementations; the analytic proofs require separate mathematical review. See the full scope, attribution and reproduction instructions below.
+
 Author: Thomas Shanahan (Independent, ORCID: [0009-0002-8914-5603](https://orcid.org/0009-0002-8914-5603), GitHub: `tee-20190`).
 
 This repository contains the manuscript source, exact witness files, and standalone pure-Python verification suite for multicolor diagonal Ramsey upper bounds obtained through simultaneous common neighborhoods, together with general-palette constructions and conditional obstructions for scalar recursive page estimates.
